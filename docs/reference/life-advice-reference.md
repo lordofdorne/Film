@@ -277,10 +277,10 @@ guessed. Only what they *said* is chosen.
 | Words spread across a measure; last word delayed | **built (Block 2):** the template's `spread` lays a line across a measure that grows with its words; the `finalWord` reveal and exit; `cut` for hard-on cards |
 | Highlight A (build in time with speech), B (one word), C (side bar), D (caps band, widening tracking) | **built (Block 3):** `highlights` on a speech segment (`build`, `word`, `sideBar`, `sideBarLetters`, `capsBand`), timed from the words; on-black ones draw their own black, captions step aside; at most 6 of 0.8–5 s. The editor places them, on the tightest framing, in Blocks 4–5 |
 | Photo flicker-in, glow vignette, punch-in cut | **flicker and glow built (Block 1)** in the renderer and the EDL; the editor starts using them, and the punch-in cut, in Block 5 |
-| Trims hidden by cover first, then a framing change (§12) | punch-ins of 1.0 / 1.06 / 1.1, held long; trims placed without regard to cover |
+| Trims hidden by cover first, then a framing change (§12) | **built (Block 4):** `planCoverage` lays an answer's b-roll or photo over its trims, reframes the rest (1.0 and a tighter crop moved sideways: 1.08 at 1080p, 1.25 at 4K), allows one jump cut only on a sentence end, breaks holds over 8 s; the tightest step (1.15 / 1.5) is kept for emphasis, moved away from a side bar. Validator warns past 1.15× enlargement |
 | Question dip (picture darkened under text) | **built (Block 2):** `dim` on a question prompt |
-| Interviewer audio from the same take | `live-interviewer` mode exists, unused by capture |
-| Candid open and keepsake with their own sound | b-roll is always muted |
+| Interviewer audio from the same take | **built in the editor (Block 4):** with `interviewer: "asking"` the ask is found at the start of the take by its wording (`findAsk`) and heard over the subject listening; otherwise the question goes on screen. Capture asks the question in Block 6 |
+| Candid open and keepsake with their own sound | **built (Block 4):** `sound` on a b-roll segment, never over a voice (CLIP_SOUND_OVER_SPEECH); the music ducks under it. The editor gives it to the candid open and a keepsake clip, each on a cut |
 | Captions on key lines only | **drawn (Block 2):** `keyLines` on speech and the `key-lines` policy; the editor marks lines in Block 5 |
 | Choosing highlight and caption lines | nothing chooses (the `select` decision) |
 
