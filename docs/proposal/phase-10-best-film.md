@@ -223,7 +223,7 @@ it against the spec's numbers.*
 | Block | What | Spec | Size |
 |---|---|---|---|
 | 0 | **Conformance harness:** analyse our own render and print it against the reference's numbers (runtime, shot lengths, black, highlights, captions, b-roll, levels, grade, fps) | README §7 | small |
-| 1 | **Picture:** sub-pixel photo motion, 24 fps, the grade (lifted blacks, soft whites, amber, vignette), photo flicker-in, glow vignette, punch-in cut | §4, §6 | medium |
+| 1 | **Picture:** sub-pixel photo motion, the grade (lifted blacks, soft whites, amber, vignette), photo flicker-in, glow vignette, punch-in cut. *(24 fps dropped 2026-12-01: phone footage is 30, and 30→24 adds a stutter; see spec §4.)* | §4, §6 | medium |
 | 2 | **Text system:** the spread-word layout; title with a delayed last word; text that carries from black over a fade-up; question card on black, over picture and as a dip; captions on key lines; "hard cut into black, fade up out of it" | §5, §6 | medium |
 | 3 | **Highlights:** build in time with speech, one word on black, side bar (words or letters), caps band with widening tracking | §5 | medium |
 | 4 | **One-phone coverage and sound:** trims placed under cover (b-roll, photo, highlight) first, then a framing change (≈1.15× at 1080p), jump cuts only on sentence boundaries; the tightest framing kept for highlights; candid open and keepsake with their own sound; the ask heard when someone asks, on screen when they film alone; bed ~10 dB under, in at the title, out with the dedication | §7, §12 | medium |
