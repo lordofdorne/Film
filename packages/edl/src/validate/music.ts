@@ -43,6 +43,8 @@ export const checkMusic = (
     );
   }
 
+  checkMusicWindow(edl, c);
+
   const edits = edl.audio.musicEdits ?? [];
   if (edits.length === 0) {
     const needed = musicStartMs + edl.totalDurationMs;
@@ -116,6 +118,19 @@ const FRAME_MS = 34;
  * everybody hears. A track with no grid (the temp beds) cannot be checked for
  * that and is not.
  */
+/** The bed's window has to be a real stretch of the film. */
+const checkMusicWindow = (edl: EDL, c: IssueCollector): void => {
+  const inMs = edl.audio.musicInMs ?? 0;
+  const outMs = edl.audio.musicOutMs ?? edl.totalDurationMs;
+  if (inMs >= outMs || outMs > edl.totalDurationMs) {
+    c.error(
+      "MUSIC_WINDOW_INVALID",
+      "audio.musicInMs",
+      `the music is heard from ${inMs}ms to ${outMs}ms, which is not a stretch inside the ${edl.totalDurationMs}ms film`,
+    );
+  }
+};
+
 const checkMusicEdits = (edl: EDL, track: MusicTrackInfo, c: IssueCollector): void => {
   const edits = edl.audio.musicEdits ?? [];
   const total = edl.totalDurationMs;

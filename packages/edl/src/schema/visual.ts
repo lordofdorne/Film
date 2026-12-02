@@ -87,7 +87,21 @@ export const InterviewSegmentSchema = z
     assetId: Id,
     sourceInMs: MsInt,
     sourceOutMs: MsPositive,
-    scale: z.union([z.literal(1), z.literal(1.06), z.literal(1.1)]),
+    /**
+     * How tight the framing is: 1 covers the frame, above 1 punches in. Which
+     * values are allowed is the template's (`interviewScales`); how far a take
+     * can be enlarged before it looks soft depends on its resolution, which
+     * the validator warns about (INTERVIEW_UPSCALED).
+     */
+    scale: z.number().min(1).max(2),
+    /**
+     * Where the punched-in crop sits sideways, from -1 (as far left as the
+     * picture allows) to 1 (as far right). Absent: centred. One phone has one
+     * angle; moving the crop as well as tightening it is what makes a framing
+     * change read as a cut, and a highlight's side bar needs room beside the
+     * subject.
+     */
+    offsetX: z.number().min(-1).max(1).optional(),
   })
   .strict();
 
@@ -113,7 +127,10 @@ export const PhotoSegmentSchema = z
   })
   .strict();
 
-/** Supplementary video. Source audio is not muted by default — it is absent. */
+/**
+ * Supplementary video. Source audio is not muted by default — it is absent,
+ * unless the edit asks for it with `sound`.
+ */
 export const BrollSegmentSchema = z
   .object({
     ...baseVisual,
@@ -122,6 +139,13 @@ export const BrollSegmentSchema = z
     slotId: Id,
     sourceInMs: MsInt,
     sourceOutMs: MsPositive,
+    /**
+     * Play the clip's own sound, at `gainDb` on top of its ingest level: the
+     * reference's candid open and the keepsake being handed over are heard,
+     * not just seen. Never over anybody speaking (CLIP_SOUND_OVER_SPEECH);
+     * the music ducks under it as it does under a voice.
+     */
+    sound: z.object({ gainDb: z.number().min(-30).max(6) }).strict().optional(),
   })
   .strict();
 

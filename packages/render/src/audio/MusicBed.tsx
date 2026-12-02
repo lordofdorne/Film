@@ -27,6 +27,8 @@ export const MusicBed = ({ props }: { readonly props: FilmProps }) => {
     fadeInMs: props.audio.fadeInMs,
     fadeOutMs: props.audio.fadeOutMs,
     totalDurationMs: edl.totalDurationMs,
+    ...(edl.audio.musicInMs !== undefined ? { inMs: edl.audio.musicInMs } : {}),
+    ...(edl.audio.musicOutMs !== undefined ? { outMs: edl.audio.musicOutMs } : {}),
   };
 
   /**

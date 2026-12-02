@@ -24,6 +24,15 @@ export const EdlAudioSchema = z
      * the film without changing where it starts. Absent: the track plays
      * straight through from `musicStartMs`, as every EDL before Phase 9 did.
      */
+    /**
+     * When the bed is heard: it fades up from silence at `musicInMs` and has
+     * faded out by `musicOutMs` (film time; the track keeps its position, so
+     * cues still land where they were placed). The reference's music comes
+     * in at the title and leaves with the dedication. Absent: from the first
+     * frame to the last, as before.
+     */
+    musicInMs: MsInt.optional(),
+    musicOutMs: MsPositive.optional(),
     musicEdits: z
       .array(
         z

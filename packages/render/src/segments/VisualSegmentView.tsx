@@ -153,6 +153,7 @@ const SegmentBody = ({
         outWidth: format.width,
         outHeight: format.height,
         scale: segment.scale,
+        ...(segment.offsetX !== undefined ? { offsetX: segment.offsetX } : {}),
       });
       return (
         <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>

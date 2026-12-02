@@ -27,7 +27,16 @@ export const LIFE_ADVICE_EDITOR: Editor = {
    * hold before it takes up what a bar line cannot. Only for tracks with a
    * beat grid and an ending marked; the temp beds every film uses so far have
    * neither, so those films are cut exactly as by 6.
+   *
+   * 8: one phone's grammar (Phase 10, Block 4; spec §12). An answer's trims
+   * are hidden by its b-roll or photo first, then by a change of framing
+   * (full frame and a tighter crop moved sideways, as tight as the take's
+   * resolution allows), a jump cut only where neither can; no framing is
+   * held past 8 s; the tightest framing is kept for emphasis. The ask is
+   * heard when somebody asked. The candid open and a keepsake clip keep
+   * their sound, on a cut. The music comes in at the title. Every film's cut
+   * changes.
    */
-  version: 7,
+  version: 8,
   edit: editLifeAdvice,
 };

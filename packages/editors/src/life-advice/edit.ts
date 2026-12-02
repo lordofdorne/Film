@@ -2,6 +2,8 @@ import type { EDL, QuestionPromptSegment, SpeechSegment } from "@film/edl";
 import { questionTextKey } from "@film/templates";
 
 import type { ComposeInput, ComposeResult, IngestedAnswer, SpeechRun, StillAsset } from "../material.js";
+import { findAsk, type Ask } from "../ask.js";
+import { framingLadder, planCoverage, type CoverInsert, type EmphasisWindow } from "../coverage.js";
 import { fitMusic } from "../music.js";
 import { shapeAnswer, sharesFor } from "../shaping.js";
 import { alignToRuns, captionsWithin, timedWordsOf } from "../words.js";
@@ -67,7 +69,32 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
   const flex = (range: { min: number; max: number }): number =>
     grid(range.min + (range.max - range.min) * fit);
 
-  const byQuestion = new Map(input.answers.map((a) => [a.questionId, a]));
+  /**
+   * When somebody asked the questions, each take opens with their ask. It is
+   * taken out of the answer here, before anything measures or shapes it, and
+   * kept to be heard over the picture (`asks`). Where no ask can be found
+   * the answer is left whole and the question goes on screen, as for anyone
+   * who filmed alone.
+   */
+  const asks = new Map<string, Ask>();
+  const withoutAsk = (a: IngestedAnswer): IngestedAnswer => {
+    if (input.interviewer !== "asking") return a;
+    const timed = timedWordsOf(a);
+    if (timed === undefined) return a;
+    const aligned = alignToRuns(timed, a.runs);
+    const ask = findAsk(aligned, questionTextOf(template, a.questionId));
+    if (ask === undefined) {
+      notes.push(`"${a.questionId}": no ask heard at the start of the take; the question goes on screen`);
+      return a;
+    }
+    asks.set(a.questionId, ask);
+    const rest = timed.filter((_, i) => (aligned[i]?.startMs ?? 0) >= ask.answerStartMs);
+    const runs = a.runs
+      .filter((r) => r.endMs > ask.answerStartMs)
+      .map((r) => ({ startMs: Math.max(r.startMs, ask.answerStartMs), endMs: r.endMs }));
+    return { ...a, runs, words: rest, spoken: rest.map((w) => w.text).join(" ") };
+  };
+  const byQuestion = new Map(input.answers.map((a) => [a.questionId, withoutAsk(a)]));
   const answer = (id: string): IngestedAnswer => {
     const found = byQuestion.get(id);
     if (found === undefined) throw new Error(`no ingested answer for question "${id}"`);
@@ -145,6 +172,8 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
   const speech: SpeechSegment[] = [];
   const prompts: QuestionPromptSegment[] = [];
 
+  /** A clip's own sound, against the answers' normalised level. */
+  const CLIP_SOUND_DB = (template.editing["clipSoundGainDb"] as number | undefined) ?? -6;
   const PRE = editing.preRollHandleMs;
   const POST = editing.postRollHandleMs;
   const CUT = { type: "cut", durationMs: 0 } as const;
@@ -228,6 +257,13 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
       `the opening clip is only ${String(OPENING_MS)}ms; the film opens on what there is`,
     );
   }
+  /**
+   * The candid open is heard as well as seen (spec §12.3: somebody settling
+   * in, a laugh, a "is it on?"). The voice it would clash with is the cold
+   * open's, which starts after it, on a cut — so the sound is never under
+   * anyone talking.
+   */
+  const CLIP_SOUND = { gainDb: CLIP_SOUND_DB } as const;
   visual.push({
     id: "v_open",
     kind: "broll",
@@ -238,6 +274,7 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
     slotId: "video_personality",
     sourceInMs: open.inMs,
     sourceOutMs: open.inMs + OPENING_MS,
+    sound: CLIP_SOUND,
   });
 
   /* ── 2. cold open ──────────────────────────────────────────────────── */
@@ -252,12 +289,14 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
     clamp(input.track.cues.titleMs - OPENING_MS, 2000, lesson.durationMs - coldRun.startMs + PRE),
   );
   const coldSourceIn = grid(Math.max(0, coldRun.startMs - PRE));
-  const coldStart = visual.endMs - XFADE.durationMs;
+  // A cut, not a crossfade: the reference never dissolves picture into
+  // picture, and the candid open's own sound must end before the voice starts.
+  const coldStart = visual.endMs;
   visual.push({
     id: "v_cold_open",
     kind: "interview",
     durationMs: coldVisualDur,
-    transitionIn: XFADE,
+    transitionIn: CUT,
     assetId: lesson.assetId,
     sourceInMs: coldSourceIn,
     sourceOutMs: coldSourceIn + coldVisualDur,
@@ -336,9 +375,6 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
     | { kind: "photo"; slotId: string; motion: "in" | "out" | "panLeft" | "panRight"; entry: "cut" | "insetExpand" }
     | { kind: "broll"; slotId: string };
 
-  let beatIndex = 0;
-  const scaleCycle: (1 | 1.06 | 1.1)[] = [1, 1.06, 1, 1.1];
-
   type BeatOptions = {
     runs?: readonly SpeechRun[];
     insert?: InsertPlan;
@@ -349,66 +385,131 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
     budgetMs?: number;
   };
 
-  /** One continuous stretch of an answer on screen: the card, the shot, any
-   *  insert, the captions. Every beat was exactly this until Phase 9. */
+  /** The framings each take can carry (spec §12): by its resolution. */
+  const allowedScales = (template.editing["interviewScales"] as readonly number[] | undefined) ?? [1];
+  const maxUpscale = (template.editing["maxInterviewUpscaleRatio"] as number | undefined) ?? 1.15;
+  const frame = input.frame ?? { width: 1440, height: 1080 };
+  const ladderFor = (assetId: string) =>
+    framingLadder(allowedScales, maxUpscale, input.assetSize?.[assetId], frame);
+
+  const ENDS_SENTENCE = /[.?!]["'”’)]*$/;
+  /** A gap this long between two words is measured silence: a framing can change there. */
+  const SENTENCE_GAP_MS = 200;
+  /** An emphasis shot shorter than this would be a flinch, so its framing is held at least this long. */
+  const MIN_EMPHASIS_MS = 1_500;
+  /** After a heard question, the answer's speech starts at least this long after the ask ends. */
+  const ASK_HANDLE_MS = 300;
+
+  /**
+   * One answer on screen: its question (a card, or the ask heard over the
+   * picture), its pieces of take laid end to end, the cover over its trims,
+   * its captions.
+   *
+   * Until Block 4 each piece of a shaped answer was placed on its own and
+   * given the next punch-in, so every trim was a punch; b-roll went 42% of
+   * the way into one piece whether or not a trim was nearby. Now the whole
+   * answer is laid out at once and `planCoverage` decides what hides each
+   * trim: cover first, then a change of framing, and a jump cut only where
+   * nothing else can (spec §12).
+   */
   const placeAnswer = (
     questionId: string,
+    pieceRuns: readonly (readonly SpeechRun[])[],
     options: BeatOptions & { card?: boolean } = {},
   ): void => {
     const a = answer(questionId);
-    const runs = options.runs ?? a.runs;
-    const first = runs[0];
-    const last = runs[runs.length - 1];
-    if (first === undefined || last === undefined) {
+    const suffix = options.idSuffix ?? "";
+    const ask = options.card === false ? undefined : asks.get(questionId);
+
+    /** One stretch of the take, in source time, and where it sits in the answer. */
+    type Piece = {
+      readonly runs: readonly SpeechRun[];
+      readonly speechStart: number;
+      readonly speechEnd: number;
+      sourceIn: number;
+      sourceOut: number;
+      at: number;
+      /** The heard question's stretch: picture, but no answer on it. */
+      readonly askOnly?: boolean;
+    };
+    const pieces: Piece[] = pieceRuns
+      .filter((runs) => runs.length > 0)
+      .map((runs) => {
+        const speechStart = runs[0]?.startMs ?? 0;
+        const speechEnd = runs[runs.length - 1]?.endMs ?? 0;
+        return {
+          runs,
+          speechStart,
+          speechEnd,
+          sourceIn: grid(Math.max(0, speechStart - PRE)),
+          /**
+           * Never past the end of the take: `grid` used to round a capped
+           * value back UP past the duration it had just been capped to.
+           */
+          sourceOut: Math.min(grid(speechEnd + POST), gridDown(a.durationMs)),
+          at: 0,
+        };
+      });
+    if (pieces.length === 0) {
       notes.push(`skipped "${questionId}": no speech detected`);
       return;
     }
 
-    const suffix = options.idSuffix ?? "";
-    const speechStart = first.startMs;
-    const speechEnd = last.endMs;
-    const sourceIn = grid(Math.max(0, speechStart - PRE));
     /**
-     * Never past the end of the take. The `Math.min` was already here and
-     * already correct; `grid` then rounded the capped value back UP past the
-     * duration it had just been capped to.
-     *
-     * Only bites when the grid would overshoot the real end — a take that
-     * comfortably outlasts its speech is cut exactly as before, so no film
-     * that already composed changes.
+     * The ask, heard: the picture starts on the subject listening to it. With
+     * a real pause before the answer it is one stretch of take; when the asker
+     * runs straight into the answer, it is its own stretch, so the answer can
+     * start a breath later, and the trim is hidden like any other.
      */
-    const sourceOut = Math.min(grid(speechEnd + POST), gridDown(a.durationMs));
-    const totalDur = sourceOut - sourceIn;
-    if (totalDur < 1000) {
+    let askPrompt: { readonly sourceIn: number; readonly sourceOut: number } | undefined;
+    if (ask !== undefined) {
+      const first = pieces[0];
+      const askIn = gridDown(ask.words[0]?.startMs ?? ask.endMs);
+      const askOut = Math.ceil(ask.endMs / 100) * 100;
+      askPrompt = { sourceIn: askIn, sourceOut: askOut };
+      if (first !== undefined && first.speechStart - askOut >= ASK_HANDLE_MS) {
+        first.sourceIn = gridDown(Math.max(0, askIn - PRE));
+      } else if (first !== undefined) {
+        pieces.unshift({
+          runs: [],
+          speechStart: askIn,
+          speechEnd: askOut,
+          sourceIn: gridDown(Math.max(0, askIn - PRE)),
+          sourceOut: askOut,
+          at: 0,
+          askOnly: true,
+        });
+        first.sourceIn = Math.min(first.sourceIn, gridDown(first.speechStart - ASK_HANDLE_MS));
+      }
+    }
+
+    // Handles must not run into the next stretch's.
+    for (let i = 0; i + 1 < pieces.length; i += 1) {
+      const p = pieces[i];
+      const n = pieces[i + 1];
+      if (p === undefined || n === undefined || p.askOnly === true) continue;
+      if (p.sourceOut > n.sourceIn) {
+        const mid = grid((p.speechEnd + n.speechStart) / 2);
+        p.sourceOut = mid;
+        n.sourceIn = mid;
+      }
+    }
+    let total = 0;
+    for (const p of pieces) {
+      p.at = total;
+      total += Math.max(0, p.sourceOut - p.sourceIn);
+    }
+    if (total < 1000) {
       notes.push(`skipped "${questionId}": usable range too short`);
       return;
     }
 
     /**
-     * The question, on a card of its own, before the answer.
-     *
-     * Watching the film, you could not tell what was being asked. The prompt
-     * machinery existed — three modes in the schema, a planner branch, a
-     * renderer, three golden frames — and had never once fired for a customer,
-     * because `promptQuestionIds` came from a project config that browser
-     * capture created empty. Every EDL ever composed had `promptSegments: []`.
-     *
-     * It is a black card now rather than text held over the previous shot, and
-     * that is a deliberate change of two things at once.
-     *
-     * The LOOK: the same treatment as the end title, which is the one piece of
-     * text in this film that already reads well.
-     *
-     * The RELIABILITY: the old card was made by holding on the previous take's
-     * quiet tail, and was dropped when there wasn't one — silently, apart from
-     * a note nobody reads. With people recording their own answers that would
-     * have failed often and unpredictably, which is the complaint that started
-     * this. A card of its own always appears.
-     *
-     * The cost is honest and was accepted deliberately: roughly fifteen
-     * seconds on a two-minute film, and a more sectioned rhythm.
+     * The question, on a card of its own, before the answer — unless it is
+     * heard. See the history in git: the card replaced text held over the
+     * previous shot, which was dropped whenever there was no quiet tail.
      */
-    if (options.card !== false && input.promptQuestionIds.includes(questionId)) {
+    if (ask === undefined && options.card !== false && input.promptQuestionIds.includes(questionId)) {
       visual.push({
         id: `v_card_${questionId}${suffix}`,
         kind: "black",
@@ -421,15 +522,112 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
 
     const transitionIn = options.transitionIn ?? CUT;
     const beatStart = visual.endMs - transitionIn.durationMs;
-    // Source position is a pure function of timeline position within the beat,
-    // which is what keeps every split piece lip-synced to one speech segment.
-    const sourceAt = (t: number): number => sourceIn + (t - beatStart);
+    /** Where in the take the picture is, at an answer-relative time. */
+    const pieceAt = (t: number): Piece =>
+      [...pieces].reverse().find((p) => p.at <= t) ?? (pieces[0] as Piece);
 
-    const scale = scaleCycle[beatIndex % scaleCycle.length] ?? 1;
-    beatIndex += 1;
+    if (askPrompt !== undefined && ask !== undefined) {
+      const host = pieces.find((p) => p.sourceIn <= askPrompt.sourceIn && p.sourceOut >= askPrompt.sourceOut) ?? pieces[0];
+      if (host !== undefined) {
+        const durationMs = askPrompt.sourceOut - askPrompt.sourceIn;
+        prompts.push({
+          id: `p_${questionId}${suffix}`,
+          questionId,
+          mode: "live-interviewer",
+          startMs: beatStart + host.at + (askPrompt.sourceIn - host.sourceIn),
+          durationMs,
+          assetId: a.assetId,
+          sourceInMs: askPrompt.sourceIn,
+          sourceOutMs: askPrompt.sourceOut,
+          captions: ask.words.map((w) => ({
+            text: w.text,
+            startMs: Math.max(0, w.startMs - askPrompt.sourceIn),
+            endMs: Math.min(durationMs, Math.max(w.endMs - askPrompt.sourceIn, w.startMs - askPrompt.sourceIn + 1)),
+          })),
+        });
+      }
+    }
 
-    // Decide whether the answer is long enough to carry an insert without
-    // breaking the "2s on the subject first, back to them before the end" rule.
+    /* The answer's speech, one segment per stretch, lip-synced to it. */
+    const timed = timedWordsOf(a);
+    const aligned = timed === undefined ? undefined : alignToRuns(timed, a.runs);
+    const emphasis: EmphasisWindow[] = [];
+    let emphasisUsed = false;
+    pieces.forEach((p, i) => {
+      if (p.askOnly === true) return;
+      const speechStartMs = grid(beatStart + p.at + (p.speechStart - p.sourceIn));
+      /** Never past the end of the take: two round-ups together overshot it. */
+      const speechDur = Math.min(grid(p.speechEnd - p.speechStart), gridDown(a.durationMs) - grid(p.speechStart));
+      const timedCaptions =
+        aligned === undefined ? [] : captionsWithin(aligned, p.speechStart, p.speechEnd, p.speechStart, speechDur);
+      const words =
+        timedCaptions.length > 0
+          ? timedCaptions.map((c) => c.text)
+          : a.spoken.split(/\s+/).filter((w) => w.length > 0);
+      const captions =
+        timedCaptions.length > 0 ? timedCaptions : distributeWords(words, p.runs, p.speechStart, speechDur);
+
+      const found = emphasisUsed || a.emphasis === undefined ? undefined : findPhrase(words, a.emphasis.phrase);
+      if (found !== undefined) {
+        emphasisUsed = true;
+        const from = captions[found.startWord]?.startMs ?? 0;
+        const to = captions[found.endWord]?.endMs ?? from;
+        const startMs = grid(speechStartMs - beatStart + from);
+        emphasis.push({ startMs, endMs: Math.max(grid(speechStartMs - beatStart + to), startMs + MIN_EMPHASIS_MS) });
+      }
+
+      const pieceSuffix = pieces.filter((x) => x.askOnly !== true).length > 1 ? `_${String(i + 1)}` : "";
+      speech.push({
+        id: `s_${questionId}${suffix}${pieceSuffix}`,
+        questionId,
+        assetId: a.assetId,
+        startMs: speechStartMs,
+        durationMs: speechDur,
+        sourceInMs: grid(p.speechStart),
+        sourceOutMs: grid(p.speechStart) + speechDur,
+        captions,
+        ...(found !== undefined && a.emphasis !== undefined
+          ? { emphasis: { ...found, tone: a.emphasis.tone } }
+          : {}),
+      });
+    });
+    if (a.emphasis !== undefined && !emphasisUsed) {
+      notes.push(`emphasis phrase not found in "${questionId}" spoken text; no emphasis applied`);
+    }
+
+    /* The trims, and where a framing may change: sentence ends in silence. */
+    const joins = pieces.slice(1).map((p, i) => {
+      const before = pieces[i];
+      const lastWord = aligned
+        ?.filter((w) => w.endMs <= (before?.speechEnd ?? 0) + 50)
+        .at(-1);
+      return {
+        atMs: p.at,
+        sentence: before?.askOnly === true || lastWord === undefined || ENDS_SENTENCE.test(lastWord.text),
+      };
+    });
+    const toAnswerTime = (p: Piece, sourceMs: number): number => p.at + (sourceMs - p.sourceIn);
+    const sentenceEnds: number[] = [];
+    for (const p of pieces) {
+      if (p.askOnly === true) continue;
+      if (aligned !== undefined) {
+        const inside = aligned.filter((w) => w.startMs >= p.speechStart - 1 && w.endMs <= p.speechEnd + 1);
+        inside.forEach((w, k) => {
+          const next = inside[k + 1];
+          if (next === undefined || !ENDS_SENTENCE.test(w.text)) return;
+          if (next.startMs - w.endMs < SENTENCE_GAP_MS) return;
+          sentenceEnds.push(toAnswerTime(p, (w.endMs + next.startMs) / 2));
+        });
+      } else {
+        // No word times: the gaps between measured stretches of speech.
+        p.runs.slice(1).forEach((r, k) => {
+          const prev = p.runs[k];
+          if (prev !== undefined) sentenceEnds.push(toAnswerTime(p, (prev.endMs + r.startMs) / 2));
+        });
+      }
+    }
+
+    /* The cover this answer was given, if there is any to give. */
     const wantedInsertDur =
       options.insert === undefined
         ? 0
@@ -438,17 +636,10 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
               ? flex(editing.photoHoldMs) + 1000
               : flex(editing.brollMs) + 2000,
           );
-
     /**
-     * How much of the b-roll clip there actually is, decided BEFORE the beat
-     * is planned.
-     *
-     * It has to be up here because the insert's length is what splits the
-     * answer into its two halves — discovering the clip was short at push
-     * time would leave arithmetic that no longer adds up. A clip that cannot
-     * fill `brollMs.min` is not used at all: the template says an insert is
-     * two to six seconds, and a one-second cutaway is not a shorter version
-     * of that shot, it is a flinch.
+     * How much of the b-roll clip there actually is, decided before the cover
+     * is placed: a clip that cannot fill `brollMs.min` is not used at all — a
+     * one-second cutaway is not a shorter version of that shot, it is a flinch.
      */
     const brollShot =
       options.insert === undefined || options.insert.kind === "photo"
@@ -458,23 +649,9 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
             if (assetId === undefined) return undefined;
             return sourceWindow(assetId, 1500, wantedInsertDur, editing.brollMs.min);
           })();
-
-    const insertDur =
-      options.insert !== undefined && options.insert.kind === "broll"
-        ? (brollShot?.durationMs ?? wantedInsertDur)
-        : wantedInsertDur;
-
-    const before = editing.minSubjectVisibleBeforeInsertMs;
-    const after = editing.returnToSubjectBeforeAnswerEndsMs;
     /**
-     * An insert whose slot is empty is not an error.
-     *
-     * `video_environment` and `keepsake` are `required: false` in the
-     * template, so the hub lets somebody finish a film without them — and
-     * then compose demanded them anyway and failed permanently, which is a
-     * film killed by a step the customer was told was optional. The two
-     * halves have to agree about what a film needs, and the template is the
-     * one holding the answer.
+     * An insert whose slot is empty is not an error: `video_environment` and
+     * `keepsake` are optional in the template, and a film must survive them.
      */
     const haveMedia =
       options.insert === undefined
@@ -482,170 +659,106 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
         : options.insert.kind === "photo"
           ? input.stills.some((s) => s.slotId === options.insert?.slotId)
           : brollShot !== undefined;
+    const cover: CoverInsert[] =
+      options.insert !== undefined && haveMedia
+        ? [
+            {
+              id: "insert",
+              durationMs: options.insert.kind === "broll" ? (brollShot?.durationMs ?? wantedInsertDur) : wantedInsertDur,
+              minMs: options.insert.kind === "broll" ? editing.brollMs.min : editing.photoHoldMs.min,
+            },
+          ]
+        : [];
 
-    const canInsert =
-      options.insert !== undefined && haveMedia && totalDur >= before + insertDur + after + 2000;
+    // Neighbouring answers from different takes should not cut at the same framing.
+    const previousShot = visual.segments[visual.segments.length - 1];
+    const plan = planCoverage({
+      durationMs: total,
+      joins,
+      sentenceEnds,
+      inserts: cover,
+      emphasis,
+      ladder: ladderFor(a.assetId),
+      subjectFirstMs: editing.minSubjectVisibleBeforeInsertMs,
+      subjectLastMs: editing.returnToSubjectBeforeAnswerEndsMs,
+      startTight: previousShot?.kind === "interview" && previousShot.scale === 1,
+    });
+    for (const note of plan.notes) notes.push(`"${questionId}": ${note}`);
+    if (plan.covered + plan.reframed + plan.jumpCuts > 0) {
+      notes.push(
+        `"${questionId}": ${String(joins.length)} trim(s): ${String(plan.covered)} covered, ` +
+          `${String(plan.reframed)} reframed, ${String(plan.jumpCuts)} jump cut(s)`,
+      );
+    }
 
-    if (!canInsert) {
-      if (options.insert !== undefined && !haveMedia) {
-        const slotId = options.insert.slotId;
-        notes.push(
-          input.brollAssetIds[slotId] === undefined && !input.stills.some((s) => s.slotId === slotId)
-            ? `nothing in slot "${slotId}"; "${questionId}" stays on the subject`
-            : `the clip in "${slotId}" is too short to cut to; "${questionId}" stays on the subject`,
-        );
-      } else if (options.insert !== undefined) {
-        notes.push(
-          `"${questionId}" too short (${String(totalDur)}ms) for an insert; kept on the subject`,
-        );
-      }
-      visual.push({
-        id: `v_${questionId}${suffix}`,
-        kind: "interview",
-        durationMs: totalDur,
-        transitionIn,
-        assetId: a.assetId,
-        sourceInMs: sourceIn,
-        sourceOutMs: sourceIn + totalDur,
-        scale,
-      });
-
-      /**
-       * A slot the template REQUIRES gets its own beat rather than being lost.
-       *
-       * The editorial minimums — `photoHoldMs.min`, `brollMs.min`, the
-       * headroom an answer needs to carry an insert — are preferences.
-       * `conformance.requiredPhotoSlotIds` is not: it says the film is wrong
-       * without this shot. So when a preference would drop a required slot,
-       * the preference yields and the shot is placed on its own, right where
-       * it would have been cut in.
-       *
-       * Here rather than appended at the end, deliberately: an answer plays
-       * before it and another after, so a recovered photograph cannot stack up
-       * against the closing stills and break `maxConsecutivePhotos`.
-       */
-      const rescue = options.insert;
-      if (rescue !== undefined && requiredSlotIds.has(rescue.slotId)) {
-        const placed = placeRequiredSlot(rescue, `v_${questionId}${suffix}_required`);
-        if (placed) {
-          notes.push(`"${rescue.slotId}" is required, so it gets a beat of its own`);
-        }
-      }
-    } else {
-      const insert = options.insert;
-      if (insert === undefined) throw new Error("unreachable");
-      const partA = grid(clamp(Math.round(totalDur * 0.42), before, totalDur - insertDur - after));
-      const partB = totalDur - partA - insertDur;
-
-      visual.push({
-        id: `v_${questionId}${suffix}_a`,
-        kind: "interview",
-        durationMs: partA,
-        transitionIn,
-        assetId: a.assetId,
-        sourceInMs: sourceIn,
-        sourceOutMs: sourceIn + partA,
-        scale,
-      });
-
-      if (insert.kind === "photo") {
-        const s = still(insert.slotId);
+    plan.shots.forEach((shot, k) => {
+      const id = `v_${questionId}${suffix}_${String(k + 1)}`;
+      const tIn = k === 0 ? transitionIn : CUT;
+      if (shot.kind === "subject") {
+        const p = pieceAt(shot.startMs);
+        const sourceIn = p.sourceIn + (shot.startMs - p.at);
         visual.push({
-          id: `v_${questionId}${suffix}_insert`,
+          id,
+          kind: "interview",
+          durationMs: shot.durationMs,
+          transitionIn: tIn,
+          assetId: a.assetId,
+          sourceInMs: sourceIn,
+          sourceOutMs: sourceIn + shot.durationMs,
+          scale: shot.scale,
+          ...(shot.offsetX !== 0 ? { offsetX: shot.offsetX } : {}),
+        });
+        return;
+      }
+      const insert = options.insert;
+      if (insert === undefined) return;
+      if (insert.kind === "photo") {
+        const st = still(insert.slotId);
+        visual.push({
+          id,
           kind: "photo",
-          durationMs: insertDur,
-          transitionIn: CUT,
-          assetId: s.assetId,
-          slotId: s.slotId,
+          durationMs: shot.durationMs,
+          transitionIn: tIn,
+          assetId: st.assetId,
+          slotId: st.slotId,
           focalPoint: { x: 0.5, y: 0.42 },
           motion: insert.motion,
           intensity: 0.35,
           entry: insert.entry,
         });
       } else {
-        // Guaranteed by canInsert: haveMedia is brollShot !== undefined.
-        const shot = brollShot ?? { inMs: 1500, durationMs: insertDur };
+        const inMs = brollShot?.inMs ?? 1500;
         visual.push({
-          id: `v_${questionId}${suffix}_insert`,
+          id,
           kind: "broll",
-          durationMs: insertDur,
-          transitionIn: CUT,
+          durationMs: shot.durationMs,
+          transitionIn: tIn,
           assetId: broll(insert.slotId),
           slotId: insert.slotId,
-          sourceInMs: shot.inMs,
-          sourceOutMs: shot.inMs + insertDur,
+          sourceInMs: inMs,
+          sourceOutMs: inMs + shot.durationMs,
         });
       }
-
-      const resumeStart = beatStart + partA + insertDur;
-      const resumeSource = sourceAt(resumeStart);
-      visual.push({
-        id: `v_${questionId}${suffix}_b`,
-        kind: "interview",
-        durationMs: partB,
-        transitionIn: CUT,
-        assetId: a.assetId,
-        sourceInMs: resumeSource,
-        sourceOutMs: resumeSource + partB,
-        scale,
-      });
-    }
-
-    const speechStartMs = grid(beatStart + (speechStart - sourceIn));
-    /**
-     * Never past the end of the take, for the same reason `sourceOut` is
-     * capped: start and length are each rounded to the grid, and two round-ups
-     * together overshot a take whose speech ran to its last moment — an answer
-     * stopped the instant it was finished — by up to 100ms, and the film
-     * failed validation. Anything that composed before is unchanged.
-     */
-    const speechDur = Math.min(
-      grid(speechEnd - speechStart),
-      gridDown(a.durationMs) - grid(speechStart),
-    );
-    /**
-     * The words spoken in THIS piece, at the times they were spoken.
-     *
-     * Spreading the whole answer across `runs` was right when it was the whole
-     * answer, and wrong for the greatest lesson's main part, which plays every
-     * run but the first: the cold open's words were squeezed back in at the
-     * front of it. Timed words go where they were said, so each piece shows
-     * its own. Without timings, the old spreading stands.
-     */
-    const timed = timedWordsOf(a);
-    const timedCaptions =
-      timed === undefined
-        ? []
-        : captionsWithin(alignToRuns(timed, a.runs), speechStart, speechEnd, speechStart, speechDur);
-    const words =
-      timedCaptions.length > 0
-        ? timedCaptions.map((c) => c.text)
-        : a.spoken.split(/\s+/).filter((w) => w.length > 0);
-    const captions =
-      timedCaptions.length > 0 ? timedCaptions : distributeWords(words, runs, speechStart, speechDur);
-
-    const emphasis =
-      a.emphasis === undefined ? undefined : findPhrase(words, a.emphasis.phrase);
-    if (a.emphasis !== undefined && emphasis === undefined) {
-      notes.push(
-        `emphasis phrase not found in "${questionId}" spoken text; no emphasis applied`,
-      );
-    }
-
-    speech.push({
-      id: `s_${questionId}${suffix}`,
-      questionId,
-      assetId: a.assetId,
-      startMs: speechStartMs,
-      durationMs: speechDur,
-      sourceInMs: grid(speechStart),
-      sourceOutMs: grid(speechStart) + speechDur,
-      captions,
-      ...(emphasis !== undefined && a.emphasis !== undefined
-        ? { emphasis: { ...emphasis, tone: a.emphasis.tone } }
-        : {}),
     });
 
+    if (options.insert !== undefined && (!haveMedia || plan.unplaced.length > 0)) {
+      const slotId = options.insert.slotId;
+      notes.push(
+        !haveMedia
+          ? input.brollAssetIds[slotId] === undefined && !input.stills.some((st) => st.slotId === slotId)
+            ? `nothing in slot "${slotId}"; "${questionId}" stays on the subject`
+            : `the clip in "${slotId}" is too short to cut to; "${questionId}" stays on the subject`
+          : `"${questionId}" too short (${String(total)}ms) for an insert; kept on the subject`,
+      );
+      /**
+       * A slot the template REQUIRES gets its own beat rather than being
+       * lost; here rather than at the end, so a recovered photograph cannot
+       * stack up against the closing stills and break `maxConsecutivePhotos`.
+       */
+      if (requiredSlotIds.has(slotId) && placeRequiredSlot(options.insert, `v_${questionId}${suffix}_required`)) {
+        notes.push(`"${slotId}" is required, so it gets a beat of its own`);
+      }
+    }
   };
 
   /** Every answer's share, shrunk to fit when an optional one was given. */
@@ -657,16 +770,10 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
   /**
    * An answer, fitted to its share of the film.
    *
-   * Within its share — or with no word times to shape by, which is every film
-   * made before Phase 9 — it is placed exactly as it always was. Over its
-   * share, it is shaped (`shapeAnswer`): long pauses out, then the strongest
-   * whole sentences kept, and each kept stretch is placed as its own piece.
-   *
-   * Pieces join on a cut, and every piece gets the next framing in the scale
-   * cycle, so a cut inside an answer reads as a punch-in rather than a jump —
-   * the documentary convention for exactly this. Only the first piece gets
-   * the question card, and the insert goes on the longest piece, the one most
-   * likely to have room for it.
+   * Within its share — or with no word times to shape by — it is one stretch
+   * of take. Over its share it is shaped (`shapeAnswer`): long pauses out,
+   * then the strongest whole sentences kept, and each kept stretch becomes a
+   * piece of the same answer, its trims hidden by `placeAnswer`.
    */
   const addAnswerBeat = (questionId: string, options: BeatOptions = {}): void => {
     const a = answer(questionId);
@@ -676,7 +783,7 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
     const first = runs[0];
     const last = runs[runs.length - 1];
     if (share === undefined || timed === undefined || first === undefined || last === undefined) {
-      placeAnswer(questionId, options);
+      placeAnswer(questionId, [runs], options);
       return;
     }
 
@@ -687,30 +794,17 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
     const budgetMs = options.budgetMs ?? share;
     const shaped = shapeAnswer(words, budgetMs, a.emphasis?.phrase);
     if (shaped.untouched || shaped.spans.length === 0) {
-      placeAnswer(questionId, options);
+      placeAnswer(questionId, [runs], options);
       return;
     }
 
-    const longest = shaped.spans.reduce(
-      (best, span, i) => (span.endMs - span.startMs > (shaped.spans[best]?.endMs ?? 0) - (shaped.spans[best]?.startMs ?? 0) ? i : best),
-      0,
-    );
-    const suffix = options.idSuffix ?? "";
-    shaped.spans.forEach((span, i) => {
-      // The measured speech inside this piece: its runs, clipped to it.
-      const pieceRuns = runs
+    // The measured speech inside each kept stretch: its runs, clipped to it.
+    const pieceRuns = shaped.spans.map((span) =>
+      runs
         .filter((r) => r.endMs > span.startMs && r.startMs < span.endMs)
-        .map((r) => ({ startMs: Math.max(r.startMs, span.startMs), endMs: Math.min(r.endMs, span.endMs) }));
-      const { insert: _insert, transitionIn: _transition, ...rest } = options;
-      placeAnswer(questionId, {
-        ...rest,
-        runs: pieceRuns,
-        idSuffix: `${suffix}_${String(i + 1)}`,
-        card: i === 0,
-        ...(i === 0 && options.transitionIn !== undefined ? { transitionIn: options.transitionIn } : {}),
-        ...(i === longest && options.insert !== undefined ? { insert: options.insert } : {}),
-      });
-    });
+        .map((r) => ({ startMs: Math.max(r.startMs, span.startMs), endMs: Math.min(r.endMs, span.endMs) })),
+    );
+    placeAnswer(questionId, pieceRuns, options);
 
     const seconds = (ms: number): string => `${String(Math.round(ms / 1000))} s`;
     notes.push(
@@ -791,6 +885,10 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
     // A second is the floor below which a cut is a flinch rather than a shot,
     // the same floor every other insert uses.
     const shot = sourceWindow(keepsakeClip, 0, KEEPSAKE_MS, 1000);
+    // Heard: the keepsake being handed over, or held up and named. On a cut,
+    // so the last answer's tail is not under it.
+    const lastVoiceEnd = Math.max(0, ...speech.map((sp) => sp.startMs + sp.durationMs));
+    const heard = visual.endMs >= lastVoiceEnd;
     if (shot === undefined) {
       notes.push(
         "the keepsake clip is too short to hold a beat; the film closes on the group photograph",
@@ -800,11 +898,12 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
         id: "v_keepsake",
         kind: "broll",
         durationMs: shot.durationMs,
-        transitionIn: XFADE,
+        transitionIn: heard ? CUT : XFADE,
         assetId: keepsakeClip,
         slotId: "keepsake",
         sourceInMs: shot.inMs,
         sourceOutMs: shot.inMs + shot.durationMs,
+        ...(heard ? { sound: { gainDb: CLIP_SOUND_DB } } : {}),
       });
     }
   } else {
@@ -885,6 +984,7 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
   if (musicFit.note !== undefined) notes.push(musicFit.note);
 
   const totalDurationMs = visual.endMs + holdMs;
+  const mainTitleStart = visual.segments.find((v) => v.id === "v_main_title")?.startMs;
 
   const edl: EDL = {
     version: "1.0",
@@ -899,6 +999,8 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
       musicGainDb: template.audioDefaults.musicGainDb,
       duckDb: template.audioDefaults.duckDb,
       beatGridMs: [...input.track.beatGridMs],
+      // The bed comes in at the title (spec §7); it leaves with the film.
+      ...(mainTitleStart !== undefined ? { musicInMs: mainTitleStart } : {}),
       ...(musicFit.edits.length > 0
         ? {
             musicEdits: musicFit.edits.map((e) => ({

@@ -261,6 +261,10 @@ const main = async (): Promise<void> => {
     // Chosen the way compose chooses them: the roles that get a card, worded
     // for this subject.
     promptQuestionIds: questionCardIds(template, SUBJECT),
+    assetSize: Object.fromEntries(
+      assets.flatMap((a) => ("width" in a ? [[a.id, { width: a.width, height: a.height }] as const] : [])),
+    ),
+    frame: { width: format.width, height: format.height },
   });
   for (const note of notes) log(`  note: ${note}`);
 

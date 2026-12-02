@@ -130,6 +130,26 @@ export const checkVisualTimeline = (
           `(${ctx.conformance.interviewScales.join(", ")})`,
       );
     }
+
+    // A warning, not an error: a soft picture is worse than a sharp one, but
+    // better than no film. The output frame is covered from the centre, so
+    // the source pixels behind one output pixel are the cover scale's inverse.
+    const maxUpscale = ctx.conformance.maxInterviewUpscale;
+    if (s.kind === "interview" && maxUpscale !== undefined) {
+      const asset = assets.get(s.assetId);
+      if (asset !== undefined && "width" in asset) {
+        const cover = Math.max(ctx.format.width / asset.width, ctx.format.height / asset.height);
+        const upscale = cover * s.scale;
+        if (upscale > maxUpscale + 1e-9) {
+          c.warn(
+            "INTERVIEW_UPSCALED",
+            `${path}.scale`,
+            `punch-in ${s.scale} enlarges a ${asset.width}x${asset.height} take ${upscale.toFixed(2)}x; ` +
+              `past ${maxUpscale}x it starts to look soft`,
+          );
+        }
+      }
+    }
   }
 
   const last = segments[segments.length - 1];

@@ -403,6 +403,9 @@ export const toConformance = (t: Template): TemplateConformance => ({
   requiredVideoSlotIds: t.conformance.requiredVideoSlotIds,
   questionIds: t.questions.map((q) => q.id),
   interviewScales: (t.editing["interviewScales"] as readonly number[] | undefined) ?? [1],
+  ...(typeof t.editing["maxInterviewUpscaleRatio"] === "number"
+    ? { maxInterviewUpscale: t.editing["maxInterviewUpscaleRatio"] }
+    : {}),
   minPromptAnswerGapMs: t.questionPrompt.answerGapMs,
   targetDurationMs: t.targetDurationMs,
 });

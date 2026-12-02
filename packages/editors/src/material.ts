@@ -61,6 +61,21 @@ export type ComposeInput = {
     };
   };
   readonly promptQuestionIds: readonly string[];
+  /**
+   * Each picture's size, from ingest. Decides how far a take can be punched
+   * in before it looks soft (`framingLadder`). Absent: assumed 1080p, which
+   * every browser take so far has been.
+   */
+  readonly assetSize?: Readonly<Record<string, { readonly width: number; readonly height: number }>>;
+  /** The film's frame. Absent: 1440x1080. */
+  readonly frame?: { readonly width: number; readonly height: number };
+  /**
+   * Whether somebody asked the questions on camera (`asking`: their ask is
+   * at the start of each take and is heard in the film) or the person filmed
+   * alone (`alone`: the question is shown on screen). Capture asks this up
+   * front. Absent: `alone`, which is what every film so far has been.
+   */
+  readonly interviewer?: "asking" | "alone";
 };
 
 /** The cut, and notes on it for the log: what was skipped, and why. */

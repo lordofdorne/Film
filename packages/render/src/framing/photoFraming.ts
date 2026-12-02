@@ -137,6 +137,8 @@ export const frameVideo = (input: {
   readonly outWidth: number;
   readonly outHeight: number;
   readonly scale: number;
+  /** -1 to 1: where the crop sits sideways within the slack it has. */
+  readonly offsetX?: number;
 }): Frame & { readonly upscaleRatio: number } => {
   const { sourceWidth, sourceHeight, outWidth, outHeight, scale } = input;
   if (sourceWidth <= 0 || sourceHeight <= 0) {
@@ -147,8 +149,13 @@ export const frameVideo = (input: {
   const width = sourceWidth * coverScale * scale;
   const height = sourceHeight * coverScale * scale;
 
+  // The crop moving right means the picture moving left. Clamped to the slack
+  // either side, so no offset can expose an edge.
+  const slack = (width - outWidth) / 2;
+  const offset = Math.min(Math.max(input.offsetX ?? 0, -1), 1);
+
   return {
-    x: (outWidth - width) / 2,
+    x: -slack - offset * slack,
     y: (outHeight - height) / 2,
     width,
     height,

@@ -59,7 +59,8 @@ export const CONFORMANCE = {
     "closing_message",
     "bonus_interviewer",
   ],
-  interviewScales: [1, 1.06, 1.1],
+  interviewScales: [1, 1.06, 1.08, 1.1, 1.15, 1.25, 1.5],
+  maxInterviewUpscale: 1.15,
   minPromptAnswerGapMs: 200,
   targetDurationMs: { min: 210_000, max: 230_000 },
 } as const;

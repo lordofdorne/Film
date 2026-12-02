@@ -31,8 +31,9 @@ const filesContaining = (needle: string): string[] =>
     .sort();
 
 describe("audio and video routing boundaries", () => {
-  it("renders dialogue and music through exactly three explicit audio tracks", () => {
+  it("renders dialogue, clip sound and music through exactly four explicit audio tracks", () => {
     expect(filesContaining("import { Audio")).toEqual([
+      "ClipSoundTrack.tsx",
       "MusicBed.tsx",
       "PromptTrack.tsx",
       "SpeechTrack.tsx",
