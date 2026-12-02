@@ -6,11 +6,11 @@ import { PromptTrack } from "./audio/PromptTrack.js";
 import { SpeechTrack } from "./audio/SpeechTrack.js";
 import { assertFontReady, registerFont } from "./fonts.js";
 import type { FilmProps } from "./props.js";
-import { VisualSegmentView } from "./segments/VisualSegmentView.js";
+import { CardText, VisualSegmentView } from "./segments/VisualSegmentView.js";
 import { Captions } from "./text/Captions.js";
 import { QuestionPrompt } from "./text/QuestionPrompt.js";
 import { buildTheme } from "./theme.js";
-import { promptWindows, speechWindows, visualWindows } from "./timing/windows.js";
+import { msToFrame, promptWindows, speechWindows, visualWindows } from "./timing/windows.js";
 
 // Register the face during module evaluation, before React mounts.
 registerFont();
@@ -27,6 +27,7 @@ registerFont();
  *   black backdrop   — what a `fade` transition reveals
  *   visual segments  — in array order, so an incoming segment paints over its
  *                      predecessor and its opacity ramp IS the crossfade
+ *   carried text     — a card's text that stays up over the pictures after it
  *   answer captions  — above all picture, driven only by the speech track
  *   question prompts — timed question text, optionally paired with audio
  *   audio            — answers, interviewer prompts, then ducked music
@@ -36,6 +37,7 @@ export const FilmComposition = (props: FilmProps) => {
   assertFontReady();
   const theme = buildTheme(styling, format);
   const showCaptions = styling.captionPolicy !== "emphasis-only";
+  const keyLinesOnly = styling.captionPolicy === "key-lines";
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
@@ -51,6 +53,39 @@ export const FilmComposition = (props: FilmProps) => {
         </MediaSequence>
       ))}
 
+      {/* Card text that stays up over the pictures after its card ends: the
+          reference's opening line and title, on black and then over the
+          picture fading up beneath them. */}
+      {edl.visualSegments.flatMap((segment) =>
+        (segment.kind === "title" || segment.kind === "black") &&
+        segment.textKey !== undefined &&
+        (segment.carryMs ?? 0) > 0
+          ? [
+              <Sequence
+                key={`carried-${segment.id}`}
+                from={msToFrame(segment.startMs, edl.fps)}
+                durationInFrames={Math.max(
+                  1,
+                  msToFrame(segment.startMs + segment.durationMs + (segment.carryMs ?? 0), edl.fps) -
+                    msToFrame(segment.startMs, edl.fps),
+                )}
+                name={`carried:${segment.id}`}
+              >
+                <AbsoluteFill
+                  style={{
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: `${String(theme.safe.y)}px ${String(theme.safe.x)}px`,
+                    pointerEvents: "none",
+                  }}
+                >
+                  <CardText segment={segment} textKey={segment.textKey} props={props} theme={theme} />
+                </AbsoluteFill>
+              </Sequence>,
+            ]
+          : [],
+      )}
+
       {showCaptions &&
         speechWindows(edl).map(({ segment, fromFrame, durationInFrames }) => (
           <Sequence
@@ -60,7 +95,7 @@ export const FilmComposition = (props: FilmProps) => {
             layout="none"
             name={`captions:${segment.id}`}
           >
-            <Captions segment={segment} theme={theme} />
+            <Captions segment={segment} theme={theme} keyLinesOnly={keyLinesOnly} frameWidth={format.width} />
           </Sequence>
         ))}
 
@@ -72,7 +107,7 @@ export const FilmComposition = (props: FilmProps) => {
           layout="none"
           name={`question:${segment.id}`}
         >
-          <QuestionPrompt segment={segment} theme={theme} />
+          <QuestionPrompt segment={segment} theme={theme} frameWidth={format.width} />
         </Sequence>
       ))}
 

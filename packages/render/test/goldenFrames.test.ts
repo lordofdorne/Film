@@ -58,7 +58,7 @@ const FRAMES: ReadonlyArray<{ name: string; frame: number; why: string }> = [
   { name: "12-photo-out-motion", frame: 2450, why: "square photo, out motion, insetExpand" },
   { name: "13-crossfade-interview-photo", frame: 3651, why: "600ms dissolve, both layers visible" },
   { name: "14-crossfade-photo-photo", frame: 3777, why: "photo-to-photo dissolve" },
-  { name: "21-question-text-only", frame: 4212, why: "text-only question over interview picture" },
+  { name: "21-question-text-only", frame: 4212, why: "text-only question as a dip over the interview" },
   { name: "15-emphasis-funny", frame: 4470, why: "emphasis caption, funny tone, two lines" },
   { name: "22-question-recorded", frame: 5025, why: "separately recorded question text" },
   { name: "16-keepsake-still", frame: 5460, why: "keepsake, still motion, insetExpand" },
@@ -67,6 +67,9 @@ const FRAMES: ReadonlyArray<{ name: string; frame: number; why: string }> = [
   { name: "23-question-live", frame: 5930, why: "live question over the listening storyteller" },
   { name: "19-bonus-fade", frame: 5960, why: "question -> lip-synced bonus answer" },
   { name: "20-dedication", frame: 6270, why: "dedication card, fade reveal" },
+  { name: "24-title-carried", frame: 465, why: "main title carried over the picture after its card" },
+  { name: "25-end-title-final-word", frame: 5826, why: "finalWord reveal: first words up, last word arriving" },
+  { name: "26-end-title-lingers", frame: 5910, why: "finalWord exit: the last word lingers" },
 ];
 
 const readPng = (path: string): PNG => PNG.sync.read(readFileSync(path));
@@ -98,7 +101,7 @@ describe("golden frames", () => {
   it("covers every visual kind, transition and text treatment", () => {
     // A guard on the list itself: if a treatment is added and no frame is
     // captured for it, this is where it should be noticed.
-    expect(FRAMES.length).toBeGreaterThanOrEqual(23);
+    expect(FRAMES.length).toBeGreaterThanOrEqual(26);
     expect(new Set(FRAMES.map((f) => f.name)).size).toBe(FRAMES.length);
     expect(new Set(FRAMES.map((f) => f.frame)).size).toBe(FRAMES.length);
   });

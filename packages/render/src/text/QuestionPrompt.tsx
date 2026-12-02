@@ -1,57 +1,54 @@
 import type { QuestionPromptSegment } from "@film/edl";
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import type { Theme } from "../theme.js";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 
-/** A question revealed word by word over the storyteller's picture. */
+import type { Theme } from "../theme.js";
+import { ramp, SpreadLine } from "./SpreadLine.js";
+
+/**
+ * A question over the storyteller's picture, each word appearing at its own
+ * time (all at once when the editor gives them one time).
+ *
+ * As a dip (`dim`), the picture drops nearly to black the moment the question
+ * appears, holds, then comes back up while the question stays: the reference
+ * film's fourth question. The darkening is drawn here, over the pictures and
+ * under the words, so it needs nothing from the visual timeline.
+ */
 export const QuestionPrompt = ({
   segment,
   theme,
+  frameWidth,
 }: {
   readonly segment: QuestionPromptSegment;
   readonly theme: Theme;
+  readonly frameWidth: number;
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (frame / fps) * 1000;
 
+  const dip = segment.dim === true ? theme.question.dip : null;
+  const darkness = dip === null ? 0 : dip.depth * (1 - ramp(ms, dip.holdMs, dip.fadeMs));
+
   return (
-    <AbsoluteFill
-      style={{
-        alignItems: "center",
-        justifyContent: "center",
-        padding: `${theme.safe.y}px ${theme.safe.x}px`,
-        pointerEvents: "none",
-      }}
-    >
-      <div
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {darkness > 0 && <AbsoluteFill style={{ backgroundColor: "#000", opacity: darkness }} />}
+      <AbsoluteFill
         style={{
-          maxWidth: theme.question.maxWidth,
-          textAlign: "center",
-          textWrap: "balance",
-          fontFamily: theme.fontFamily,
-          fontSize: theme.question.fontSize,
-          fontWeight: theme.question.fontWeight,
-          letterSpacing: theme.question.letterSpacing,
-          lineHeight: theme.question.lineHeight,
-          color: theme.question.color,
-          textShadow: theme.question.textShadow,
+          alignItems: "center",
+          justifyContent: "center",
+          padding: `${String(theme.safe.y)}px ${String(theme.safe.x)}px`,
         }}
       >
-        {segment.captions.map((word, index) => {
-          const opacity = interpolate(
-            ms,
-            [word.startMs, word.startMs + theme.question.revealFadeMs],
-            [0, 1],
-            { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-          );
-          return (
-            <span key={`${String(index)}-${word.text}`} style={{ opacity }}>
-              {index === 0 ? "" : " "}
-              {word.text}
-            </span>
-          );
-        })}
-      </div>
+        <SpreadLine
+          words={segment.captions.map((word) => ({
+            text: word.text,
+            opacity: ramp(ms, word.startMs, theme.question.revealFadeMs),
+          }))}
+          type={theme.question}
+          theme={theme}
+          frameWidth={frameWidth}
+        />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

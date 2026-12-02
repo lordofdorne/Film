@@ -1,11 +1,11 @@
-import type { VisualSegment } from "@film/edl";
+import type { BlackSegment, TitleSegment, VisualSegment } from "@film/edl";
 import { AbsoluteFill, Img, interpolate, useCurrentFrame } from "remotion";
 import { resolveSrc } from "../assets/resolveSrc.js";
 import { coverSize, framePhoto, frameStyle, frameVideo } from "../framing/photoFraming.js";
 import { Glow, gradeStyle, Vignette } from "../grade/grade.js";
 import { assetPath, assetSize, resolvedText, type FilmProps } from "../props.js";
 import { OverlayText } from "../text/OverlayText.js";
-import { SequentialReveal } from "../text/SequentialReveal.js";
+import { exitStartMs, SequentialReveal, type RevealMode } from "../text/SequentialReveal.js";
 import type { Theme } from "../theme.js";
 import type { VisualWindow } from "../timing/windows.js";
 import { PictureOnlyVideo } from "../video/PictureOnlyVideo.js";
@@ -16,6 +16,41 @@ import { msToFrame } from "../timing/windows.js";
  * relative to the segment's start, which is what makes every animation below a
  * pure function of position within the segment rather than of absolute time.
  */
+/** How a title or black card's text appears; a black card fades unless told otherwise. */
+export const cardReveal = (segment: TitleSegment | BlackSegment): RevealMode =>
+  segment.kind === "title" ? segment.reveal : (segment.reveal ?? "fade");
+
+/**
+ * A card's text, from its first frame. Titles that reveal with `finalWord`
+ * also leave that way at the end, last word lingering; carried text leaves
+ * where its carry ends.
+ */
+export const CardText = ({
+  segment,
+  textKey,
+  props,
+  theme,
+}: {
+  readonly segment: TitleSegment | BlackSegment;
+  readonly textKey: string;
+  readonly props: FilmProps;
+  readonly theme: Theme;
+}) => {
+  const mode = cardReveal(segment);
+  const endMs = segment.durationMs + (segment.carryMs ?? 0);
+  const leaves = mode === "finalWord" || (segment.carryMs ?? 0) > 0;
+  return (
+    <SequentialReveal
+      text={resolvedText(props, textKey)}
+      theme={theme}
+      mode={mode}
+      style={segment.kind === "black" ? (segment.textStyle ?? "title") : "title"}
+      frameWidth={props.format.width}
+      {...(leaves ? { exitAtMs: exitStartMs(theme, mode, endMs) } : {})}
+    />
+  );
+};
+
 /** How long the flashing print stays on, then off: about four frames each. */
 const FLICKER_BEAT_FRAMES = 4;
 
@@ -89,42 +124,26 @@ const SegmentBody = ({
 
   switch (segment.kind) {
     case "black":
+    case "title": {
+      const carried = (segment.carryMs ?? 0) > 0;
+      const textKey = segment.textKey;
       return (
         <AbsoluteFill
           style={{
             backgroundColor: theme.title.background,
             alignItems: "center",
             justifyContent: "center",
+            padding: `${String(theme.safe.y)}px ${String(theme.safe.x)}px`,
           }}
         >
-          {segment.textKey !== undefined && (
-            <SequentialReveal
-              text={resolvedText(props, segment.textKey)}
-              theme={theme}
-              mode="fade"
-              style={segment.textStyle ?? "title"}
-            />
+          {/* Carried text is drawn by the film, above every picture, so it can
+              stay up after this card ends: see CarriedText. */}
+          {textKey !== undefined && !carried && (
+            <CardText segment={segment} textKey={textKey} props={props} theme={theme} />
           )}
         </AbsoluteFill>
       );
-
-    case "title":
-      return (
-        <AbsoluteFill
-          style={{
-            backgroundColor: theme.title.background,
-            alignItems: "center",
-            justifyContent: "center",
-            padding: `${theme.safe.y}px ${theme.safe.x}px`,
-          }}
-        >
-          <SequentialReveal
-            text={resolvedText(props, segment.textKey)}
-            theme={theme}
-            mode={segment.reveal}
-          />
-        </AbsoluteFill>
-      );
+    }
 
     case "interview": {
       const size = assetSize(props, segment.assetId);

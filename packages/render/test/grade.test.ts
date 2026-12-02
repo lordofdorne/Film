@@ -107,3 +107,25 @@ describe("framing is drawn at sub-pixel positions", () => {
     expect(Number(scale?.[1]) * base.width).toBeCloseTo(frame.width, 6);
   });
 });
+
+describe("spread type", () => {
+  // Imported lazily to keep this file about the picture first.
+  it("spreads a short line wider the more words it has, to a limit", async () => {
+    const { spreadMeasure } = await import("../src/text/SpreadLine.js");
+    const spread = { base: 0.4, perWord: 0.07, max: 0.86, maxWords: 9 };
+    expect(spreadMeasure(spread, 4)).toBeCloseTo(0.68, 6);
+    expect(spreadMeasure(spread, 7)).toBeCloseTo(0.86, 6);
+    expect(spreadMeasure(spread, 9)).toBeCloseTo(0.86, 6);
+    // Too long to spread, or a single word: set normally.
+    expect(spreadMeasure(spread, 10)).toBeNull();
+    expect(spreadMeasure(spread, 1)).toBeNull();
+    expect(spreadMeasure(null, 4)).toBeNull();
+  });
+
+  it("treats a zero-length fade as a cut", async () => {
+    const { ramp } = await import("../src/text/SpreadLine.js");
+    expect(ramp(99, 100, 0)).toBe(0);
+    expect(ramp(100, 100, 0)).toBe(1);
+    expect(ramp(150, 100, 100)).toBeCloseTo(0.5, 6);
+  });
+});
