@@ -283,6 +283,19 @@ describe("visual timeline", () => {
     expectError(edl, "VISUAL_FIRST_HAS_TRANSITION");
   });
 
+  it("brings a photograph in on a flicker", () => {
+    const edl = clone();
+    visual(edl, "v21_photo_early_b")["transitionIn"] = { type: "flicker", durationMs: 600 };
+    visual(edl, "v21_photo_early_b")["glow"] = true;
+    expectValid(edl);
+  });
+
+  it("refuses a flicker into anything but a photograph", () => {
+    const edl = clone();
+    visual(edl, "v02_cold_open")["transitionIn"] = { type: "flicker", durationMs: 600 };
+    expectError(edl, "TRANSITION_NOT_ALLOWED");
+  });
+
   it("rejects a gap between segments", () => {
     const edl = clone();
     // Shorten a segment without moving its successor: leaves 500ms of nothing.

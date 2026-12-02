@@ -85,6 +85,11 @@ export const PhotoSegmentSchema = z
      * "cut" — you cannot inset-expand out of a dissolve (proposal §8.8).
      */
     entry: z.enum(["cut", "insetExpand"]),
+    /**
+     * A pale glow around the picture instead of the dark vignette, like an old
+     * portrait print: the reference film shows its early photograph this way.
+     */
+    glow: z.boolean().optional(),
   })
   .strict();
 

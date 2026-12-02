@@ -61,6 +61,16 @@ export const checkVisualTimeline = (
           );
         }
 
+        // The print that flashes in is the incoming photograph; nothing else
+        // has one to flash.
+        if (s.transitionIn.type === "flicker" && s.kind !== "photo") {
+          c.error(
+            "TRANSITION_NOT_ALLOWED",
+            `${path}.transitionIn.type`,
+            `a flicker brings in a photograph; this segment is ${s.kind}`,
+          );
+        }
+
         const longest = Math.min(prev.durationMs, s.durationMs);
         if (s.transitionIn.durationMs > longest) {
           c.error(
