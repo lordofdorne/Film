@@ -109,22 +109,32 @@ const main = async (): Promise<void> => {
 
   for (const stage of IMPLEMENTED) {
     const policy = STAGE_POLICY[stage];
+    /**
+     * One job per call, `concurrency` calls at once.
+     *
+     * This used to be `batchSize: concurrency` with a loop over the batch,
+     * which ran the batch one job after another — "transcribe = 4" meant one
+     * take at a time while three more sat claimed and waiting — and a throw
+     * for one job failed every job in its batch. `localConcurrency` spawns
+     * that many independent pollers, each holding a single job, so the
+     * policy's number is how much really runs and a deferral touches only the
+     * job that was deferred.
+     */
     await boss.work(
       stage,
-      { batchSize: policy.concurrency, pollingIntervalSeconds: 1 },
-      async (jobs) => {
-        for (const job of jobs) {
-          const outcome = await handleJob(deps, job.data);
-          /**
-           * A deferred job is thrown back, not failed.
-           *
-           * This container has no disk right now. Throwing returns the job to
-           * pg-boss, which retries it with backoff and may well hand it to a
-           * worker that has room.
-           */
-          if (outcome.status === "deferred") {
-            throw new Error(`deferred: ${outcome.reason}`);
-          }
+      { batchSize: 1, localConcurrency: policy.concurrency, pollingIntervalSeconds: 1 },
+      async ([job]) => {
+        if (job === undefined) return;
+        const outcome = await handleJob(deps, job.data);
+        /**
+         * A deferred job is thrown back, not failed.
+         *
+         * This container has no disk right now. Throwing returns the job to
+         * pg-boss, which retries it with backoff and may well hand it to a
+         * worker that has room.
+         */
+        if (outcome.status === "deferred") {
+          throw new Error(`deferred: ${outcome.reason}`);
         }
       },
     );
