@@ -82,6 +82,10 @@ export const checkVisualTimeline = (
       }
     }
 
+    if (s.fadeOutMs !== undefined && s.fadeOutMs > s.durationMs) {
+      c.error("FADE_OUT_TOO_LONG", `${path}.fadeOutMs`, `a ${s.fadeOutMs}ms fade out is longer than the ${s.durationMs}ms segment`);
+    }
+
     // Carried text stays over what follows, but never over another card and
     // never past the end of the film.
     if ((s.kind === "title" || s.kind === "black") && s.carryMs !== undefined && s.carryMs > 0) {

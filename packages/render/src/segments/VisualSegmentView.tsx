@@ -85,8 +85,18 @@ export const VisualSegmentView = ({
 
   const progress = durationInFrames <= 1 ? 0 : frame / (durationInFrames - 1);
 
+  // Fading out to black on its own: the black backdrop shows through.
+  const fadeOutFrames = msToFrame(segment.fadeOutMs ?? 0, props.format.fps);
+  const fadeOut =
+    fadeOutFrames <= 0
+      ? 1
+      : interpolate(frame, [durationInFrames - fadeOutFrames, durationInFrames], [1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        });
+
   return (
-    <AbsoluteFill style={{ opacity }}>
+    <AbsoluteFill style={{ opacity: opacity * fadeOut }}>
       <SegmentBody
         segment={segment}
         props={props}
@@ -207,6 +217,21 @@ const SegmentBody = ({
       });
       const base = coverSize(geometry);
       const src = resolveSrc(assetPath(props, segment.assetId));
+
+      // On black: the whole picture, small and still, centred.
+      if (segment.onBlack !== undefined) {
+        const height = format.height * segment.onBlack;
+        const width = Math.min(format.width * 0.9, (height * size.width) / size.height);
+        return (
+          <AbsoluteFill style={{ backgroundColor: "#000", alignItems: "center", justifyContent: "center" }}>
+            <Img
+              src={src}
+              style={{ width, height: (width * size.height) / size.width, objectFit: "contain", ...gradeStyle(props, segment.assetId) }}
+              pauseWhenLoading
+            />
+          </AbsoluteFill>
+        );
+      }
 
       /**
        * flicker: for its first three quarters the photograph is a small print

@@ -528,7 +528,8 @@
       },
       "motion": "in",
       "intensity": 0.25,
-      "entry": "cut"
+      "entry": "cut",
+      "onBlack": 0.42
     },
     {
       "id": "v30_black_beat",
@@ -590,7 +591,8 @@
         "durationMs": 800
       },
       "textKey": "closing",
-      "reveal": "fade"
+      "reveal": "fade",
+      "fadeOutMs": 2000
     }
   ],
   "promptSegments": [

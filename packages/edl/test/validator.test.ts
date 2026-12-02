@@ -142,6 +142,30 @@ describe("schema", () => {
     expectError(edl, "SCHEMA_INVALID");
   });
 
+  it("accepts a fade to black inside the segment and rejects one longer than it", () => {
+    const edl = clone();
+    const v = visual(edl, "v12_photo_personality");
+    v["fadeOutMs"] = 800;
+    expectValid(edl);
+    v["fadeOutMs"] = Number(v["durationMs"]) + 1;
+    expectError(edl, "FADE_OUT_TOO_LONG");
+  });
+
+  it("accepts a photo on black at a fraction of the frame, and nothing outside 0.05-1", () => {
+    const edl = clone();
+    const v = visual(edl, "v12_photo_personality");
+    v["onBlack"] = 0.4;
+    expectValid(edl);
+    v["onBlack"] = 1.2;
+    expectError(edl, "SCHEMA_INVALID");
+  });
+
+  it("accepts a prompt whose words are on a card", () => {
+    const edl = clone();
+    prompt(edl, "p01_love_text")["hideText"] = true;
+    expectValid(edl);
+  });
+
   it("makes audio unrepresentable on a text-only prompt", () => {
     const edl = clone();
     prompt(edl, "p01_love_text")["assetId"] = "asset_prompt_closing";

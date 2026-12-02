@@ -76,6 +76,8 @@ const FRAMES: ReadonlyArray<{ name: string; frame: number; why: string }> = [
   { name: "30-highlight-side-bar-letters", frame: 4080, why: "highlight: the word being said, letters stacked" },
   { name: "31-highlight-caps-band", frame: 5275, why: "highlight: caps band as it cuts in" },
   { name: "32-highlight-caps-band-wide", frame: 5390, why: "highlight: caps band, spacing widened" },
+  { name: "33-photo-on-black", frame: 5640, why: "the callback graphic: a whole photo, small and still, on black" },
+  { name: "34-dedication-fading", frame: 6390, why: "fadeOutMs: the dedication fading to black on its own" },
 ];
 
 const readPng = (path: string): PNG => PNG.sync.read(readFileSync(path));

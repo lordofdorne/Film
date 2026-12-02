@@ -49,9 +49,12 @@ export const checkConformance = (
   }
 
   // Photos are punctuation. A third consecutive still stops reading as a cut
-  // between images and starts reading as a slideshow.
+  // between images and starts reading as a slideshow. A photo shown small on
+  // black (`onBlack`) is a graphic, not a cut to another image: it neither
+  // counts nor ends the run.
   let run = 0;
   edl.visualSegments.forEach((s, i) => {
+    if (s.kind === "photo" && s.onBlack !== undefined) return;
     if (s.kind === "photo") {
       run += 1;
       if (run > t.maxConsecutivePhotos) {

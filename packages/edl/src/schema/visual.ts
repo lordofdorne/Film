@@ -19,6 +19,13 @@ const baseVisual = {
   durationMs: MsPositive,
   transitionIn: TransitionSchema,
   overlayTextKey: TextKey.optional(),
+  /**
+   * The segment fades to black over its last `fadeOutMs`. A `fade`
+   * transition cannot do this: it stops drawing the outgoing segment and
+   * fades the next one up from black. The reference's callback graphic and
+   * dedication fade out on their own, into black.
+   */
+  fadeOutMs: MsInt.optional(),
 };
 
 export const TitleSegmentSchema = z
@@ -124,6 +131,12 @@ export const PhotoSegmentSchema = z
      * portrait print: the reference film shows its early photograph this way.
      */
     glow: z.boolean().optional(),
+    /**
+     * Shown whole on black at this fraction of the frame's height, still,
+     * instead of filling the frame: the reference's callback graphic, the
+     * keepsake set small on black near the end.
+     */
+    onBlack: z.number().min(0.05).max(1).optional(),
   })
   .strict();
 
