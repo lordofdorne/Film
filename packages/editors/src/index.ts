@@ -2,6 +2,7 @@ import type { Template } from "@film/templates";
 
 import type { Editor } from "./editor.js";
 import { LIFE_ADVICE_EDITOR } from "./life-advice/index.js";
+import { LIFE_ADVICE_2_EDITOR } from "./life-advice/index2.js";
 
 export type { Editor } from "./editor.js";
 export * from "./material.js";
@@ -17,6 +18,7 @@ export { alignToRuns, captionsWithin, phrasesOf, PHRASE_PAUSE_MS, timedWordsOf, 
  */
 const EDITORS: Readonly<Record<string, Editor>> = {
   [LIFE_ADVICE_EDITOR.id]: LIFE_ADVICE_EDITOR,
+  [LIFE_ADVICE_2_EDITOR.id]: LIFE_ADVICE_2_EDITOR,
 };
 
 /** The editor a template's films are cut by. A template naming one that does

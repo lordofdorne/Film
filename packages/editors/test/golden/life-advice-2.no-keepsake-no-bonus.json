@@ -1,0 +1,3502 @@
+{
+ "edl": {
+  "version": "1.0",
+  "projectId": "22222222-2222-4222-8222-222222222222",
+  "templateId": "life-advice",
+  "templateVersion": 2,
+  "fps": 30,
+  "totalDurationMs": 189500,
+  "audio": {
+   "musicTrackId": "temp",
+   "musicStartMs": 0,
+   "musicGainDb": -6,
+   "duckDb": -12,
+   "beatGridMs": [
+    0,
+    2000,
+    4000,
+    6000,
+    8000,
+    10000,
+    12000,
+    14000,
+    16000,
+    18000,
+    20000,
+    22000,
+    24000,
+    26000,
+    28000,
+    30000,
+    32000,
+    34000,
+    36000,
+    38000,
+    40000,
+    42000,
+    44000,
+    46000,
+    48000,
+    50000,
+    52000,
+    54000,
+    56000,
+    58000,
+    60000,
+    62000,
+    64000,
+    66000,
+    68000,
+    70000,
+    72000,
+    74000,
+    76000,
+    78000,
+    80000,
+    82000,
+    84000,
+    86000,
+    88000,
+    90000,
+    92000,
+    94000,
+    96000,
+    98000,
+    100000,
+    102000,
+    104000,
+    106000,
+    108000,
+    110000,
+    112000,
+    114000,
+    116000,
+    118000,
+    120000,
+    122000,
+    124000,
+    126000,
+    128000,
+    130000,
+    132000,
+    134000,
+    136000,
+    138000,
+    140000,
+    142000,
+    144000,
+    146000,
+    148000,
+    150000,
+    152000,
+    154000,
+    156000,
+    158000,
+    160000,
+    162000,
+    164000,
+    166000,
+    168000,
+    170000,
+    172000,
+    174000,
+    176000,
+    178000,
+    180000,
+    182000,
+    184000,
+    186000,
+    188000,
+    190000,
+    192000,
+    194000,
+    196000,
+    198000,
+    200000,
+    202000,
+    204000,
+    206000,
+    208000,
+    210000,
+    212000,
+    214000,
+    216000,
+    218000,
+    220000,
+    222000,
+    224000,
+    226000,
+    228000,
+    230000,
+    232000,
+    234000,
+    236000,
+    238000,
+    240000,
+    242000,
+    244000,
+    246000,
+    248000,
+    250000,
+    252000,
+    254000,
+    256000,
+    258000,
+    260000,
+    262000,
+    264000,
+    266000,
+    268000,
+    270000,
+    272000,
+    274000,
+    276000,
+    278000,
+    280000,
+    282000,
+    284000,
+    286000,
+    288000,
+    290000,
+    292000,
+    294000,
+    296000,
+    298000,
+    300000,
+    302000,
+    304000,
+    306000,
+    308000,
+    310000,
+    312000,
+    314000,
+    316000,
+    318000,
+    320000,
+    322000,
+    324000,
+    326000,
+    328000,
+    330000,
+    332000,
+    334000,
+    336000,
+    338000,
+    340000,
+    342000,
+    344000,
+    346000,
+    348000,
+    350000,
+    352000,
+    354000,
+    356000,
+    358000,
+    360000,
+    362000,
+    364000,
+    366000,
+    368000,
+    370000,
+    372000,
+    374000,
+    376000,
+    378000,
+    380000,
+    382000,
+    384000,
+    386000,
+    388000,
+    390000,
+    392000,
+    394000,
+    396000,
+    398000
+   ],
+   "musicInMs": 9000,
+   "musicOutMs": 187700
+  },
+  "visualSegments": [
+   {
+    "id": "v_open",
+    "kind": "broll",
+    "durationMs": 9000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "overlayTextKey": "opening",
+    "assetId": "broll-candid",
+    "slotId": "video_candid",
+    "sourceInMs": 0,
+    "sourceOutMs": 9000,
+    "sound": {
+     "gainDb": -6
+    },
+    "startMs": 0
+   },
+   {
+    "id": "v_main_title",
+    "kind": "title",
+    "durationMs": 4200,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "textKey": "mainTitle",
+    "reveal": "finalWord",
+    "carryMs": 2500,
+    "startMs": 9000
+   },
+   {
+    "id": "v_identity_1",
+    "kind": "interview",
+    "durationMs": 4300,
+    "transitionIn": {
+     "type": "fade",
+     "durationMs": 1200
+    },
+    "assetId": "asset-identity",
+    "sourceInMs": 3900,
+    "sourceOutMs": 8200,
+    "scale": 1,
+    "overlayTextKey": "identityName",
+    "startMs": 12000
+   },
+   {
+    "id": "v_identity_2",
+    "kind": "photo",
+    "durationMs": 5500,
+    "transitionIn": {
+     "type": "flicker",
+     "durationMs": 1200
+    },
+    "assetId": "still-early",
+    "slotId": "photo_early",
+    "focalPoint": {
+     "x": 0.5,
+     "y": 0.42
+    },
+    "motion": "in",
+    "intensity": 0.3,
+    "entry": "cut",
+    "glow": true,
+    "startMs": 15100
+   },
+   {
+    "id": "v_identity_3",
+    "kind": "interview",
+    "durationMs": 2000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-identity",
+    "sourceInMs": 12500,
+    "sourceOutMs": 14500,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "overlayTextKey": "identityAge",
+    "startMs": 20600
+   },
+   {
+    "id": "v_longevity_1",
+    "kind": "interview",
+    "durationMs": 4600,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-longevity",
+    "sourceInMs": 600,
+    "sourceOutMs": 5200,
+    "scale": 1,
+    "startMs": 22600
+   },
+   {
+    "id": "v_longevity_2",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family",
+    "slotId": "video_family",
+    "sourceInMs": 5500,
+    "sourceOutMs": 9500,
+    "startMs": 27200
+   },
+   {
+    "id": "v_longevity_3",
+    "kind": "interview",
+    "durationMs": 2200,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-longevity",
+    "sourceInMs": 12300,
+    "sourceOutMs": 14500,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 31200
+   },
+   {
+    "id": "v_longevity_4",
+    "kind": "interview",
+    "durationMs": 6200,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-longevity",
+    "sourceInMs": 16700,
+    "sourceOutMs": 22900,
+    "scale": 1,
+    "startMs": 33400
+   },
+   {
+    "id": "v_longevity_5",
+    "kind": "interview",
+    "durationMs": 1500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-longevity",
+    "sourceInMs": 22900,
+    "sourceOutMs": 24400,
+    "scale": 1.15,
+    "offsetX": 0.6,
+    "startMs": 39600
+   },
+   {
+    "id": "v_longevity_6",
+    "kind": "interview",
+    "durationMs": 2600,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-longevity",
+    "sourceInMs": 24400,
+    "sourceOutMs": 27000,
+    "scale": 1.08,
+    "offsetX": -0.25,
+    "startMs": 41100
+   },
+   {
+    "id": "v_longevity_7",
+    "kind": "interview",
+    "durationMs": 3000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-longevity",
+    "sourceInMs": 29200,
+    "sourceOutMs": 32200,
+    "scale": 1,
+    "startMs": 43700
+   },
+   {
+    "id": "v_longevity_8",
+    "kind": "interview",
+    "durationMs": 3000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-longevity",
+    "sourceInMs": 41700,
+    "sourceOutMs": 44700,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 46700
+   },
+   {
+    "id": "v_card_greatest_lesson",
+    "kind": "black",
+    "durationMs": 2200,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "textKey": "question:greatest_lesson",
+    "textStyle": "question",
+    "reveal": "cut",
+    "carryMs": 3000,
+    "startMs": 49700
+   },
+   {
+    "id": "v_greatest_lesson_1",
+    "kind": "interview",
+    "durationMs": 2000,
+    "transitionIn": {
+     "type": "fade",
+     "durationMs": 800
+    },
+    "assetId": "asset-greatest_lesson",
+    "sourceInMs": 3900,
+    "sourceOutMs": 5900,
+    "scale": 1,
+    "startMs": 51100
+   },
+   {
+    "id": "v_greatest_lesson_2",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family-more",
+    "slotId": "video_family_more",
+    "sourceInMs": 4500,
+    "sourceOutMs": 8500,
+    "startMs": 53100
+   },
+   {
+    "id": "v_greatest_lesson_3",
+    "kind": "interview",
+    "durationMs": 1500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-greatest_lesson",
+    "sourceInMs": 13000,
+    "sourceOutMs": 14500,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 57100
+   },
+   {
+    "id": "v_greatest_lesson_4",
+    "kind": "interview",
+    "durationMs": 6600,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-greatest_lesson",
+    "sourceInMs": 16700,
+    "sourceOutMs": 23300,
+    "scale": 1,
+    "startMs": 58600
+   },
+   {
+    "id": "v_greatest_lesson_5",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family",
+    "slotId": "video_family",
+    "sourceInMs": 16500,
+    "sourceOutMs": 20500,
+    "startMs": 65200
+   },
+   {
+    "id": "v_greatest_lesson_6",
+    "kind": "interview",
+    "durationMs": 2700,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-greatest_lesson",
+    "sourceInMs": 29500,
+    "sourceOutMs": 32200,
+    "scale": 1.08,
+    "offsetX": -0.25,
+    "startMs": 69200
+   },
+   {
+    "id": "v_greatest_lesson_7",
+    "kind": "interview",
+    "durationMs": 3000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-greatest_lesson",
+    "sourceInMs": 41700,
+    "sourceOutMs": 44700,
+    "scale": 1,
+    "startMs": 71900
+   },
+   {
+    "id": "v_advice_for_young_people_1",
+    "kind": "interview",
+    "durationMs": 4300,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-advice_for_young_people",
+    "sourceInMs": 900,
+    "sourceOutMs": 5200,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 74900
+   },
+   {
+    "id": "v_advice_for_young_people_2",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family-more",
+    "slotId": "video_family_more",
+    "sourceInMs": 13500,
+    "sourceOutMs": 17500,
+    "startMs": 79200
+   },
+   {
+    "id": "v_advice_for_young_people_3",
+    "kind": "interview",
+    "durationMs": 1500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-advice_for_young_people",
+    "sourceInMs": 12300,
+    "sourceOutMs": 13800,
+    "scale": 1,
+    "startMs": 83200
+   },
+   {
+    "id": "v_advice_for_young_people_4",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family",
+    "slotId": "video_family",
+    "sourceInMs": 27500,
+    "sourceOutMs": 31500,
+    "startMs": 84700
+   },
+   {
+    "id": "v_advice_for_young_people_5",
+    "kind": "interview",
+    "durationMs": 7000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-advice_for_young_people",
+    "sourceInMs": 20000,
+    "sourceOutMs": 27000,
+    "scale": 1.08,
+    "offsetX": -0.25,
+    "startMs": 88700
+   },
+   {
+    "id": "v_advice_for_young_people_6",
+    "kind": "interview",
+    "durationMs": 7100,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-advice_for_young_people",
+    "sourceInMs": 29200,
+    "sourceOutMs": 36300,
+    "scale": 1,
+    "startMs": 95700
+   },
+   {
+    "id": "v_advice_for_young_people_7",
+    "kind": "interview",
+    "durationMs": 3200,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-advice_for_young_people",
+    "sourceInMs": 36300,
+    "sourceOutMs": 39500,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 102800
+   },
+   {
+    "id": "v_meaning_of_group_1",
+    "kind": "interview",
+    "durationMs": 4600,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 600,
+    "sourceOutMs": 5200,
+    "scale": 1,
+    "startMs": 106000
+   },
+   {
+    "id": "v_meaning_of_group_2",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family-more",
+    "slotId": "video_family_more",
+    "sourceInMs": 22500,
+    "sourceOutMs": 26500,
+    "startMs": 110600
+   },
+   {
+    "id": "v_meaning_of_group_3",
+    "kind": "interview",
+    "durationMs": 1500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 12300,
+    "sourceOutMs": 13800,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 114600
+   },
+   {
+    "id": "v_meaning_of_group_4",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family",
+    "slotId": "video_family",
+    "sourceInMs": 38500,
+    "sourceOutMs": 42500,
+    "startMs": 116100
+   },
+   {
+    "id": "v_meaning_of_group_5",
+    "kind": "interview",
+    "durationMs": 2900,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 20000,
+    "sourceOutMs": 22900,
+    "scale": 1,
+    "startMs": 120100
+   },
+   {
+    "id": "v_meaning_of_group_6",
+    "kind": "interview",
+    "durationMs": 1500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 22900,
+    "sourceOutMs": 24400,
+    "scale": 1.15,
+    "startMs": 123000
+   },
+   {
+    "id": "v_meaning_of_group_7",
+    "kind": "interview",
+    "durationMs": 2600,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 24400,
+    "sourceOutMs": 27000,
+    "scale": 1.08,
+    "offsetX": -0.25,
+    "startMs": 124500
+   },
+   {
+    "id": "v_meaning_of_group_8",
+    "kind": "interview",
+    "durationMs": 2100,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 29200,
+    "sourceOutMs": 31300,
+    "scale": 1,
+    "startMs": 127100
+   },
+   {
+    "id": "v_meaning_of_group_9",
+    "kind": "interview",
+    "durationMs": 1500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 31300,
+    "sourceOutMs": 32800,
+    "scale": 1.15,
+    "startMs": 129200
+   },
+   {
+    "id": "v_meaning_of_group_10",
+    "kind": "interview",
+    "durationMs": 4700,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 32800,
+    "sourceOutMs": 37500,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 130700
+   },
+   {
+    "id": "v_meaning_of_group_11",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family-more",
+    "slotId": "video_family_more",
+    "sourceInMs": 31500,
+    "sourceOutMs": 35500,
+    "startMs": 135400
+   },
+   {
+    "id": "v_meaning_of_group_12",
+    "kind": "interview",
+    "durationMs": 2500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 43700,
+    "sourceOutMs": 46200,
+    "scale": 1,
+    "startMs": 139400
+   },
+   {
+    "id": "v_meaning_of_group_13",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family",
+    "slotId": "video_family",
+    "sourceInMs": 49500,
+    "sourceOutMs": 53500,
+    "startMs": 141900
+   },
+   {
+    "id": "v_meaning_of_group_14",
+    "kind": "interview",
+    "durationMs": 6600,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 56200,
+    "sourceOutMs": 62800,
+    "scale": 1.08,
+    "offsetX": -0.25,
+    "startMs": 145900
+   },
+   {
+    "id": "v_meaning_of_group_15",
+    "kind": "broll",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "broll-family",
+    "slotId": "video_family",
+    "sourceInMs": 60500,
+    "sourceOutMs": 64500,
+    "startMs": 152500
+   },
+   {
+    "id": "v_meaning_of_group_16",
+    "kind": "interview",
+    "durationMs": 5100,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 69000,
+    "sourceOutMs": 74100,
+    "scale": 1,
+    "startMs": 156500
+   },
+   {
+    "id": "v_meaning_of_group_17",
+    "kind": "interview",
+    "durationMs": 3200,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 74100,
+    "sourceOutMs": 77300,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 161600
+   },
+   {
+    "id": "v_group_still",
+    "kind": "photo",
+    "durationMs": 4900,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "still-group",
+    "slotId": "photo_group",
+    "focalPoint": {
+     "x": 0.5,
+     "y": 0.5
+    },
+    "motion": "in",
+    "intensity": 0.2,
+    "entry": "cut",
+    "startMs": 164800
+   },
+   {
+    "id": "v_callback",
+    "kind": "photo",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "still-group",
+    "slotId": "photo_group",
+    "focalPoint": {
+     "x": 0.5,
+     "y": 0.5
+    },
+    "motion": "still",
+    "intensity": 0,
+    "entry": "cut",
+    "onBlack": 0.42,
+    "fadeOutMs": 2200,
+    "startMs": 169700
+   },
+   {
+    "id": "v_black_beat",
+    "kind": "black",
+    "durationMs": 1600,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "startMs": 173700
+   },
+   {
+    "id": "v_end_title",
+    "kind": "title",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "textKey": "endTitle",
+    "reveal": "finalWord",
+    "startMs": 175300
+   },
+   {
+    "id": "v_black_pause",
+    "kind": "black",
+    "durationMs": 4000,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "startMs": 179300
+   },
+   {
+    "id": "v_dedication",
+    "kind": "black",
+    "durationMs": 4400,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "textKey": "closing",
+    "textStyle": "title",
+    "reveal": "cut",
+    "fadeOutMs": 2100,
+    "startMs": 183300
+   },
+   {
+    "id": "v_black_end",
+    "kind": "black",
+    "durationMs": 1800,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "startMs": 187700
+   }
+  ],
+  "promptSegments": [
+   {
+    "id": "p_longevity",
+    "questionId": "longevity",
+    "mode": "text-only",
+    "startMs": 22600,
+    "durationMs": 3100,
+    "captions": [
+     {
+      "text": "What",
+      "startMs": 0,
+      "endMs": 324
+     },
+     {
+      "text": "is",
+      "startMs": 344,
+      "endMs": 669
+     },
+     {
+      "text": "the",
+      "startMs": 689,
+      "endMs": 1013
+     },
+     {
+      "text": "secret",
+      "startMs": 1033,
+      "endMs": 1358
+     },
+     {
+      "text": "to",
+      "startMs": 1378,
+      "endMs": 1702
+     },
+     {
+      "text": "living",
+      "startMs": 1722,
+      "endMs": 2047
+     },
+     {
+      "text": "a",
+      "startMs": 2067,
+      "endMs": 2391
+     },
+     {
+      "text": "long",
+      "startMs": 2411,
+      "endMs": 2736
+     },
+     {
+      "text": "life?",
+      "startMs": 2756,
+      "endMs": 3080
+     }
+    ]
+   },
+   {
+    "id": "p_advice_for_young_people",
+    "questionId": "advice_for_young_people",
+    "mode": "text-only",
+    "startMs": 74900,
+    "durationMs": 2800,
+    "captions": [
+     {
+      "text": "What",
+      "startMs": 0,
+      "endMs": 330
+     },
+     {
+      "text": "advice",
+      "startMs": 350,
+      "endMs": 680
+     },
+     {
+      "text": "would",
+      "startMs": 700,
+      "endMs": 1030
+     },
+     {
+      "text": "you",
+      "startMs": 1050,
+      "endMs": 1380
+     },
+     {
+      "text": "give",
+      "startMs": 1400,
+      "endMs": 1730
+     },
+     {
+      "text": "to",
+      "startMs": 1750,
+      "endMs": 2080
+     },
+     {
+      "text": "younger",
+      "startMs": 2100,
+      "endMs": 2430
+     },
+     {
+      "text": "people?",
+      "startMs": 2450,
+      "endMs": 2780
+     }
+    ]
+   },
+   {
+    "id": "p_meaning_of_group",
+    "questionId": "meaning_of_group",
+    "mode": "text-only",
+    "startMs": 106000,
+    "durationMs": 3100,
+    "dim": true,
+    "captions": [
+     {
+      "text": "What",
+      "startMs": 0,
+      "endMs": 324
+     },
+     {
+      "text": "does",
+      "startMs": 344,
+      "endMs": 669
+     },
+     {
+      "text": "this",
+      "startMs": 689,
+      "endMs": 1013
+     },
+     {
+      "text": "family",
+      "startMs": 1033,
+      "endMs": 1358
+     },
+     {
+      "text": "or",
+      "startMs": 1378,
+      "endMs": 1702
+     },
+     {
+      "text": "group",
+      "startMs": 1722,
+      "endMs": 2047
+     },
+     {
+      "text": "mean",
+      "startMs": 2067,
+      "endMs": 2391
+     },
+     {
+      "text": "to",
+      "startMs": 2411,
+      "endMs": 2736
+     },
+     {
+      "text": "you?",
+      "startMs": 2756,
+      "endMs": 3080
+     }
+    ]
+   }
+  ],
+  "speechSegments": [
+   {
+    "id": "s_identity",
+    "questionId": "identity",
+    "assetId": "asset-identity",
+    "startMs": 12100,
+    "durationMs": 10300,
+    "sourceInMs": 4000,
+    "sourceOutMs": 14300,
+    "captions": [
+     {
+      "text": "We",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "grew",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "up",
+      "startMs": 596,
+      "endMs": 874
+     },
+     {
+      "text": "in",
+      "startMs": 894,
+      "endMs": 1172
+     },
+     {
+      "text": "a",
+      "startMs": 1192,
+      "endMs": 1470
+     },
+     {
+      "text": "small",
+      "startMs": 1490,
+      "endMs": 1768
+     },
+     {
+      "text": "house",
+      "startMs": 1788,
+      "endMs": 2066
+     },
+     {
+      "text": "by",
+      "startMs": 2086,
+      "endMs": 2364
+     },
+     {
+      "text": "the",
+      "startMs": 2384,
+      "endMs": 2662
+     },
+     {
+      "text": "river.",
+      "startMs": 2682,
+      "endMs": 2960
+     },
+     {
+      "text": "Um,",
+      "startMs": 3500,
+      "endMs": 3778
+     },
+     {
+      "text": "you",
+      "startMs": 3798,
+      "endMs": 4075
+     },
+     {
+      "text": "know,",
+      "startMs": 4095,
+      "endMs": 4373
+     },
+     {
+      "text": "I",
+      "startMs": 4393,
+      "endMs": 4670
+     },
+     {
+      "text": "mean,",
+      "startMs": 4690,
+      "endMs": 4968
+     },
+     {
+      "text": "like,",
+      "startMs": 4988,
+      "endMs": 5265
+     },
+     {
+      "text": "it",
+      "startMs": 5285,
+      "endMs": 5563
+     },
+     {
+      "text": "was.",
+      "startMs": 5583,
+      "endMs": 5860
+     },
+     {
+      "text": "My",
+      "startMs": 6400,
+      "endMs": 6678
+     },
+     {
+      "text": "mother",
+      "startMs": 6698,
+      "endMs": 6977
+     },
+     {
+      "text": "kept",
+      "startMs": 6997,
+      "endMs": 7275
+     },
+     {
+      "text": "the",
+      "startMs": 7295,
+      "endMs": 7574
+     },
+     {
+      "text": "kettle",
+      "startMs": 7594,
+      "endMs": 7872
+     },
+     {
+      "text": "on",
+      "startMs": 7892,
+      "endMs": 8171
+     },
+     {
+      "text": "all",
+      "startMs": 8191,
+      "endMs": 8469
+     },
+     {
+      "text": "day",
+      "startMs": 8489,
+      "endMs": 8768
+     },
+     {
+      "text": "long",
+      "startMs": 8788,
+      "endMs": 9066
+     },
+     {
+      "text": "for",
+      "startMs": 9086,
+      "endMs": 9365
+     },
+     {
+      "text": "anyone",
+      "startMs": 9385,
+      "endMs": 9663
+     },
+     {
+      "text": "who",
+      "startMs": 9683,
+      "endMs": 9962
+     },
+     {
+      "text": "came.",
+      "startMs": 9982,
+      "endMs": 10260
+     }
+    ]
+   },
+   {
+    "id": "s_longevity_1",
+    "questionId": "longevity",
+    "assetId": "asset-longevity",
+    "startMs": 26000,
+    "durationMs": 3000,
+    "sourceInMs": 4000,
+    "sourceOutMs": 7000,
+    "captions": [
+     {
+      "text": "We",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "grew",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "up",
+      "startMs": 596,
+      "endMs": 874
+     },
+     {
+      "text": "in",
+      "startMs": 894,
+      "endMs": 1172
+     },
+     {
+      "text": "a",
+      "startMs": 1192,
+      "endMs": 1470
+     },
+     {
+      "text": "small",
+      "startMs": 1490,
+      "endMs": 1768
+     },
+     {
+      "text": "house",
+      "startMs": 1788,
+      "endMs": 2066
+     },
+     {
+      "text": "by",
+      "startMs": 2086,
+      "endMs": 2364
+     },
+     {
+      "text": "the",
+      "startMs": 2384,
+      "endMs": 2662
+     },
+     {
+      "text": "river.",
+      "startMs": 2682,
+      "endMs": 2960
+     }
+    ]
+   },
+   {
+    "id": "s_longevity_2",
+    "questionId": "longevity",
+    "assetId": "asset-longevity",
+    "startMs": 29300,
+    "durationMs": 3900,
+    "sourceInMs": 10400,
+    "sourceOutMs": 14300,
+    "captions": [
+     {
+      "text": "My",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "mother",
+      "startMs": 298,
+      "endMs": 577
+     },
+     {
+      "text": "kept",
+      "startMs": 597,
+      "endMs": 875
+     },
+     {
+      "text": "the",
+      "startMs": 895,
+      "endMs": 1174
+     },
+     {
+      "text": "kettle",
+      "startMs": 1194,
+      "endMs": 1472
+     },
+     {
+      "text": "on",
+      "startMs": 1492,
+      "endMs": 1771
+     },
+     {
+      "text": "all",
+      "startMs": 1791,
+      "endMs": 2069
+     },
+     {
+      "text": "day",
+      "startMs": 2089,
+      "endMs": 2368
+     },
+     {
+      "text": "long",
+      "startMs": 2388,
+      "endMs": 2666
+     },
+     {
+      "text": "for",
+      "startMs": 2686,
+      "endMs": 2965
+     },
+     {
+      "text": "anyone",
+      "startMs": 2985,
+      "endMs": 3263
+     },
+     {
+      "text": "who",
+      "startMs": 3283,
+      "endMs": 3562
+     },
+     {
+      "text": "came.",
+      "startMs": 3582,
+      "endMs": 3860
+     }
+    ]
+   },
+   {
+    "id": "s_longevity_3",
+    "questionId": "longevity",
+    "assetId": "asset-longevity",
+    "startMs": 33500,
+    "durationMs": 10000,
+    "sourceInMs": 16800,
+    "sourceOutMs": 26800,
+    "captions": [
+     {
+      "text": "Nobody",
+      "startMs": 0,
+      "endMs": 275
+     },
+     {
+      "text": "ever",
+      "startMs": 295,
+      "endMs": 570
+     },
+     {
+      "text": "left",
+      "startMs": 590,
+      "endMs": 865
+     },
+     {
+      "text": "that",
+      "startMs": 885,
+      "endMs": 1160
+     },
+     {
+      "text": "kitchen",
+      "startMs": 2100,
+      "endMs": 2370
+     },
+     {
+      "text": "hungry.",
+      "startMs": 2390,
+      "endMs": 2660
+     },
+     {
+      "text": "When",
+      "startMs": 3200,
+      "endMs": 3478
+     },
+     {
+      "text": "I",
+      "startMs": 3498,
+      "endMs": 3777
+     },
+     {
+      "text": "was",
+      "startMs": 3797,
+      "endMs": 4075
+     },
+     {
+      "text": "twelve",
+      "startMs": 4095,
+      "endMs": 4373
+     },
+     {
+      "text": "we",
+      "startMs": 4393,
+      "endMs": 4672
+     },
+     {
+      "text": "moved",
+      "startMs": 4692,
+      "endMs": 4970
+     },
+     {
+      "text": "to",
+      "startMs": 4990,
+      "endMs": 5268
+     },
+     {
+      "text": "the",
+      "startMs": 5288,
+      "endMs": 5567
+     },
+     {
+      "text": "city",
+      "startMs": 5587,
+      "endMs": 5865
+     },
+     {
+      "text": "and",
+      "startMs": 5885,
+      "endMs": 6163
+     },
+     {
+      "text": "everything",
+      "startMs": 6183,
+      "endMs": 6462
+     },
+     {
+      "text": "changed.",
+      "startMs": 6482,
+      "endMs": 6760
+     },
+     {
+      "text": "I",
+      "startMs": 7300,
+      "endMs": 7578
+     },
+     {
+      "text": "missed",
+      "startMs": 7598,
+      "endMs": 7876
+     },
+     {
+      "text": "the",
+      "startMs": 7896,
+      "endMs": 8173
+     },
+     {
+      "text": "river",
+      "startMs": 8193,
+      "endMs": 8471
+     },
+     {
+      "text": "more",
+      "startMs": 8491,
+      "endMs": 8769
+     },
+     {
+      "text": "than",
+      "startMs": 8789,
+      "endMs": 9067
+     },
+     {
+      "text": "I",
+      "startMs": 9087,
+      "endMs": 9364
+     },
+     {
+      "text": "can",
+      "startMs": 9384,
+      "endMs": 9662
+     },
+     {
+      "text": "say.",
+      "startMs": 9682,
+      "endMs": 9960
+     }
+    ],
+    "highlights": [
+     {
+      "treatment": "sideBar",
+      "startWord": 16,
+      "endWord": 17,
+      "startMs": 6100,
+      "durationMs": 1300
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 0,
+      "endWord": 5
+     },
+     {
+      "startWord": 18,
+      "endWord": 26
+     }
+    ]
+   },
+   {
+    "id": "s_longevity_4",
+    "questionId": "longevity",
+    "assetId": "asset-longevity",
+    "startMs": 43800,
+    "durationMs": 2700,
+    "sourceInMs": 29300,
+    "sourceOutMs": 32000,
+    "captions": [
+     {
+      "text": "But",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "the",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "city",
+      "startMs": 596,
+      "endMs": 873
+     },
+     {
+      "text": "taught",
+      "startMs": 893,
+      "endMs": 1171
+     },
+     {
+      "text": "me",
+      "startMs": 1191,
+      "endMs": 1469
+     },
+     {
+      "text": "how",
+      "startMs": 1489,
+      "endMs": 1767
+     },
+     {
+      "text": "to",
+      "startMs": 1787,
+      "endMs": 2064
+     },
+     {
+      "text": "work",
+      "startMs": 2084,
+      "endMs": 2362
+     },
+     {
+      "text": "hard.",
+      "startMs": 2382,
+      "endMs": 2660
+     }
+    ],
+    "highlights": [
+     {
+      "treatment": "build",
+      "startWord": 6,
+      "endWord": 8,
+      "startMs": 1700,
+      "durationMs": 1000
+     }
+    ]
+   },
+   {
+    "id": "s_longevity_5",
+    "questionId": "longevity",
+    "assetId": "asset-longevity",
+    "startMs": 46800,
+    "durationMs": 2700,
+    "sourceInMs": 41800,
+    "sourceOutMs": 44500,
+    "captions": [
+     {
+      "text": "Give",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "it",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "everything,",
+      "startMs": 596,
+      "endMs": 873
+     },
+     {
+      "text": "and",
+      "startMs": 893,
+      "endMs": 1171
+     },
+     {
+      "text": "be",
+      "startMs": 1191,
+      "endMs": 1469
+     },
+     {
+      "text": "kind",
+      "startMs": 1489,
+      "endMs": 1767
+     },
+     {
+      "text": "while",
+      "startMs": 1787,
+      "endMs": 2064
+     },
+     {
+      "text": "you",
+      "startMs": 2084,
+      "endMs": 2362
+     },
+     {
+      "text": "do.",
+      "startMs": 2382,
+      "endMs": 2660
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 0,
+      "endWord": 8
+     }
+    ]
+   },
+   {
+    "id": "s_greatest_lesson_1",
+    "questionId": "greatest_lesson",
+    "assetId": "asset-greatest_lesson",
+    "startMs": 51200,
+    "durationMs": 3000,
+    "sourceInMs": 4000,
+    "sourceOutMs": 7000,
+    "captions": [
+     {
+      "text": "We",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "grew",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "up",
+      "startMs": 596,
+      "endMs": 874
+     },
+     {
+      "text": "in",
+      "startMs": 894,
+      "endMs": 1172
+     },
+     {
+      "text": "a",
+      "startMs": 1192,
+      "endMs": 1470
+     },
+     {
+      "text": "small",
+      "startMs": 1490,
+      "endMs": 1768
+     },
+     {
+      "text": "house",
+      "startMs": 1788,
+      "endMs": 2066
+     },
+     {
+      "text": "by",
+      "startMs": 2086,
+      "endMs": 2364
+     },
+     {
+      "text": "the",
+      "startMs": 2384,
+      "endMs": 2662
+     },
+     {
+      "text": "river.",
+      "startMs": 2682,
+      "endMs": 2960
+     }
+    ]
+   },
+   {
+    "id": "s_greatest_lesson_2",
+    "questionId": "greatest_lesson",
+    "assetId": "asset-greatest_lesson",
+    "startMs": 54500,
+    "durationMs": 3900,
+    "sourceInMs": 10400,
+    "sourceOutMs": 14300,
+    "captions": [
+     {
+      "text": "My",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "mother",
+      "startMs": 298,
+      "endMs": 577
+     },
+     {
+      "text": "kept",
+      "startMs": 597,
+      "endMs": 875
+     },
+     {
+      "text": "the",
+      "startMs": 895,
+      "endMs": 1174
+     },
+     {
+      "text": "kettle",
+      "startMs": 1194,
+      "endMs": 1472
+     },
+     {
+      "text": "on",
+      "startMs": 1492,
+      "endMs": 1771
+     },
+     {
+      "text": "all",
+      "startMs": 1791,
+      "endMs": 2069
+     },
+     {
+      "text": "day",
+      "startMs": 2089,
+      "endMs": 2368
+     },
+     {
+      "text": "long",
+      "startMs": 2388,
+      "endMs": 2666
+     },
+     {
+      "text": "for",
+      "startMs": 2686,
+      "endMs": 2965
+     },
+     {
+      "text": "anyone",
+      "startMs": 2985,
+      "endMs": 3263
+     },
+     {
+      "text": "who",
+      "startMs": 3283,
+      "endMs": 3562
+     },
+     {
+      "text": "came.",
+      "startMs": 3582,
+      "endMs": 3860
+     }
+    ]
+   },
+   {
+    "id": "s_greatest_lesson_3",
+    "questionId": "greatest_lesson",
+    "assetId": "asset-greatest_lesson",
+    "startMs": 58700,
+    "durationMs": 10000,
+    "sourceInMs": 16800,
+    "sourceOutMs": 26800,
+    "captions": [
+     {
+      "text": "Nobody",
+      "startMs": 0,
+      "endMs": 275
+     },
+     {
+      "text": "ever",
+      "startMs": 295,
+      "endMs": 570
+     },
+     {
+      "text": "left",
+      "startMs": 590,
+      "endMs": 865
+     },
+     {
+      "text": "that",
+      "startMs": 885,
+      "endMs": 1160
+     },
+     {
+      "text": "kitchen",
+      "startMs": 2100,
+      "endMs": 2370
+     },
+     {
+      "text": "hungry.",
+      "startMs": 2390,
+      "endMs": 2660
+     },
+     {
+      "text": "When",
+      "startMs": 3200,
+      "endMs": 3478
+     },
+     {
+      "text": "I",
+      "startMs": 3498,
+      "endMs": 3777
+     },
+     {
+      "text": "was",
+      "startMs": 3797,
+      "endMs": 4075
+     },
+     {
+      "text": "twelve",
+      "startMs": 4095,
+      "endMs": 4373
+     },
+     {
+      "text": "we",
+      "startMs": 4393,
+      "endMs": 4672
+     },
+     {
+      "text": "moved",
+      "startMs": 4692,
+      "endMs": 4970
+     },
+     {
+      "text": "to",
+      "startMs": 4990,
+      "endMs": 5268
+     },
+     {
+      "text": "the",
+      "startMs": 5288,
+      "endMs": 5567
+     },
+     {
+      "text": "city",
+      "startMs": 5587,
+      "endMs": 5865
+     },
+     {
+      "text": "and",
+      "startMs": 5885,
+      "endMs": 6163
+     },
+     {
+      "text": "everything",
+      "startMs": 6183,
+      "endMs": 6462
+     },
+     {
+      "text": "changed.",
+      "startMs": 6482,
+      "endMs": 6760
+     },
+     {
+      "text": "I",
+      "startMs": 7300,
+      "endMs": 7578
+     },
+     {
+      "text": "missed",
+      "startMs": 7598,
+      "endMs": 7876
+     },
+     {
+      "text": "the",
+      "startMs": 7896,
+      "endMs": 8173
+     },
+     {
+      "text": "river",
+      "startMs": 8193,
+      "endMs": 8471
+     },
+     {
+      "text": "more",
+      "startMs": 8491,
+      "endMs": 8769
+     },
+     {
+      "text": "than",
+      "startMs": 8789,
+      "endMs": 9067
+     },
+     {
+      "text": "I",
+      "startMs": 9087,
+      "endMs": 9364
+     },
+     {
+      "text": "can",
+      "startMs": 9384,
+      "endMs": 9662
+     },
+     {
+      "text": "say.",
+      "startMs": 9682,
+      "endMs": 9960
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 0,
+      "endWord": 5
+     },
+     {
+      "startWord": 18,
+      "endWord": 26
+     }
+    ]
+   },
+   {
+    "id": "s_greatest_lesson_4",
+    "questionId": "greatest_lesson",
+    "assetId": "asset-greatest_lesson",
+    "startMs": 69000,
+    "durationMs": 2700,
+    "sourceInMs": 29300,
+    "sourceOutMs": 32000,
+    "captions": [
+     {
+      "text": "But",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "the",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "city",
+      "startMs": 596,
+      "endMs": 873
+     },
+     {
+      "text": "taught",
+      "startMs": 893,
+      "endMs": 1171
+     },
+     {
+      "text": "me",
+      "startMs": 1191,
+      "endMs": 1469
+     },
+     {
+      "text": "how",
+      "startMs": 1489,
+      "endMs": 1767
+     },
+     {
+      "text": "to",
+      "startMs": 1787,
+      "endMs": 2064
+     },
+     {
+      "text": "work",
+      "startMs": 2084,
+      "endMs": 2362
+     },
+     {
+      "text": "hard.",
+      "startMs": 2382,
+      "endMs": 2660
+     }
+    ],
+    "highlights": [
+     {
+      "treatment": "sideBarLetters",
+      "startWord": 6,
+      "endWord": 8,
+      "startMs": 1700,
+      "durationMs": 1000
+     }
+    ]
+   },
+   {
+    "id": "s_greatest_lesson_5",
+    "questionId": "greatest_lesson",
+    "assetId": "asset-greatest_lesson",
+    "startMs": 72000,
+    "durationMs": 2700,
+    "sourceInMs": 41800,
+    "sourceOutMs": 44500,
+    "captions": [
+     {
+      "text": "Give",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "it",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "everything,",
+      "startMs": 596,
+      "endMs": 873
+     },
+     {
+      "text": "and",
+      "startMs": 893,
+      "endMs": 1171
+     },
+     {
+      "text": "be",
+      "startMs": 1191,
+      "endMs": 1469
+     },
+     {
+      "text": "kind",
+      "startMs": 1489,
+      "endMs": 1767
+     },
+     {
+      "text": "while",
+      "startMs": 1787,
+      "endMs": 2064
+     },
+     {
+      "text": "you",
+      "startMs": 2084,
+      "endMs": 2362
+     },
+     {
+      "text": "do.",
+      "startMs": 2382,
+      "endMs": 2660
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 0,
+      "endWord": 8
+     }
+    ]
+   },
+   {
+    "id": "s_advice_for_young_people_1",
+    "questionId": "advice_for_young_people",
+    "assetId": "asset-advice_for_young_people",
+    "startMs": 78000,
+    "durationMs": 3000,
+    "sourceInMs": 4000,
+    "sourceOutMs": 7000,
+    "captions": [
+     {
+      "text": "We",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "grew",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "up",
+      "startMs": 596,
+      "endMs": 874
+     },
+     {
+      "text": "in",
+      "startMs": 894,
+      "endMs": 1172
+     },
+     {
+      "text": "a",
+      "startMs": 1192,
+      "endMs": 1470
+     },
+     {
+      "text": "small",
+      "startMs": 1490,
+      "endMs": 1768
+     },
+     {
+      "text": "house",
+      "startMs": 1788,
+      "endMs": 2066
+     },
+     {
+      "text": "by",
+      "startMs": 2086,
+      "endMs": 2364
+     },
+     {
+      "text": "the",
+      "startMs": 2384,
+      "endMs": 2662
+     },
+     {
+      "text": "river.",
+      "startMs": 2682,
+      "endMs": 2960
+     }
+    ]
+   },
+   {
+    "id": "s_advice_for_young_people_2",
+    "questionId": "advice_for_young_people",
+    "assetId": "asset-advice_for_young_people",
+    "startMs": 81300,
+    "durationMs": 3900,
+    "sourceInMs": 10400,
+    "sourceOutMs": 14300,
+    "captions": [
+     {
+      "text": "My",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "mother",
+      "startMs": 298,
+      "endMs": 577
+     },
+     {
+      "text": "kept",
+      "startMs": 597,
+      "endMs": 875
+     },
+     {
+      "text": "the",
+      "startMs": 895,
+      "endMs": 1174
+     },
+     {
+      "text": "kettle",
+      "startMs": 1194,
+      "endMs": 1472
+     },
+     {
+      "text": "on",
+      "startMs": 1492,
+      "endMs": 1771
+     },
+     {
+      "text": "all",
+      "startMs": 1791,
+      "endMs": 2069
+     },
+     {
+      "text": "day",
+      "startMs": 2089,
+      "endMs": 2368
+     },
+     {
+      "text": "long",
+      "startMs": 2388,
+      "endMs": 2666
+     },
+     {
+      "text": "for",
+      "startMs": 2686,
+      "endMs": 2965
+     },
+     {
+      "text": "anyone",
+      "startMs": 2985,
+      "endMs": 3263
+     },
+     {
+      "text": "who",
+      "startMs": 3283,
+      "endMs": 3562
+     },
+     {
+      "text": "came.",
+      "startMs": 3582,
+      "endMs": 3860
+     }
+    ]
+   },
+   {
+    "id": "s_advice_for_young_people_3",
+    "questionId": "advice_for_young_people",
+    "assetId": "asset-advice_for_young_people",
+    "startMs": 85500,
+    "durationMs": 10000,
+    "sourceInMs": 16800,
+    "sourceOutMs": 26800,
+    "captions": [
+     {
+      "text": "Nobody",
+      "startMs": 0,
+      "endMs": 275
+     },
+     {
+      "text": "ever",
+      "startMs": 295,
+      "endMs": 570
+     },
+     {
+      "text": "left",
+      "startMs": 590,
+      "endMs": 865
+     },
+     {
+      "text": "that",
+      "startMs": 885,
+      "endMs": 1160
+     },
+     {
+      "text": "kitchen",
+      "startMs": 2100,
+      "endMs": 2370
+     },
+     {
+      "text": "hungry.",
+      "startMs": 2390,
+      "endMs": 2660
+     },
+     {
+      "text": "When",
+      "startMs": 3200,
+      "endMs": 3478
+     },
+     {
+      "text": "I",
+      "startMs": 3498,
+      "endMs": 3777
+     },
+     {
+      "text": "was",
+      "startMs": 3797,
+      "endMs": 4075
+     },
+     {
+      "text": "twelve",
+      "startMs": 4095,
+      "endMs": 4373
+     },
+     {
+      "text": "we",
+      "startMs": 4393,
+      "endMs": 4672
+     },
+     {
+      "text": "moved",
+      "startMs": 4692,
+      "endMs": 4970
+     },
+     {
+      "text": "to",
+      "startMs": 4990,
+      "endMs": 5268
+     },
+     {
+      "text": "the",
+      "startMs": 5288,
+      "endMs": 5567
+     },
+     {
+      "text": "city",
+      "startMs": 5587,
+      "endMs": 5865
+     },
+     {
+      "text": "and",
+      "startMs": 5885,
+      "endMs": 6163
+     },
+     {
+      "text": "everything",
+      "startMs": 6183,
+      "endMs": 6462
+     },
+     {
+      "text": "changed.",
+      "startMs": 6482,
+      "endMs": 6760
+     },
+     {
+      "text": "I",
+      "startMs": 7300,
+      "endMs": 7578
+     },
+     {
+      "text": "missed",
+      "startMs": 7598,
+      "endMs": 7876
+     },
+     {
+      "text": "the",
+      "startMs": 7896,
+      "endMs": 8173
+     },
+     {
+      "text": "river",
+      "startMs": 8193,
+      "endMs": 8471
+     },
+     {
+      "text": "more",
+      "startMs": 8491,
+      "endMs": 8769
+     },
+     {
+      "text": "than",
+      "startMs": 8789,
+      "endMs": 9067
+     },
+     {
+      "text": "I",
+      "startMs": 9087,
+      "endMs": 9364
+     },
+     {
+      "text": "can",
+      "startMs": 9384,
+      "endMs": 9662
+     },
+     {
+      "text": "say.",
+      "startMs": 9682,
+      "endMs": 9960
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 0,
+      "endWord": 5
+     },
+     {
+      "startWord": 18,
+      "endWord": 26
+     }
+    ]
+   },
+   {
+    "id": "s_advice_for_young_people_4",
+    "questionId": "advice_for_young_people",
+    "assetId": "asset-advice_for_young_people",
+    "startMs": 95800,
+    "durationMs": 10000,
+    "sourceInMs": 29300,
+    "sourceOutMs": 39300,
+    "captions": [
+     {
+      "text": "But",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "the",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "city",
+      "startMs": 596,
+      "endMs": 873
+     },
+     {
+      "text": "taught",
+      "startMs": 893,
+      "endMs": 1171
+     },
+     {
+      "text": "me",
+      "startMs": 1191,
+      "endMs": 1469
+     },
+     {
+      "text": "how",
+      "startMs": 1489,
+      "endMs": 1767
+     },
+     {
+      "text": "to",
+      "startMs": 1787,
+      "endMs": 2064
+     },
+     {
+      "text": "work",
+      "startMs": 2084,
+      "endMs": 2362
+     },
+     {
+      "text": "hard.",
+      "startMs": 2382,
+      "endMs": 2660
+     },
+     {
+      "text": "Every",
+      "startMs": 3200,
+      "endMs": 3476
+     },
+     {
+      "text": "job",
+      "startMs": 3496,
+      "endMs": 3772
+     },
+     {
+      "text": "I",
+      "startMs": 3792,
+      "endMs": 4068
+     },
+     {
+      "text": "ever",
+      "startMs": 4088,
+      "endMs": 4364
+     },
+     {
+      "text": "had,",
+      "startMs": 4384,
+      "endMs": 4660
+     },
+     {
+      "text": "I",
+      "startMs": 5600,
+      "endMs": 5875
+     },
+     {
+      "text": "gave",
+      "startMs": 5895,
+      "endMs": 6170
+     },
+     {
+      "text": "it",
+      "startMs": 6190,
+      "endMs": 6465
+     },
+     {
+      "text": "everything.",
+      "startMs": 6485,
+      "endMs": 6760
+     },
+     {
+      "text": "That",
+      "startMs": 7300,
+      "endMs": 7578
+     },
+     {
+      "text": "is",
+      "startMs": 7598,
+      "endMs": 7876
+     },
+     {
+      "text": "the",
+      "startMs": 7896,
+      "endMs": 8173
+     },
+     {
+      "text": "thing",
+      "startMs": 8193,
+      "endMs": 8471
+     },
+     {
+      "text": "I",
+      "startMs": 8491,
+      "endMs": 8769
+     },
+     {
+      "text": "would",
+      "startMs": 8789,
+      "endMs": 9067
+     },
+     {
+      "text": "tell",
+      "startMs": 9087,
+      "endMs": 9364
+     },
+     {
+      "text": "anyone",
+      "startMs": 9384,
+      "endMs": 9662
+     },
+     {
+      "text": "listening.",
+      "startMs": 9682,
+      "endMs": 9960
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 0,
+      "endWord": 8
+     }
+    ]
+   },
+   {
+    "id": "s_meaning_of_group_1",
+    "questionId": "meaning_of_group",
+    "assetId": "asset-meaning_of_group",
+    "startMs": 109400,
+    "durationMs": 3000,
+    "sourceInMs": 4000,
+    "sourceOutMs": 7000,
+    "captions": [
+     {
+      "text": "We",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "grew",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "up",
+      "startMs": 596,
+      "endMs": 874
+     },
+     {
+      "text": "in",
+      "startMs": 894,
+      "endMs": 1172
+     },
+     {
+      "text": "a",
+      "startMs": 1192,
+      "endMs": 1470
+     },
+     {
+      "text": "small",
+      "startMs": 1490,
+      "endMs": 1768
+     },
+     {
+      "text": "house",
+      "startMs": 1788,
+      "endMs": 2066
+     },
+     {
+      "text": "by",
+      "startMs": 2086,
+      "endMs": 2364
+     },
+     {
+      "text": "the",
+      "startMs": 2384,
+      "endMs": 2662
+     },
+     {
+      "text": "river.",
+      "startMs": 2682,
+      "endMs": 2960
+     }
+    ]
+   },
+   {
+    "id": "s_meaning_of_group_2",
+    "questionId": "meaning_of_group",
+    "assetId": "asset-meaning_of_group",
+    "startMs": 112700,
+    "durationMs": 3900,
+    "sourceInMs": 10400,
+    "sourceOutMs": 14300,
+    "captions": [
+     {
+      "text": "My",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "mother",
+      "startMs": 298,
+      "endMs": 577
+     },
+     {
+      "text": "kept",
+      "startMs": 597,
+      "endMs": 875
+     },
+     {
+      "text": "the",
+      "startMs": 895,
+      "endMs": 1174
+     },
+     {
+      "text": "kettle",
+      "startMs": 1194,
+      "endMs": 1472
+     },
+     {
+      "text": "on",
+      "startMs": 1492,
+      "endMs": 1771
+     },
+     {
+      "text": "all",
+      "startMs": 1791,
+      "endMs": 2069
+     },
+     {
+      "text": "day",
+      "startMs": 2089,
+      "endMs": 2368
+     },
+     {
+      "text": "long",
+      "startMs": 2388,
+      "endMs": 2666
+     },
+     {
+      "text": "for",
+      "startMs": 2686,
+      "endMs": 2965
+     },
+     {
+      "text": "anyone",
+      "startMs": 2985,
+      "endMs": 3263
+     },
+     {
+      "text": "who",
+      "startMs": 3283,
+      "endMs": 3562
+     },
+     {
+      "text": "came.",
+      "startMs": 3582,
+      "endMs": 3860
+     }
+    ]
+   },
+   {
+    "id": "s_meaning_of_group_3",
+    "questionId": "meaning_of_group",
+    "assetId": "asset-meaning_of_group",
+    "startMs": 116900,
+    "durationMs": 10000,
+    "sourceInMs": 16800,
+    "sourceOutMs": 26800,
+    "captions": [
+     {
+      "text": "Nobody",
+      "startMs": 0,
+      "endMs": 275
+     },
+     {
+      "text": "ever",
+      "startMs": 295,
+      "endMs": 570
+     },
+     {
+      "text": "left",
+      "startMs": 590,
+      "endMs": 865
+     },
+     {
+      "text": "that",
+      "startMs": 885,
+      "endMs": 1160
+     },
+     {
+      "text": "kitchen",
+      "startMs": 2100,
+      "endMs": 2370
+     },
+     {
+      "text": "hungry.",
+      "startMs": 2390,
+      "endMs": 2660
+     },
+     {
+      "text": "When",
+      "startMs": 3200,
+      "endMs": 3478
+     },
+     {
+      "text": "I",
+      "startMs": 3498,
+      "endMs": 3777
+     },
+     {
+      "text": "was",
+      "startMs": 3797,
+      "endMs": 4075
+     },
+     {
+      "text": "twelve",
+      "startMs": 4095,
+      "endMs": 4373
+     },
+     {
+      "text": "we",
+      "startMs": 4393,
+      "endMs": 4672
+     },
+     {
+      "text": "moved",
+      "startMs": 4692,
+      "endMs": 4970
+     },
+     {
+      "text": "to",
+      "startMs": 4990,
+      "endMs": 5268
+     },
+     {
+      "text": "the",
+      "startMs": 5288,
+      "endMs": 5567
+     },
+     {
+      "text": "city",
+      "startMs": 5587,
+      "endMs": 5865
+     },
+     {
+      "text": "and",
+      "startMs": 5885,
+      "endMs": 6163
+     },
+     {
+      "text": "everything",
+      "startMs": 6183,
+      "endMs": 6462
+     },
+     {
+      "text": "changed.",
+      "startMs": 6482,
+      "endMs": 6760
+     },
+     {
+      "text": "I",
+      "startMs": 7300,
+      "endMs": 7578
+     },
+     {
+      "text": "missed",
+      "startMs": 7598,
+      "endMs": 7876
+     },
+     {
+      "text": "the",
+      "startMs": 7896,
+      "endMs": 8173
+     },
+     {
+      "text": "river",
+      "startMs": 8193,
+      "endMs": 8471
+     },
+     {
+      "text": "more",
+      "startMs": 8491,
+      "endMs": 8769
+     },
+     {
+      "text": "than",
+      "startMs": 8789,
+      "endMs": 9067
+     },
+     {
+      "text": "I",
+      "startMs": 9087,
+      "endMs": 9364
+     },
+     {
+      "text": "can",
+      "startMs": 9384,
+      "endMs": 9662
+     },
+     {
+      "text": "say.",
+      "startMs": 9682,
+      "endMs": 9960
+     }
+    ],
+    "highlights": [
+     {
+      "treatment": "word",
+      "startWord": 16,
+      "endWord": 16,
+      "startMs": 6100,
+      "durationMs": 1200
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 0,
+      "endWord": 5
+     }
+    ]
+   },
+   {
+    "id": "s_meaning_of_group_4",
+    "questionId": "meaning_of_group",
+    "assetId": "asset-meaning_of_group",
+    "startMs": 127200,
+    "durationMs": 10000,
+    "sourceInMs": 29300,
+    "sourceOutMs": 39300,
+    "captions": [
+     {
+      "text": "But",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "the",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "city",
+      "startMs": 596,
+      "endMs": 873
+     },
+     {
+      "text": "taught",
+      "startMs": 893,
+      "endMs": 1171
+     },
+     {
+      "text": "me",
+      "startMs": 1191,
+      "endMs": 1469
+     },
+     {
+      "text": "how",
+      "startMs": 1489,
+      "endMs": 1767
+     },
+     {
+      "text": "to",
+      "startMs": 1787,
+      "endMs": 2064
+     },
+     {
+      "text": "work",
+      "startMs": 2084,
+      "endMs": 2362
+     },
+     {
+      "text": "hard.",
+      "startMs": 2382,
+      "endMs": 2660
+     },
+     {
+      "text": "Every",
+      "startMs": 3200,
+      "endMs": 3476
+     },
+     {
+      "text": "job",
+      "startMs": 3496,
+      "endMs": 3772
+     },
+     {
+      "text": "I",
+      "startMs": 3792,
+      "endMs": 4068
+     },
+     {
+      "text": "ever",
+      "startMs": 4088,
+      "endMs": 4364
+     },
+     {
+      "text": "had,",
+      "startMs": 4384,
+      "endMs": 4660
+     },
+     {
+      "text": "I",
+      "startMs": 5600,
+      "endMs": 5875
+     },
+     {
+      "text": "gave",
+      "startMs": 5895,
+      "endMs": 6170
+     },
+     {
+      "text": "it",
+      "startMs": 6190,
+      "endMs": 6465
+     },
+     {
+      "text": "everything.",
+      "startMs": 6485,
+      "endMs": 6760
+     },
+     {
+      "text": "That",
+      "startMs": 7300,
+      "endMs": 7578
+     },
+     {
+      "text": "is",
+      "startMs": 7598,
+      "endMs": 7876
+     },
+     {
+      "text": "the",
+      "startMs": 7896,
+      "endMs": 8173
+     },
+     {
+      "text": "thing",
+      "startMs": 8193,
+      "endMs": 8471
+     },
+     {
+      "text": "I",
+      "startMs": 8491,
+      "endMs": 8769
+     },
+     {
+      "text": "would",
+      "startMs": 8789,
+      "endMs": 9067
+     },
+     {
+      "text": "tell",
+      "startMs": 9087,
+      "endMs": 9364
+     },
+     {
+      "text": "anyone",
+      "startMs": 9384,
+      "endMs": 9662
+     },
+     {
+      "text": "listening.",
+      "startMs": 9682,
+      "endMs": 9960
+     }
+    ],
+    "highlights": [
+     {
+      "treatment": "capsBand",
+      "startWord": 7,
+      "endWord": 8,
+      "startMs": 2000,
+      "durationMs": 1300
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 9,
+      "endWord": 17
+     }
+    ]
+   },
+   {
+    "id": "s_meaning_of_group_5",
+    "questionId": "meaning_of_group",
+    "assetId": "asset-meaning_of_group",
+    "startMs": 137500,
+    "durationMs": 6200,
+    "sourceInMs": 41800,
+    "sourceOutMs": 48000,
+    "captions": [
+     {
+      "text": "Give",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "it",
+      "startMs": 298,
+      "endMs": 576
+     },
+     {
+      "text": "everything,",
+      "startMs": 596,
+      "endMs": 873
+     },
+     {
+      "text": "and",
+      "startMs": 893,
+      "endMs": 1171
+     },
+     {
+      "text": "be",
+      "startMs": 1191,
+      "endMs": 1469
+     },
+     {
+      "text": "kind",
+      "startMs": 1489,
+      "endMs": 1767
+     },
+     {
+      "text": "while",
+      "startMs": 1787,
+      "endMs": 2064
+     },
+     {
+      "text": "you",
+      "startMs": 2084,
+      "endMs": 2362
+     },
+     {
+      "text": "do.",
+      "startMs": 2382,
+      "endMs": 2660
+     },
+     {
+      "text": "We",
+      "startMs": 3200,
+      "endMs": 3478
+     },
+     {
+      "text": "grew",
+      "startMs": 3498,
+      "endMs": 3776
+     },
+     {
+      "text": "up",
+      "startMs": 3796,
+      "endMs": 4074
+     },
+     {
+      "text": "in",
+      "startMs": 4094,
+      "endMs": 4372
+     },
+     {
+      "text": "a",
+      "startMs": 4392,
+      "endMs": 4670
+     },
+     {
+      "text": "small",
+      "startMs": 4690,
+      "endMs": 4968
+     },
+     {
+      "text": "house",
+      "startMs": 4988,
+      "endMs": 5266
+     },
+     {
+      "text": "by",
+      "startMs": 5286,
+      "endMs": 5564
+     },
+     {
+      "text": "the",
+      "startMs": 5584,
+      "endMs": 5862
+     },
+     {
+      "text": "river.",
+      "startMs": 5882,
+      "endMs": 6160
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 0,
+      "endWord": 8
+     }
+    ]
+   },
+   {
+    "id": "s_meaning_of_group_6",
+    "questionId": "meaning_of_group",
+    "assetId": "asset-meaning_of_group",
+    "startMs": 144000,
+    "durationMs": 10300,
+    "sourceInMs": 54300,
+    "sourceOutMs": 64600,
+    "captions": [
+     {
+      "text": "My",
+      "startMs": 0,
+      "endMs": 278
+     },
+     {
+      "text": "mother",
+      "startMs": 298,
+      "endMs": 577
+     },
+     {
+      "text": "kept",
+      "startMs": 597,
+      "endMs": 875
+     },
+     {
+      "text": "the",
+      "startMs": 895,
+      "endMs": 1174
+     },
+     {
+      "text": "kettle",
+      "startMs": 1194,
+      "endMs": 1472
+     },
+     {
+      "text": "on",
+      "startMs": 1492,
+      "endMs": 1771
+     },
+     {
+      "text": "all",
+      "startMs": 1791,
+      "endMs": 2069
+     },
+     {
+      "text": "day",
+      "startMs": 2089,
+      "endMs": 2368
+     },
+     {
+      "text": "long",
+      "startMs": 2388,
+      "endMs": 2666
+     },
+     {
+      "text": "for",
+      "startMs": 2686,
+      "endMs": 2965
+     },
+     {
+      "text": "anyone",
+      "startMs": 2985,
+      "endMs": 3263
+     },
+     {
+      "text": "who",
+      "startMs": 3283,
+      "endMs": 3562
+     },
+     {
+      "text": "came.",
+      "startMs": 3582,
+      "endMs": 3860
+     },
+     {
+      "text": "Nobody",
+      "startMs": 4400,
+      "endMs": 4677
+     },
+     {
+      "text": "ever",
+      "startMs": 4697,
+      "endMs": 4973
+     },
+     {
+      "text": "left",
+      "startMs": 4993,
+      "endMs": 5270
+     },
+     {
+      "text": "that",
+      "startMs": 5290,
+      "endMs": 5567
+     },
+     {
+      "text": "kitchen",
+      "startMs": 5587,
+      "endMs": 5863
+     },
+     {
+      "text": "hungry.",
+      "startMs": 5883,
+      "endMs": 6160
+     },
+     {
+      "text": "When",
+      "startMs": 6700,
+      "endMs": 6978
+     },
+     {
+      "text": "I",
+      "startMs": 6998,
+      "endMs": 7277
+     },
+     {
+      "text": "was",
+      "startMs": 7297,
+      "endMs": 7575
+     },
+     {
+      "text": "twelve",
+      "startMs": 7595,
+      "endMs": 7873
+     },
+     {
+      "text": "we",
+      "startMs": 7893,
+      "endMs": 8172
+     },
+     {
+      "text": "moved",
+      "startMs": 8192,
+      "endMs": 8470
+     },
+     {
+      "text": "to",
+      "startMs": 8490,
+      "endMs": 8768
+     },
+     {
+      "text": "the",
+      "startMs": 8788,
+      "endMs": 9067
+     },
+     {
+      "text": "city",
+      "startMs": 9087,
+      "endMs": 9365
+     },
+     {
+      "text": "and",
+      "startMs": 9385,
+      "endMs": 9663
+     },
+     {
+      "text": "everything",
+      "startMs": 9683,
+      "endMs": 9962
+     },
+     {
+      "text": "changed.",
+      "startMs": 9982,
+      "endMs": 10260
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 13,
+      "endWord": 18
+     }
+    ]
+   },
+   {
+    "id": "s_meaning_of_group_7",
+    "questionId": "meaning_of_group",
+    "assetId": "asset-meaning_of_group",
+    "startMs": 154600,
+    "durationMs": 10000,
+    "sourceInMs": 67100,
+    "sourceOutMs": 77100,
+    "captions": [
+     {
+      "text": "I",
+      "startMs": 0,
+      "endMs": 276
+     },
+     {
+      "text": "missed",
+      "startMs": 296,
+      "endMs": 572
+     },
+     {
+      "text": "the",
+      "startMs": 592,
+      "endMs": 868
+     },
+     {
+      "text": "river",
+      "startMs": 888,
+      "endMs": 1164
+     },
+     {
+      "text": "more",
+      "startMs": 1184,
+      "endMs": 1460
+     },
+     {
+      "text": "than",
+      "startMs": 2400,
+      "endMs": 2675
+     },
+     {
+      "text": "I",
+      "startMs": 2695,
+      "endMs": 2970
+     },
+     {
+      "text": "can",
+      "startMs": 2990,
+      "endMs": 3265
+     },
+     {
+      "text": "say.",
+      "startMs": 3285,
+      "endMs": 3560
+     },
+     {
+      "text": "But",
+      "startMs": 4100,
+      "endMs": 4378
+     },
+     {
+      "text": "the",
+      "startMs": 4398,
+      "endMs": 4676
+     },
+     {
+      "text": "city",
+      "startMs": 4696,
+      "endMs": 4973
+     },
+     {
+      "text": "taught",
+      "startMs": 4993,
+      "endMs": 5271
+     },
+     {
+      "text": "me",
+      "startMs": 5291,
+      "endMs": 5569
+     },
+     {
+      "text": "how",
+      "startMs": 5589,
+      "endMs": 5867
+     },
+     {
+      "text": "to",
+      "startMs": 5887,
+      "endMs": 6164
+     },
+     {
+      "text": "work",
+      "startMs": 6184,
+      "endMs": 6462
+     },
+     {
+      "text": "hard.",
+      "startMs": 6482,
+      "endMs": 6760
+     },
+     {
+      "text": "Every",
+      "startMs": 7300,
+      "endMs": 7578
+     },
+     {
+      "text": "job",
+      "startMs": 7598,
+      "endMs": 7876
+     },
+     {
+      "text": "I",
+      "startMs": 7896,
+      "endMs": 8173
+     },
+     {
+      "text": "ever",
+      "startMs": 8193,
+      "endMs": 8471
+     },
+     {
+      "text": "had,",
+      "startMs": 8491,
+      "endMs": 8769
+     },
+     {
+      "text": "I",
+      "startMs": 8789,
+      "endMs": 9067
+     },
+     {
+      "text": "gave",
+      "startMs": 9087,
+      "endMs": 9364
+     },
+     {
+      "text": "it",
+      "startMs": 9384,
+      "endMs": 9662
+     },
+     {
+      "text": "everything.",
+      "startMs": 9682,
+      "endMs": 9960
+     }
+    ],
+    "keyLines": [
+     {
+      "startWord": 9,
+      "endWord": 17
+     }
+    ]
+   }
+  ]
+ },
+ "notes": [
+  "\"longevity\": 4 trim(s): 1 covered, 3 reframed, 0 jump cut(s)",
+  "\"longevity\": 40 s shaped to 24 s (share 24 s): kept 7 of 10 sentences",
+  "\"greatest_lesson\": 4 trim(s): 2 covered, 2 reframed, 0 jump cut(s)",
+  "\"greatest_lesson\": 40 s shaped to 24 s (share 24 s): kept 7 of 10 sentences",
+  "\"advice_for_young_people\": 3 trim(s): 2 covered, 1 reframed, 0 jump cut(s)",
+  "\"advice_for_young_people\": 48 s shaped to 28 s (share 30 s): kept 8 of 12 sentences",
+  "\"meaning_of_group\": 6 trim(s): 5 covered, 1 reframed, 0 jump cut(s)",
+  "\"meaning_of_group\": 91 s shaped to 56 s (share 58 s): kept 16 of 22 sentences",
+  "no keepsake was added; the ending goes straight to the group photograph"
+ ]
+}

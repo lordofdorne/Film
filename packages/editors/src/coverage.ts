@@ -132,10 +132,17 @@ export const planCoverage = (input: CoverageInput): CoveragePlan => {
   // Inserts may not sit on an emphasis window, nor crowd another insert or
   // the window so close that a sliver of subject is left between them.
   const occupied: Interval[] = emphasis.map((e) => ({ startMs: e.startMs, endMs: e.endMs }));
+  // Nor leave a trim showing just outside its edge: the subject between the
+  // two would be a sliver.
   const fits = (candidate: Interval): boolean =>
     candidate.startMs >= input.subjectFirstMs &&
     candidate.endMs <= D - input.subjectLastMs &&
-    occupied.every((o) => !overlapsOrCrowds(candidate, o, minShot));
+    occupied.every((o) => !overlapsOrCrowds(candidate, o, minShot)) &&
+    input.joins.every(
+      (j) =>
+        !(j.atMs > candidate.startMs - minShot && j.atMs <= candidate.startMs) &&
+        !(j.atMs >= candidate.endMs && j.atMs < candidate.endMs + minShot),
+    );
 
   const placed: { id: string; startMs: number; endMs: number }[] = [];
   const remaining = [...input.inserts];
@@ -165,11 +172,13 @@ export const planCoverage = (input: CoverageInput): CoveragePlan => {
     }
   }
 
-  // 2. Cover nobody needed is still wanted: place it where it always went.
-  for (const insert of remaining) {
+  // 2. Cover nobody needed is still wanted: one insert where it always went,
+  //    several spread evenly through the answer so they do not bunch up.
+  remaining.forEach((insert, k) => {
+    const at = remaining.length === 1 ? PREFERRED_INSERT_AT : (k + 1) / (remaining.length + 1);
     let done = false;
     for (let d = grid(insert.durationMs); d >= insert.minMs && !done; d -= GRID) {
-      const preferred = grid(clamp(D * PREFERRED_INSERT_AT, input.subjectFirstMs, D - input.subjectLastMs - d));
+      const preferred = grid(clamp(D * at - (remaining.length === 1 ? 0 : d / 2), input.subjectFirstMs, D - input.subjectLastMs - d));
       for (const start of [preferred, ...stepsAround(preferred, 0, D - d)]) {
         const candidate = { startMs: start, endMs: start + d };
         if (!fits(candidate)) continue;
@@ -180,7 +189,7 @@ export const planCoverage = (input: CoverageInput): CoveragePlan => {
       }
     }
     if (!done) notes.push(`no room for "${insert.id}" in a ${String(D)}ms answer`);
-  }
+  });
   const unplaced = remaining.filter((r) => !placed.some((p) => p.id === r.id)).map((r) => r.id);
   placed.sort((a, b) => a.startMs - b.startMs);
 
@@ -199,16 +208,24 @@ export const planCoverage = (input: CoverageInput): CoveragePlan => {
       for (const j of input.joins) {
         if (j.atMs > cursor && j.atMs < p.startMs) cuts.set(j.atMs, { sentence: j.sentence });
       }
+      // An emphasis edge this close to another cut would leave a sliver of a
+      // shot; the cut that is already there serves as the edge instead.
+      const joinCuts = [cursor, p.startMs, ...cuts.keys()];
       for (const e of emphasis) {
         for (const edge of [e.startMs, e.endMs]) {
-          if (edge > cursor && edge < p.startMs && !cuts.has(edge)) cuts.set(edge, undefined);
+          if (edge <= cursor || edge >= p.startMs || cuts.has(edge)) continue;
+          if (joinCuts.some((c) => Math.abs(c - edge) < minShot)) continue;
+          cuts.set(edge, undefined);
         }
       }
       const edges = [cursor, ...[...cuts.keys()].sort((a, b) => a - b), p.startMs];
       for (let i = 0; i + 1 < edges.length; i += 1) {
         const startMs = edges[i] ?? 0;
         const endMs = edges[i + 1] ?? 0;
-        const window = emphasis.find((e) => startMs >= e.startMs && endMs <= e.endMs);
+        // The piece that is mostly the window gets its framing.
+        const window = emphasis.find(
+          (e) => Math.min(endMs, e.endMs) - Math.max(startMs, e.startMs) >= (endMs - startMs) / 2,
+        );
         const join = cuts.get(startMs);
         pieces.push({
           startMs,

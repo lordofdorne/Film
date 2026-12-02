@@ -1,0 +1,247 @@
+import { readFile, writeFile } from "node:fs/promises";
+
+import { describe, expect, it } from "vitest";
+
+import { getTemplate } from "@film/templates";
+
+import { editorFor, type ComposeInput } from "../src/index.js";
+import type { IngestedAnswer } from "../src/material.js";
+import { talk } from "./talk.js";
+import { validate } from "./validate.js";
+
+/**
+ * The life-advice@2 editor: the reference film's shape (spec §11, rules 1-12),
+ * checked rule by rule on films made from test talk — never anybody's words.
+ */
+const template = getTemplate("life-advice", 2);
+
+/** How many sentences each answer runs to: a film of about the reference's length. */
+const SENTENCES: Record<string, number> = {
+  identity: 3,
+  longevity: 10,
+  greatest_lesson: 10,
+  advice_for_young_people: 12,
+  meaning_of_group: 22,
+  bonus_interviewer: 3,
+};
+
+type Options = {
+  readonly keepsake?: "clip" | "photo" | "none";
+  readonly bonus?: boolean;
+  readonly moreFamily?: boolean;
+  /** How long each take is quiet before its first word. */
+  readonly quietMs?: number;
+};
+
+const film = ({ keepsake = "clip", bonus = true, moreFamily = true, quietMs = 4_000 }: Options = {}): ComposeInput => {
+  const questions = Object.keys(SENTENCES).filter((q) => bonus || q !== "bonus_interviewer");
+  const answers = questions.map((q) => {
+    const t = talk(SENTENCES[q] ?? 3, { startMs: quietMs });
+    return { questionId: q, assetId: `asset-${q}`, durationMs: t.durationMs, runs: t.runs, spoken: t.text, words: t.words };
+  });
+  const clips: Record<string, string> = {
+    video_candid: "broll-candid",
+    video_family: "broll-family",
+    ...(moreFamily ? { video_family_more: "broll-family-more" } : {}),
+    ...(keepsake === "clip" ? { keepsake: "broll-keepsake" } : {}),
+  };
+  return {
+    projectId: "22222222-2222-4222-8222-222222222222",
+    template,
+    answers,
+    stills: [
+      { assetId: "still-early", slotId: "photo_early" },
+      { assetId: "still-group", slotId: "photo_group" },
+      ...(keepsake === "photo" ? [{ assetId: "still-keepsake", slotId: "keepsake" }] : []),
+    ],
+    brollAssetIds: clips,
+    assetDurationMs: {
+      ...Object.fromEntries(answers.map((a) => [a.assetId, a.durationMs] as const)),
+      "broll-candid": 20_000,
+      "broll-family": 70_000,
+      "broll-family-more": 40_000,
+      "broll-keepsake": 15_000,
+    },
+    track: { id: "temp", beatGridMs: Array.from({ length: 200 }, (_, i) => i * 2000), cues: { titleMs: 12_000 } },
+    promptQuestionIds: [],
+  };
+};
+
+const cut = (input: ComposeInput) => editorFor(template).edit(input);
+
+/**
+ * The same film with somebody asking: each take opens on the question, asked
+ * as written, then a breath, then the answer.
+ */
+const asked = (input: ComposeInput): ComposeInput => ({
+  ...input,
+  interviewer: "asking",
+  answers: input.answers.map((a): IngestedAnswer => {
+    const spec = template.questions.find((q) => q.id === a.questionId)?.text;
+    const question = (typeof spec === "string" ? spec : (spec?.default ?? "")).replace(/\{\{[^}]+\}\}/g, "you");
+    const askWords = question.split(" ").map((text, i) => ({ text, startMs: 300 + i * 350, endMs: 300 + i * 350 + 300 }));
+    const askEnd = (askWords.at(-1)?.endMs ?? 0) + 20;
+    const words = [...askWords, ...(a.words ?? [])];
+    return {
+      ...a,
+      runs: [{ startMs: 300, endMs: askEnd }, ...a.runs],
+      words,
+      spoken: words.map((w) => w.text).join(" "),
+    };
+  }),
+});
+
+describe("life-advice@2", () => {
+  const input = film();
+  const { edl, notes } = cut(input);
+  const body = edl.visualSegments.filter((v) => v.startMs < (edl.visualSegments.find((x) => x.id === "v_keepsake")?.startMs ?? 0));
+
+  it("is a film the validator accepts", () => {
+    const result = validate({ ...input, template }, edl);
+    if (!result.ok) throw new Error(JSON.stringify(result.errors.slice(0, 3), null, 1));
+    expect(result.ok).toBe(true);
+  });
+
+  it("runs about as long as the reference (rule 1)", () => {
+    expect(edl.totalDurationMs).toBeGreaterThan(190_000);
+    expect(edl.totalDurationMs).toBeLessThan(250_000);
+  });
+
+  it("opens on the candid clip with its sound, then the title on black, carried (rules 2-3)", () => {
+    const [open, titleCard, next] = edl.visualSegments;
+    expect(open?.kind === "broll" && open.sound !== undefined && open.slotId === "video_candid").toBe(true);
+    expect(open?.durationMs).toBeGreaterThanOrEqual(6_000);
+    expect(titleCard?.kind === "title" && titleCard.reveal === "finalWord" && (titleCard.carryMs ?? 0) > 0).toBe(true);
+    expect(next?.transitionIn.type).toBe("fade");
+    expect(edl.audio.musicInMs).toBe(titleCard?.startMs);
+  });
+
+  it("puts at most two question cards on black in the body (rule 4)", () => {
+    const cards = body.filter((v) => v.kind === "black" && v.textKey?.startsWith("question") === true);
+    expect(cards.length).toBeLessThanOrEqual(2);
+    expect(cards.length).toBeGreaterThanOrEqual(1);
+    // The others are on screen over the picture, one of them in a dip.
+    expect(edl.promptSegments.filter((p) => p.mode === "text-only").length).toBe(3);
+    expect(edl.promptSegments.some((p) => p.dim === true)).toBe(true);
+  });
+
+  it("never crossfades; out of black is a fade-up of 0.4-2 s (rule 5)", () => {
+    expect(edl.visualSegments.filter((v) => v.transitionIn.type === "crossfade")).toEqual([]);
+    for (const v of edl.visualSegments.filter((x) => x.transitionIn.type === "fade")) {
+      expect(v.transitionIn.durationMs).toBeGreaterThanOrEqual(400);
+      expect(v.transitionIn.durationMs).toBeLessThanOrEqual(2_000);
+    }
+  });
+
+  it("carries 4-6 highlights, each a different treatment (rule 7)", () => {
+    const highlights = edl.speechSegments.flatMap((s) => s.highlights ?? []);
+    expect(highlights.length).toBeGreaterThanOrEqual(4);
+    expect(highlights.length).toBeLessThanOrEqual(6);
+    expect(new Set(highlights.map((h) => h.treatment)).size).toBe(highlights.length);
+  });
+
+  it("captions about a third of the answers' speech (rule 8)", () => {
+    const answers = edl.speechSegments.filter((s) => s.questionId !== "identity");
+    const spoken = answers.reduce((t, s) => t + s.durationMs, 0);
+    const captioned = answers.reduce(
+      (t, s) =>
+        t + (s.keyLines ?? []).reduce((u, l) => u + ((s.captions[l.endWord]?.endMs ?? 0) - (s.captions[l.startWord]?.startMs ?? 0)), 0),
+      0,
+    );
+    expect(captioned / spoken).toBeGreaterThan(0.2);
+    expect(captioned / spoken).toBeLessThan(0.5);
+  });
+
+  it("cuts 8-12 inserts of 2-4 s from the gathering, none twice, all under speech (rule 9)", () => {
+    const inserts = edl.visualSegments.filter(
+      (v) => v.kind === "broll" && (v.slotId === "video_family" || v.slotId === "video_family_more"),
+    );
+    expect(inserts.length).toBeGreaterThanOrEqual(8);
+    expect(inserts.length).toBeLessThanOrEqual(12);
+    const windows = new Set(inserts.map((v) => (v.kind === "broll" ? `${v.assetId}@${String(v.sourceInMs)}` : "")));
+    expect(windows.size).toBe(inserts.length);
+    for (const v of inserts) {
+      expect(v.durationMs).toBeGreaterThanOrEqual(2_000);
+      expect(v.durationMs).toBeLessThanOrEqual(4_000);
+      // Somebody is talking as it comes in and as it goes out.
+      const talking = (ms: number) => edl.speechSegments.some((s) => s.startMs <= ms && s.startMs + s.durationMs >= ms);
+      expect(talking(v.startMs) && talking(v.startMs + v.durationMs), v.id).toBe(true);
+    }
+  });
+
+  it("brings the early photo in on a flicker with its glow, under the name and age", () => {
+    const photo = edl.visualSegments.find((v) => v.kind === "photo" && v.slotId === "photo_early");
+    expect(photo?.transitionIn.type).toBe("flicker");
+    expect(photo?.kind === "photo" && photo.glow).toBe(true);
+    const overlays = edl.visualSegments.map((v) => v.overlayTextKey).filter((k) => k !== undefined);
+    expect(overlays).toEqual(["opening", "identityName", "identityAge"]);
+  });
+
+  it("ends: keepsake heard, group photo, keepsake on black, end title, bonus, black, dedication, black (rules 11-12)", () => {
+    const ids = edl.visualSegments.map((v) => v.id);
+    const order = ["v_keepsake", "v_group_still", "v_callback", "v_end_title", "v_bonus_card", "v_bonus_ask", "v_black_pause", "v_dedication", "v_black_end"];
+    const at = order.map((id) => ids.indexOf(id));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    const keepsake = edl.visualSegments.find((v) => v.id === "v_keepsake");
+    expect(keepsake?.kind === "broll" && keepsake.sound !== undefined).toBe(true);
+    const callback = edl.visualSegments.find((v) => v.id === "v_callback");
+    expect(callback?.kind === "photo" && callback.onBlack !== undefined && (callback.fadeOutMs ?? 0) > 0).toBe(true);
+    expect(ids.at(-1)).toBe("v_black_end");
+    const dedication = edl.visualSegments.find((v) => v.id === "v_dedication");
+    expect(edl.audio.musicOutMs).toBe((dedication?.startMs ?? 0) + (dedication?.durationMs ?? 0));
+  });
+
+  it("says nothing went wrong that should not have", () => {
+    expect(notes.filter((n) => /no line fits|no room for|jump cut at/.test(n))).toEqual([]);
+  });
+});
+
+const FILMS: Record<string, ComposeInput> = {
+  everything: film(),
+  "keepsake-photo": film({ keepsake: "photo" }),
+  "no-keepsake-no-bonus": film({ keepsake: "none", bonus: false }),
+  "one-family-clip": film({ moreFamily: false }),
+  "talks-at-once": film({ quietMs: 600 }),
+  asking: asked(film({ quietMs: 2_500 })),
+};
+
+describe("every life-advice@2 film", () => {
+  it.each(Object.keys(FILMS))("%s is a film the validator accepts", (name) => {
+    const input = FILMS[name];
+    if (input === undefined) throw new Error(name);
+    const { edl } = cut(input);
+    const result = validate({ ...input, template }, edl);
+    if (!result.ok) throw new Error(JSON.stringify(result.errors.slice(0, 3), null, 1));
+    expect(result.ok).toBe(true);
+  });
+
+  it("puts the question on a card when the take starts talking at once", () => {
+    const { edl, notes } = cut(FILMS["talks-at-once"] as ComposeInput);
+    expect(edl.promptSegments.filter((p) => p.mode === "text-only")).toEqual([]);
+    expect(notes.some((n) => n.includes("goes on a card"))).toBe(true);
+  });
+
+  it("hears the asks: over the picture, over a card with its words hidden, over black for the bonus", () => {
+    const { edl } = cut(FILMS["asking"] as ComposeInput);
+    const live = edl.promptSegments.filter((p) => p.mode === "live-interviewer");
+    expect(live.map((p) => p.questionId)).toEqual([
+      "longevity",
+      "greatest_lesson",
+      "advice_for_young_people",
+      "meaning_of_group",
+      "bonus_interviewer",
+    ]);
+    expect(live.find((p) => p.questionId === "greatest_lesson")?.hideText).toBe(true);
+    expect(live.find((p) => p.questionId === "meaning_of_group")?.dim).toBe(true);
+  });
+
+  it.each(Object.keys(FILMS))("%s is cut as before", async (name) => {
+    const input = FILMS[name];
+    if (input === undefined) throw new Error(name);
+    const text = JSON.stringify(cut(input), null, 1);
+    const path = new URL(`./golden/life-advice-2.${name}.json`, import.meta.url);
+    if (process.env["UPDATE_GOLDEN"] === "1") await writeFile(path, text);
+    expect(text).toBe(await readFile(path, "utf8"));
+  });
+});
