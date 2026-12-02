@@ -252,6 +252,8 @@ export type Template = {
   readonly editing: Readonly<Record<string, unknown>>;
   readonly conformance: {
     readonly maxEmphasisPerFilm: number;
+    /** How many highlights a film carries, and how long each is up. */
+    readonly highlights?: { readonly max: number; readonly minMs: number; readonly maxMs: number };
     readonly maxConsecutivePhotos: number;
     readonly requiredPhotoSlotIds: readonly string[];
     readonly requiredVideoSlotIds: readonly string[];
@@ -316,6 +318,30 @@ export type TemplateStyling = {
     readonly riseMs: number;
     readonly holdScale: number;
   };
+  /**
+   * The highlights' type (`HighlightSchema` in @film/edl). On black the words
+   * are `fill`; in the side bar and the caps band they are `ink` on `paper`.
+   * The bar runs the frame's full height at one edge, `bar.widthFraction` of
+   * the width; the band runs its full width from `band.top` to `band.bottom`
+   * (fractions of the height), and its letter spacing widens from
+   * `band.trackingFrom` to `band.trackingTo` (in ems) while it is up.
+   * Absent: a plain default, so any template can carry highlights.
+   */
+  readonly highlight?: {
+    readonly weight: number;
+    readonly sizeVh: number;
+    readonly tracking: number;
+    readonly fill: string;
+    readonly ink: string;
+    readonly paper: string;
+    readonly bar: { readonly widthFraction: number; readonly side: "left" | "right" };
+    readonly band: {
+      readonly top: number;
+      readonly bottom: number;
+      readonly trackingFrom: number;
+      readonly trackingTo: number;
+    };
+  };
   /** How every picture in the film is coloured. Absent: shown as recorded. */
   readonly grade?: Grade;
   /**
@@ -371,6 +397,7 @@ export const toConformance = (t: Template): TemplateConformance => ({
   templateId: t.id,
   templateVersion: t.version,
   maxEmphasisPerFilm: t.conformance.maxEmphasisPerFilm,
+  ...(t.conformance.highlights !== undefined ? { highlights: t.conformance.highlights } : {}),
   maxConsecutivePhotos: t.conformance.maxConsecutivePhotos,
   requiredPhotoSlotIds: t.conformance.requiredPhotoSlotIds,
   requiredVideoSlotIds: t.conformance.requiredVideoSlotIds,

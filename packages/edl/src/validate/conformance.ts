@@ -25,6 +25,29 @@ export const checkConformance = (
     );
   }
 
+  if (t.highlights !== undefined) {
+    const limits = t.highlights;
+    const all = edl.speechSegments.flatMap((s, i) =>
+      (s.highlights ?? []).map((h, k) => ({ h, path: `speechSegments[${i}].highlights[${k}]` })),
+    );
+    if (all.length > limits.max) {
+      c.error(
+        "TOO_MANY_HIGHLIGHTS",
+        "speechSegments",
+        `${all.length} highlights; the template allows ${limits.max}, or they stop meaning anything`,
+      );
+    }
+    for (const { h, path } of all) {
+      if (h.durationMs < limits.minMs || h.durationMs > limits.maxMs) {
+        c.error(
+          "HIGHLIGHT_LENGTH",
+          path,
+          `up for ${h.durationMs}ms; the template's highlights last ${limits.minMs}-${limits.maxMs}ms`,
+        );
+      }
+    }
+  }
+
   // Photos are punctuation. A third consecutive still stops reading as a cut
   // between images and starts reading as a slideshow.
   let run = 0;

@@ -8,6 +8,7 @@ import { assertFontReady, registerFont } from "./fonts.js";
 import type { FilmProps } from "./props.js";
 import { CardText, VisualSegmentView } from "./segments/VisualSegmentView.js";
 import { Captions } from "./text/Captions.js";
+import { HighlightView } from "./text/Highlight.js";
 import { QuestionPrompt } from "./text/QuestionPrompt.js";
 import { buildTheme } from "./theme.js";
 import { msToFrame, promptWindows, speechWindows, visualWindows } from "./timing/windows.js";
@@ -29,6 +30,8 @@ registerFont();
  *                      predecessor and its opacity ramp IS the crossfade
  *   carried text     — a card's text that stays up over the pictures after it
  *   answer captions  — above all picture, driven only by the speech track
+ *   highlights       — a line of the answer as text, on black or on a bar or
+ *                      band over the picture; captions step aside for them
  *   question prompts — timed question text, optionally paired with audio
  *   audio            — answers, interviewer prompts, then ducked music
  */
@@ -98,6 +101,28 @@ export const FilmComposition = (props: FilmProps) => {
             <Captions segment={segment} theme={theme} keyLinesOnly={keyLinesOnly} frameWidth={format.width} />
           </Sequence>
         ))}
+
+      {edl.speechSegments.flatMap((segment) =>
+        (segment.highlights ?? []).map((highlight, k) => {
+          const from = msToFrame(segment.startMs + highlight.startMs, edl.fps);
+          const to = msToFrame(segment.startMs + highlight.startMs + highlight.durationMs, edl.fps);
+          return (
+            <Sequence
+              key={`highlight-${segment.id}-${String(k)}`}
+              from={from}
+              durationInFrames={Math.max(1, to - from)}
+              name={`highlight:${segment.id}:${highlight.treatment}`}
+            >
+              <HighlightView
+                highlight={highlight}
+                captions={segment.captions}
+                theme={theme}
+                frameWidth={format.width}
+              />
+            </Sequence>
+          );
+        }),
+      )}
 
       {promptWindows(edl).map(({ segment, fromFrame, durationInFrames }) => (
         <Sequence

@@ -70,6 +70,12 @@ const FRAMES: ReadonlyArray<{ name: string; frame: number; why: string }> = [
   { name: "24-title-carried", frame: 465, why: "main title carried over the picture after its card" },
   { name: "25-end-title-final-word", frame: 5826, why: "finalWord reveal: first words up, last word arriving" },
   { name: "26-end-title-lingers", frame: 5910, why: "finalWord exit: the last word lingers" },
+  { name: "27-highlight-build", frame: 1060, why: "highlight on black, building as the words are said" },
+  { name: "28-highlight-word", frame: 1630, why: "highlight: one word on black" },
+  { name: "29-highlight-side-bar", frame: 2940, why: "highlight: words stacked in the side bar" },
+  { name: "30-highlight-side-bar-letters", frame: 4080, why: "highlight: the word being said, letters stacked" },
+  { name: "31-highlight-caps-band", frame: 5275, why: "highlight: caps band as it cuts in" },
+  { name: "32-highlight-caps-band-wide", frame: 5390, why: "highlight: caps band, spacing widened" },
 ];
 
 const readPng = (path: string): PNG => PNG.sync.read(readFileSync(path));
@@ -101,7 +107,7 @@ describe("golden frames", () => {
   it("covers every visual kind, transition and text treatment", () => {
     // A guard on the list itself: if a treatment is added and no frame is
     // captured for it, this is where it should be noticed.
-    expect(FRAMES.length).toBeGreaterThanOrEqual(26);
+    expect(FRAMES.length).toBeGreaterThanOrEqual(32);
     expect(new Set(FRAMES.map((f) => f.name)).size).toBe(FRAMES.length);
     expect(new Set(FRAMES.map((f) => f.frame)).size).toBe(FRAMES.length);
   });

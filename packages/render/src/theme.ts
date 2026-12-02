@@ -71,6 +71,30 @@ export type Theme = {
     riseMs: number;
     holdScale: number;
   };
+  readonly highlight: {
+    fontSize: number;
+    fontWeight: number;
+    letterSpacing: number;
+    color: string;
+    ink: string;
+    paper: string;
+    /** In pixels, at the frame's left or right edge. */
+    bar: { width: number; side: "left" | "right" };
+    /** In pixels from the top; tracking in ems. */
+    band: { top: number; height: number; trackingFrom: number; trackingTo: number };
+  };
+};
+
+/** Highlights for a template that does not style its own. */
+const DEFAULT_HIGHLIGHT: NonNullable<TemplateStyling["highlight"]> = {
+  weight: 400,
+  sizeVh: 0.03,
+  tracking: 0,
+  fill: "#FFFFFF",
+  ink: "#111111",
+  paper: "#FFFFFF",
+  bar: { widthFraction: 0.12, side: "right" },
+  band: { top: 0.72, bottom: 0.82, trackingFrom: 0.05, trackingTo: 0.25 },
 };
 
 export const buildTheme = (styling: TemplateStyling, format: Format): Theme => {
@@ -83,6 +107,8 @@ export const buildTheme = (styling: TemplateStyling, format: Format): Theme => {
   const titleSize = em(styling.title.sizeVh);
   const overlaySize = em(styling.overlay.sizeVh);
   const emphasisSize = em(styling.emphasis.sizeVh);
+  const highlight = styling.highlight ?? DEFAULT_HIGHLIGHT;
+  const highlightSize = em(highlight.sizeVh);
 
   return {
     fontFamily: styling.fontFamily,
@@ -146,6 +172,21 @@ export const buildTheme = (styling: TemplateStyling, format: Format): Theme => {
       maxWidth: safe.width,
       riseMs: styling.emphasis.riseMs,
       holdScale: styling.emphasis.holdScale,
+    },
+    highlight: {
+      fontSize: highlightSize,
+      fontWeight: highlight.weight,
+      letterSpacing: highlight.tracking * highlightSize,
+      color: highlight.fill,
+      ink: highlight.ink,
+      paper: highlight.paper,
+      bar: { width: Math.round(highlight.bar.widthFraction * format.width), side: highlight.bar.side },
+      band: {
+        top: Math.round(highlight.band.top * format.height),
+        height: Math.round((highlight.band.bottom - highlight.band.top) * format.height),
+        trackingFrom: highlight.band.trackingFrom,
+        trackingTo: highlight.band.trackingTo,
+      },
     },
   };
 };

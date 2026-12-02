@@ -587,6 +587,8 @@ const config: Template = {
 
   conformance: {
     maxEmphasisPerFilm: 2,
+    // Rule 7: the reference has five, each 0.8-5 s.
+    highlights: { max: 6, minMs: 800, maxMs: 5_000 },
     maxConsecutivePhotos: 2,
     requiredPhotoSlotIds: ["photo_early", "photo_personality", "photo_group"],
     requiredVideoSlotIds: ["video_group", "video_personality"],
@@ -680,6 +682,22 @@ const config: Template = {
       shadow: "0 2px 24px rgba(0,0,0,0.7)",
       riseMs: 260,
       holdScale: 1.04,
+    },
+    /**
+     * The reference's highlights (§5, A-D): the same thin type as everything
+     * else, about 2% cap height; white on black, or black on a white bar at
+     * the right edge (12% of the width) or a white band across 72-82% of the
+     * height whose capitals spread slowly apart over its five seconds.
+     */
+    highlight: {
+      weight: 380,
+      sizeVh: 0.027,
+      tracking: 0,
+      fill: "#F4F1EC",
+      ink: "#111111",
+      paper: "#F4F1EC",
+      bar: { widthFraction: 0.12, side: "right" },
+      band: { top: 0.72, bottom: 0.82, trackingFrom: 0.06, trackingTo: 0.32 },
     },
     /**
      * The reference film's look (docs/reference/life-advice-reference.md §4),

@@ -1,6 +1,7 @@
 import type { SpeechSegment } from "@film/edl";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Theme } from "../theme.js";
+import { insideHighlight } from "./Highlight.js";
 import { buildCaptionCards, cardAt, charsPerLine } from "./lines.js";
 import { SpreadLine } from "./SpreadLine.js";
 
@@ -35,6 +36,9 @@ export const Captions = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (frame / fps) * 1000;
+
+  // A highlight is the line on screen; a caption under it would say it twice.
+  if (insideHighlight(segment.highlights, ms)) return null;
 
   if (keyLinesOnly) {
     const line = (segment.keyLines ?? []).find((l) => {

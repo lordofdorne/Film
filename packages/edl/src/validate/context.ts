@@ -39,6 +39,11 @@ export type TemplateConformance = {
   readonly templateId: string;
   readonly templateVersion: number;
   readonly maxEmphasisPerFilm: number;
+  /**
+   * How many highlights a film may carry and how long each may stay up.
+   * Absent: highlights are not limited (a template that uses none).
+   */
+  readonly highlights?: { readonly max: number; readonly minMs: number; readonly maxMs: number };
   readonly maxConsecutivePhotos: number;
   readonly requiredPhotoSlotIds: readonly string[];
   readonly requiredVideoSlotIds: readonly string[];

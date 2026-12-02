@@ -475,6 +475,80 @@ describe("speech timeline", () => {
     ];
     expectError(edl, "KEY_LINE_INVALID");
   });
+
+  describe("highlights", () => {
+    const set = (edl: Rec, id: string, highlights: unknown[]): void => {
+      speech(edl, id)["highlights"] = highlights;
+    };
+
+    it("accepts the sample's five, one of each treatment", () => {
+      const result = expectValid(VALID_EDL);
+      const treatments = result.edl.speechSegments.flatMap((s) =>
+        (s.highlights ?? []).map((h) => h.treatment),
+      );
+      expect(new Set(treatments)).toEqual(
+        new Set(["build", "word", "sideBar", "sideBarLetters", "capsBand"]),
+      );
+    });
+
+    it("rejects an unknown treatment at parse", () => {
+      const edl = clone();
+      set(edl, "s10_closing", [
+        { treatment: "marquee", startWord: 0, endWord: 1, startMs: 0, durationMs: 1000 },
+      ]);
+      expect(validateEdl(edl, baseContext()).ok).toBe(false);
+    });
+
+    it("rejects words past the last caption", () => {
+      const edl = clone();
+      set(edl, "s10_closing", [
+        { treatment: "sideBar", startWord: 11, endWord: 99, startMs: 6400, durationMs: 3000 },
+      ]);
+      expectError(edl, "HIGHLIGHT_INVALID");
+    });
+
+    it("rejects a one-word highlight of two words", () => {
+      const edl = clone();
+      set(edl, "s10_closing", [
+        { treatment: "word", startWord: 12, endWord: 13, startMs: 7000, durationMs: 1000 },
+      ]);
+      expectError(edl, "HIGHLIGHT_INVALID");
+    });
+
+    it("rejects one that outlasts its segment, where the voice stops", () => {
+      const edl = clone();
+      set(edl, "s10_closing", [
+        { treatment: "capsBand", startWord: 11, endWord: 16, startMs: 6400, durationMs: 4500 },
+      ]);
+      expectError(edl, "HIGHLIGHT_INVALID");
+    });
+
+    it("rejects a build whose last word is said after it ends", () => {
+      const edl = clone();
+      // "It goes faster than anybody tells you." — "you." is said at 9890 ms.
+      set(edl, "s10_closing", [
+        { treatment: "build", startWord: 11, endWord: 17, startMs: 6400, durationMs: 2000 },
+      ]);
+      expectError(edl, "HIGHLIGHT_INVALID");
+    });
+
+    it("rejects a word shown when it is not being said", () => {
+      const edl = clone();
+      set(edl, "s10_closing", [
+        { treatment: "word", startWord: 1, endWord: 1, startMs: 6000, durationMs: 1000 },
+      ]);
+      expectError(edl, "HIGHLIGHT_INVALID");
+    });
+
+    it("rejects two that overlap", () => {
+      const edl = clone();
+      set(edl, "s10_closing", [
+        { treatment: "capsBand", startWord: 11, endWord: 16, startMs: 6400, durationMs: 4300 },
+        { treatment: "word", startWord: 13, endWord: 13, startMs: 7500, durationMs: 900 },
+      ]);
+      expectError(edl, "HIGHLIGHT_INVALID");
+    });
+  });
 });
 
 describe("cross-track invariants", () => {
@@ -653,6 +727,36 @@ describe("template conformance", () => {
   it("accepts exactly two", () => {
     const result = expectValid(VALID_EDL);
     expect(result.edl.speechSegments.filter((s) => s.emphasis !== undefined)).toHaveLength(2);
+  });
+
+  it("rejects a seventh highlight", () => {
+    const edl = clone();
+    speech(edl, "s07_advice")["highlights"] = [
+      { treatment: "word", startWord: 2, endWord: 2, startMs: 1300, durationMs: 900 },
+      { treatment: "word", startWord: 5, endWord: 5, startMs: 3000, durationMs: 900 },
+      { treatment: "sideBar", startWord: 29, endWord: 33, startMs: 16300, durationMs: 3000 },
+    ];
+    speech(edl, "s06_greatest_lesson")["highlights"] = [
+      { treatment: "word", startWord: 0, endWord: 0, startMs: 100, durationMs: 900 },
+    ];
+    expectError(edl, "TOO_MANY_HIGHLIGHTS");
+  });
+
+  it("rejects a highlight shorter or longer than the template allows", () => {
+    const edl = clone();
+    speech(edl, "s10_closing")["highlights"] = [
+      { treatment: "word", startWord: 12, endWord: 12, startMs: 7000, durationMs: 400 },
+    ];
+    expectError(edl, "HIGHLIGHT_LENGTH");
+  });
+
+  it("does not limit highlights for a template that sets no limit", () => {
+    const { highlights: _, ...rest } = baseContext().conformance;
+    const edl = clone();
+    speech(edl, "s10_closing")["highlights"] = [
+      { treatment: "word", startWord: 12, endWord: 12, startMs: 7000, durationMs: 400 },
+    ];
+    expectValid(edl, { ...baseContext(), conformance: rest });
   });
 
   it("rejects three photos in a row", () => {

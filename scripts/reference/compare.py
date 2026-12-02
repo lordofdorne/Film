@@ -119,8 +119,9 @@ def edl_metrics(path: Path) -> dict[str, float | None]:
     total = edl["totalDurationMs"]
 
     broll = [s["durationMs"] / 1000 for s in visual if s["kind"] == "broll"]
-    highlights = sum(1 for s in speech if s.get("emphasis")) + sum(
-        1 for s in visual if s.get("highlight"))
+    # Highlights proper (block 3), plus any older emphasis captions.
+    highlights = sum(len(s.get("highlights") or []) for s in speech) + sum(
+        1 for s in speech if s.get("emphasis"))
     spoken = sum(s["durationMs"] for s in speech)
     # Under the key-lines policy only marked lines are shown; once any segment
     # marks lines, count those, otherwise every captioned word.
