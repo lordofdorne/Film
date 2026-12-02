@@ -201,6 +201,12 @@ export type Template = {
    * whatever was actually recorded.
    */
   readonly editor: string;
+  /**
+   * Registered but not offered: the chooser skips it, so a version can be
+   * built and tested before anyone records against it. Existing projects on
+   * it still open.
+   */
+  readonly draft?: boolean;
   readonly pitch?: TemplatePitch;
   readonly formatIds: readonly string[];
   readonly defaultFormatId: string;

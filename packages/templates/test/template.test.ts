@@ -3,7 +3,10 @@ import { PLACEHOLDER_TRACK, buildBeatGrid, resolveTrack } from "@film/music";
 import { describe, expect, it } from "vitest";
 import {
   LIFE_ADVICE_V1,
+  LIFE_ADVICE_V2,
+  TEMPLATE_REGISTRY,
   evaluateCondition,
+  offeredTemplate,
   getTemplate,
   interpolate,
   questionCardIds,
@@ -25,15 +28,28 @@ const NANA: SubjectData = {
 };
 
 describe("template registry", () => {
-  it("resolves life-advice@1 and rejects anything else", () => {
+  it("resolves life-advice@1 and @2 and rejects anything else", () => {
     expect(getTemplate("life-advice", 1)).toBe(LIFE_ADVICE_V1);
-    expect(() => getTemplate("life-advice", 2)).toThrow(/unknown template/);
+    expect(getTemplate("life-advice", 2)).toBe(LIFE_ADVICE_V2);
+    expect(() => getTemplate("life-advice", 3)).toThrow(/unknown template/);
     expect(() => getTemplate("wedding", 1)).toThrow(/unknown template/);
   });
 
   it("is internally consistent", () => {
     const issues = validateTemplate(LIFE_ADVICE_V1);
     expect(issues.filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("has a v2 that is internally consistent, in the reference's shape, and not offered yet", () => {
+    expect(validateTemplate(LIFE_ADVICE_V2).filter((i) => i.severity === "error")).toEqual([]);
+    expect(LIFE_ADVICE_V2.questions.filter((q) => q.required).map((q) => q.id)).toEqual([
+      "identity",
+      "longevity",
+      "greatest_lesson",
+      "advice_for_young_people",
+      "meaning_of_group",
+    ]);
+    expect(offeredTemplate(TEMPLATE_REGISTRY["life-advice"])).toBe(LIFE_ADVICE_V1);
   });
 
   it("reports the three uncommissioned tracks as pending, not as errors", () => {

@@ -1,4 +1,4 @@
-import { TEMPLATE_REGISTRY, resolveCaptureSteps, type Template } from "@film/templates";
+import { TEMPLATE_REGISTRY, offeredTemplate, resolveCaptureSteps, type Template } from "@film/templates";
 
 import { Chip, Icon } from "../../src/ui/index.js";
 import { ChooseButton } from "./ChooseButton.js";
@@ -14,9 +14,11 @@ export const metadata = { title: "Choose a film" };
  * in TEMPLATE_REGISTRY is a second card, with no React changing.
  */
 export default function MakePage() {
-  const templates: Template[] = Object.values(TEMPLATE_REGISTRY).map((versions) => {
-    const latest = Math.max(...Object.keys(versions).map(Number));
-    return (versions as Record<number, Template>)[latest] as Template;
+  // The newest version that is not a draft: a version still being built is
+  // registered so it can be tested, but nobody is offered it.
+  const templates: Template[] = Object.values(TEMPLATE_REGISTRY).flatMap((versions) => {
+    const offered = offeredTemplate(versions as Record<number, Template>);
+    return offered === undefined ? [] : [offered];
   });
 
   return (

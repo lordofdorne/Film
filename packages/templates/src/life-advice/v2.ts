@@ -1,0 +1,255 @@
+import type { Template } from "../types.js";
+import { LIFE_ADVICE_V1 } from "./v1.js";
+
+/**
+ * life-advice@2 — the reference film's shape (docs/reference/life-advice-reference.md).
+ *
+ * One identity take, four questions and a bonus, where v1 had ten takes: the
+ * reference lets each answer run 20-60 s and gives the family answer over a
+ * quarter of the film. The opening is a candid clip with its own sound, not
+ * a cold open; b-roll is many short pieces of one family gathering; the
+ * ending is the keepsake handed over, the group photo, the keepsake on black,
+ * the end title, a bonus question and a dedication after a black pause.
+ *
+ * DRAFT until Block 6 writes its capture: the chooser keeps offering v1, so
+ * nobody records against coaching copy that is not finished. Projects on v1
+ * are untouched; a version used by a project is never changed.
+ */
+const v1 = LIFE_ADVICE_V1;
+const question = (id: string) => {
+  const q = v1.questions.find((x) => x.id === id);
+  if (q === undefined) throw new Error(`life-advice@1 has no question "${id}"`);
+  return q;
+};
+
+const config: Template = {
+  ...v1,
+  version: 2,
+  draft: true,
+  editor: "life-advice-2",
+  pitch: {
+    summary:
+      "Someone you love answers four questions about what life has taught them. " +
+      "We cut their answers together with a family gathering, a photograph from " +
+      "their youth and the moment you hand them a keepsake, into a four-minute film.",
+    bestFor: "A grandparent, a parent, a mentor — anyone whose voice you want to keep",
+    youWillNeed: [
+      "The person, and about half an hour together",
+      "A phone on a stand, in a lamplit room",
+      "A photograph of them young, and a family photo",
+      "A gathering to film, and a keepsake to give them",
+    ],
+  },
+
+  structure: [
+    "candid-open",
+    "main-title",
+    "identity",
+    "longevity",
+    "greatest-lesson",
+    "advice-for-younger-people",
+    "relationships",
+    "keepsake",
+    "group-photo",
+    "callback",
+    "end-title",
+    "optional-bonus",
+    "dedication",
+  ],
+
+  beatSources: {
+    "candid-open": { kind: "slot", slotId: "video_candid" },
+    "main-title": { kind: "title", textKey: "mainTitle" },
+    identity: { kind: "question", questionId: "identity" },
+    longevity: { kind: "question", questionId: "longevity" },
+    "greatest-lesson": { kind: "question", questionId: "greatest_lesson" },
+    "advice-for-younger-people": { kind: "question", questionId: "advice_for_young_people" },
+    relationships: { kind: "question", questionId: "meaning_of_group" },
+    keepsake: { kind: "slot", slotId: "keepsake", fallbackSlotId: "photo_group" },
+    "group-photo": { kind: "slot", slotId: "photo_group" },
+    callback: { kind: "slot", slotId: "keepsake", fallbackSlotId: "photo_group" },
+    "end-title": { kind: "title", textKey: "endTitle" },
+    "optional-bonus": { kind: "question", questionId: "bonus_interviewer", optional: true },
+    dedication: { kind: "title", textKey: "closing" },
+  },
+
+  /**
+   * Shares from the reference's runtime budget (§2): identity about 16 s with
+   * its photo, the questions 23, 24, 31 and 61 s with their asks. Answers
+   * shorter than their share are left alone.
+   */
+  questions: [
+    {
+      id: "identity",
+      order: 1,
+      text: "Tell me your name, how old you are, and the year you were born.",
+      narrativeRole: "introduction",
+      required: true,
+      estimatedSeconds: 60,
+      take: { goodFrom: 8, goodTo: 30, max: 45 },
+      shareSeconds: 15,
+      guidance: {
+        coaching:
+          "One take, in whole sentences: \"My name is Ada Lovelace, I'm 94, and I " +
+          "was born in 1931.\" Any nickname or other name too.",
+      },
+    },
+    { ...question("longevity"), order: 2, take: { goodFrom: 20, goodTo: 60, max: 150 }, shareSeconds: 24 },
+    { ...question("greatest_lesson"), order: 3, take: { goodFrom: 20, goodTo: 60, max: 150 }, shareSeconds: 24 },
+    { ...question("advice_for_young_people"), order: 4, take: { goodFrom: 20, goodTo: 60, max: 150 }, shareSeconds: 30 },
+    { ...question("meaning_of_group"), order: 5, take: { goodFrom: 30, goodTo: 90, max: 180 }, shareSeconds: 58 },
+    { ...question("bonus_interviewer"), order: 6, take: { goodFrom: 3, goodTo: 20, max: 60 }, shareSeconds: 6 },
+  ],
+
+  photoSlots: v1.photoSlots.filter((s) => s.id === "photo_early" || s.id === "photo_group"),
+
+  videoSlots: [
+    {
+      id: "video_candid",
+      label: "Settling in",
+      required: true,
+      estimatedSeconds: 60,
+      take: { goodFrom: 10, goodTo: 30, max: 45 },
+      guidance: {
+        ask: "Film them sitting down, before the first question",
+        coaching:
+          "Press record and let it run while they get comfortable. The chat, the " +
+          "fussing, the laugh — this is what the film opens on, sound and all.",
+      },
+    },
+    {
+      id: "video_family",
+      label: "A family gathering",
+      required: true,
+      estimatedSeconds: 180,
+      take: { goodFrom: 30, goodTo: 90, max: 180 },
+      guidance: {
+        ask: "Film them with their family",
+        coaching:
+          "A minute or so of a real gathering, phone held still. The film cuts it " +
+          "into short moments under the answers, so keep filming between the good bits.",
+      },
+    },
+    {
+      id: "video_family_more",
+      label: "Another family moment",
+      required: false,
+      estimatedSeconds: 120,
+      take: { goodFrom: 20, goodTo: 60, max: 120 },
+      guidance: {
+        ask: "Film another moment with family, another day if you like",
+        coaching: "More moments give the film more to choose from.",
+      },
+    },
+  ],
+
+  optionalSlots: [
+    {
+      id: "keepsake",
+      label: "Giving them a keepsake",
+      required: false,
+      estimatedSeconds: 60,
+      take: { goodFrom: 8, goodTo: 30, max: 45 },
+      accepts: ["photo", "video"],
+      guidance: {
+        ask: "Film the keepsake being handed to them",
+        coaching:
+          "Hand it over on camera and let them hold it up. Sound on: whatever they " +
+          "say is part of the ending.",
+      },
+    },
+  ],
+
+  capture: {
+    chapters: [
+      v1.capture.chapters[0] ?? { id: "details", title: "The film", prepare: [], blurb: "", steps: [] },
+      {
+        id: "story",
+        title: "Their story",
+        prepare: [
+          "A lamplit room, sitting down",
+          "The phone on a stand, sideways, wide enough to see the chair",
+          "Time to talk, without rushing",
+        ],
+        blurb: "Settling in, then one identity take and four questions, and a bonus.",
+        steps: [
+          { kind: "slot", slotId: "video_candid" },
+          { kind: "question", questionId: "identity" },
+          { kind: "question", questionId: "longevity" },
+          { kind: "question", questionId: "greatest_lesson" },
+          { kind: "question", questionId: "advice_for_young_people" },
+          { kind: "question", questionId: "meaning_of_group" },
+          { kind: "question", questionId: "bonus_interviewer" },
+        ],
+      },
+      {
+        id: "photographs",
+        title: "Photographs",
+        prepare: ["Old albums, or photos on your phone"],
+        blurb: "A photograph of them young, and a family photo.",
+        steps: [
+          { kind: "slot", slotId: "photo_early" },
+          { kind: "slot", slotId: "photo_group" },
+        ],
+      },
+      {
+        id: "moments",
+        title: "Moments",
+        prepare: ["A family gathering", "A keepsake to give them"],
+        blurb: "The family together, and the keepsake being handed over.",
+        steps: [
+          { kind: "slot", slotId: "video_family" },
+          { kind: "slot", slotId: "video_family_more" },
+          { kind: "slot", slotId: "keepsake" },
+        ],
+      },
+    ],
+  },
+
+  text: {
+    titleNoun: "wisdom",
+    keys: {
+      ...v1.text.keys,
+      identityName: "{{subjectName}}",
+      identityAge: "{{age}} years old",
+      bonusCard: "plus a bonus question",
+    },
+    fallbacks: v1.text.fallbacks,
+  },
+
+  editing: {
+    ...v1.editing,
+    /** The candid open runs about 9 s (rule 2), not v1's few seconds. */
+    openingContextMs: { min: 6_000, max: 9_000 },
+    /** B-roll inserts are short pieces of the gathering, 2.2-4 s (rule 9). */
+    brollMs: { min: 2_200, max: 4_000 },
+    photoHoldMs: { min: 3_000, max: 4_300 },
+    /** How many inserts each answer gets; the family answer most (rule 9: 8-12, 6 of 11 in it). */
+    brollPerQuestion: { longevity: 1, greatest_lesson: 2, advice_for_young_people: 2, meaning_of_group: 5 },
+    /** How each question appears (rule 4): at most two cards on full black. */
+    questionTreatment: {
+      longevity: "over",
+      greatest_lesson: "card",
+      advice_for_young_people: "over",
+      meaning_of_group: "dip",
+      bonus_interviewer: "bonusCard",
+    },
+    /** One treatment each, in this order through the film (rule 7). */
+    highlightOrder: ["build", "sideBar", "sideBarLetters", "capsBand", "word"],
+    /** Which answers carry a highlight, in film order. */
+    highlightQuestions: ["longevity", "longevity", "greatest_lesson", "meaning_of_group", "meaning_of_group"],
+    /** Captions on about a third of each answer (rule 8). */
+    captionShare: 0.33,
+    adaptiveSpeechMs: { lean: 60_000, rich: 150_000 },
+  },
+
+  conformance: {
+    ...v1.conformance,
+    requiredPhotoSlotIds: ["photo_early", "photo_group"],
+    requiredVideoSlotIds: ["video_candid", "video_family"],
+  },
+
+  styling: { ...v1.styling, captionPolicy: "key-lines" },
+};
+
+export const LIFE_ADVICE_V2: Template = Object.freeze(config);
