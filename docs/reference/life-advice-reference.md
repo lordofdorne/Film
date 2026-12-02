@@ -122,7 +122,7 @@ third; **BR** = b-roll; **PH** = photograph.
 | What M is for | **four of its five uses carry a highlight bar or a laugh**; it is the emphasis angle |
 | Angle changes | every trim inside an answer is an A↔B change, so no jump cut ever shows |
 | Grade (5 frames) | black point Y≈28 (lifted, matte), white point Y≈165–172 (soft roll-off), mean Y≈90 (moody), V≈139 / U≈114 (amber), saturation ≈19 (restrained) |
-| Vignette | corners about a third as bright as centre (Y 28 vs 89) |
+| Vignette | the four corners average 0.59 of the centre's brightness (compare.py's measure; partly the room, partly the grade) |
 | Photo entry | three one-frame flashes of the print on the wide (29.00–29.75), a soft blur, then the photo full-frame inside a **pale glowing oval vignette**; a **punch-in cut** (not a push) 1.7 s later |
 | Group photo | full-frame, very slow push-in over 4.3 s *(by eye)* |
 | B-roll | 11 inserts, 2.2–4.0 s (median 2.8 s); 6 of 11 sit in the family answer; all of real family, at the event the answer is about |
@@ -177,7 +177,7 @@ The grammar is strict and short:
 |---|---|
 | Integrated | −16.4 LUFS |
 | Voice (momentary median) | ≈ −17 LUFS |
-| Gaps (the music bed on its own) | ≈ −27 LUFS momentary, **about 10 dB under the voice** |
+| Gaps (the music bed on its own) | ≈ −27 LUFS momentary, **about 10 dB under the voice** (9.8 dB by compare.py) |
 | Music behaviour | a soft, steady bed; **no swells** on b-roll or cards; over the end titles it sits at −22 to −25, louder than in gaps but still under where the voice was |
 | Music in | at the main title, not the opening *(inferred; whisper marks music there and the open is natural sound)* |
 | Music out | fades with the dedication (−26 at 219 s, −43 by 222 s) |

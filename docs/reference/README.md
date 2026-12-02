@@ -87,9 +87,23 @@ and the editor toolkit, so the next template gets it for free.
 
 ## 7. Check our film against the reference
 
-Render a test film from stand-in footage (synthetic or neutralised takes, as
-in `packages/editors/test/takes/`), run `analyze.sh` on **our render**, and
-compare against the spec's numbers:
+Write the spec's numbers into `docs/reference/<template>.targets.json`
+(reference value, accepted range, spec section; mark the colour metrics
+`scene_dependent`), then:
+
+```bash
+pnpm conformance
+```
+
+`scripts/conformance/build-test-film.ts` builds a stand-in film: answers in
+the Mac's built-in voice from neutral sentences, a synthetic room, the
+generated fixtures. It runs through the template's real editor, is rendered
+with `scripts/render-project.ts`, measured with `analyze.sh` exactly as the
+reference was, and printed against the targets by
+`scripts/reference/compare.py`. Any real render you are allowed to look at
+can be added as another column (`EXTRA="name=<analysis-dir>,<edl.json>"`).
+A synthetic film's colour rows are shown in brackets and not scored: its room
+is not a real room. The rows:
 
 | Check | From the spec |
 |---|---|
