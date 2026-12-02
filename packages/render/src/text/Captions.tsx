@@ -2,11 +2,12 @@ import type { SpeechSegment } from "@film/edl";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Theme } from "../theme.js";
 import { buildCaptionCards, cardAt, charsPerLine } from "./lines.js";
+import { SpreadLine } from "./SpreadLine.js";
 
 /**
  * Standard and emphasis captions for one speech segment.
  *
- * captionPolicy is "all-speech": every word is captioned regardless of what
+ * Under "all-speech" every word is captioned regardless of what
  * the picture is doing. This layer therefore reads only the speech track and
  * never inspects the visual timeline — which is also what keeps it independent
  * of whether a photo, b-roll or the subject happens to be on screen.
@@ -18,13 +19,50 @@ import { buildCaptionCards, cardAt, charsPerLine } from "./lines.js";
 export const Captions = ({
   segment,
   theme,
+  keyLinesOnly = false,
+  frameWidth,
 }: {
   readonly segment: SpeechSegment;
   readonly theme: Theme;
+  /**
+   * The `key-lines` policy: only the lines the editor marked, each shown
+   * whole from its first word to its last, spread like the reference's
+   * captions. Nothing at all where no line is marked.
+   */
+  readonly keyLinesOnly?: boolean;
+  readonly frameWidth: number;
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (frame / fps) * 1000;
+
+  if (keyLinesOnly) {
+    const line = (segment.keyLines ?? []).find((l) => {
+      const first = segment.captions[l.startWord];
+      const last = segment.captions[l.endWord];
+      return first !== undefined && last !== undefined && ms >= first.startMs && ms < last.endMs;
+    });
+    if (line === undefined) return null;
+    return (
+      <AbsoluteFill
+        style={{
+          justifyContent: "flex-end",
+          alignItems: "center",
+          paddingBottom: theme.caption.bottom,
+          pointerEvents: "none",
+        }}
+      >
+        <SpreadLine
+          words={segment.captions
+            .slice(line.startWord, line.endWord + 1)
+            .map((w) => ({ text: w.text, opacity: 1 }))}
+          type={theme.caption}
+          theme={theme}
+          frameWidth={frameWidth}
+        />
+      </AbsoluteFill>
+    );
+  }
 
   const cards = buildCaptionCards(segment.captions, {
     maxCharsPerLine: charsPerLine(theme.caption.maxWidth, theme.caption.fontSize),

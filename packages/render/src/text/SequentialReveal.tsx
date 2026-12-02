@@ -1,82 +1,99 @@
-import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { useCurrentFrame, useVideoConfig } from "remotion";
+
 import type { Theme } from "../theme.js";
+import { ramp, SpreadLine, type LineType } from "./SpreadLine.js";
+
+export type RevealMode = "sequential" | "fade" | "cut" | "finalWord";
+
+/** How long ordinary card text takes to leave when it has an exit. */
+export const PLAIN_EXIT_MS = 600;
 
 /**
- * Title type revealed one word at a time.
+ * Card text: a title, a question on black, or the opening line.
  *
- * Deterministic by construction: word k's opacity is a pure function of the
- * current frame, the per-word interval and the fade length. No stagger
- * library, no random jitter, no time source other than the frame.
+ * Deterministic by construction: each word's opacity is a pure function of
+ * the frame and the template's timings. Four reveals:
+ *
+ *   sequential  one word after another
+ *   fade        all together, over the style's fade
+ *   cut         all at once (the reference's question cards and opening line)
+ *   finalWord   the reference's title: a beat of black, every word but the
+ *               last together, then the last on its own
+ *
+ * With `exitAtMs`, the text also leaves: a finalWord title's other words go
+ * first and its last word lingers; anything else fades out together.
  */
 export const SequentialReveal = ({
   text,
   theme,
   mode,
   style = "title",
+  frameWidth,
+  exitAtMs,
 }: {
   readonly text: string;
   readonly theme: Theme;
-  readonly mode: "sequential" | "fade";
+  readonly mode: RevealMode;
   /**
-   * Which type treatment to set it in. Titles by default.
-   *
-   * A question card wants the same card and the same reveal at a size meant
-   * for a sentence: the end title is three words at 8.5vh, and a ten-word
-   * question set that big fills the frame.
+   * Which type treatment to set it in. `question` is sized for a sentence;
+   * `line` is the overlay type set normally, for the opening line.
    */
-  readonly style?: "title" | "question";
+  readonly style?: "title" | "question" | "line";
+  readonly frameWidth: number;
+  readonly exitAtMs?: number;
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (frame / fps) * 1000;
 
   const words = text.split(/\s+/).filter((w) => w.length > 0);
-  const { revealPerWordMs, revealFadeMs } = theme.title;
-  const type = style === "question" ? theme.question : theme.title;
+  const { revealPerWordMs, finalWord } = theme.title;
+  const type: LineType =
+    style === "question"
+      ? theme.question
+      : style === "line"
+        ? theme.overlay
+        : theme.title;
+  const fadeMs = style === "question" ? theme.question.revealFadeMs : theme.title.revealFadeMs;
+  const last = words.length - 1;
+
+  const entrance = (i: number): number => {
+    switch (mode) {
+      case "cut":
+        return 1;
+      case "fade":
+        return ramp(ms, 0, fadeMs);
+      case "sequential":
+        return ramp(ms, i * revealPerWordMs, fadeMs);
+      case "finalWord":
+        return i < last || last === 0
+          ? ramp(ms, finalWord.revealDelayMs, theme.title.revealFadeMs)
+          : ramp(ms, finalWord.revealDelayMs + theme.title.revealFadeMs, finalWord.finalWordFadeMs);
+    }
+  };
+
+  const exit = (i: number): number => {
+    if (exitAtMs === undefined) return 1;
+    if (mode === "finalWord" && last > 0) {
+      const othersMs = finalWord.exitMs * 0.45;
+      return i < last
+        ? 1 - ramp(ms, exitAtMs, othersMs)
+        : 1 - ramp(ms, exitAtMs + othersMs, finalWord.exitMs - othersMs);
+    }
+    return 1 - ramp(ms, exitAtMs, PLAIN_EXIT_MS);
+  };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        justifyContent: "center",
-        alignItems: "center",
-        gap: `0 ${Math.round(type.fontSize * 0.28)}px`,
-        maxWidth: type.maxWidth,
-        fontFamily: theme.fontFamily,
-        fontSize: type.fontSize,
-        fontWeight: type.fontWeight,
-        letterSpacing: type.letterSpacing,
-        lineHeight: type.lineHeight,
-        color: type.color,
-        textAlign: "center",
-      }}
-    >
-      {words.map((word, i) => {
-        const startMs = mode === "sequential" ? i * revealPerWordMs : 0;
-        const opacity = interpolate(ms, [startMs, startMs + revealFadeMs], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        });
-        // A small rise alongside the fade, so the reveal reads as deliberate
-        // rather than as a slow render.
-        const lift = interpolate(ms, [startMs, startMs + revealFadeMs], [0.18, 0], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        });
-        return (
-          <span
-            key={`${word}-${String(i)}`}
-            style={{
-              opacity,
-              transform: `translateY(${lift * theme.title.fontSize * 0.2}px)`,
-              display: "inline-block",
-            }}
-          >
-            {word}
-          </span>
-        );
-      })}
-    </div>
+    <SpreadLine
+      words={words.map((w, i) => ({ text: w, opacity: entrance(i) * exit(i) }))}
+      type={type}
+      theme={theme}
+      frameWidth={frameWidth}
+      spread={style !== "line"}
+    />
   );
 };
+
+/** When text with this reveal should begin leaving, for text that ends at `endMs`. */
+export const exitStartMs = (theme: Theme, mode: RevealMode, endMs: number): number =>
+  endMs - (mode === "finalWord" ? theme.title.finalWord.exitMs : PLAIN_EXIT_MS);

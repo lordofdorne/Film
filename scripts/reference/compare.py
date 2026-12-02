@@ -122,10 +122,18 @@ def edl_metrics(path: Path) -> dict[str, float | None]:
     highlights = sum(1 for s in speech if s.get("emphasis")) + sum(
         1 for s in visual if s.get("highlight"))
     spoken = sum(s["durationMs"] for s in speech)
+    # Under the key-lines policy only marked lines are shown; once any segment
+    # marks lines, count those, otherwise every captioned word.
+    key_lines = any(s.get("keyLines") for s in speech)
     captioned = 0
     for s in speech:
         caps = s.get("captions") or []
-        captioned += sum(c["endMs"] - c["startMs"] for c in caps)
+        if key_lines:
+            for line in s.get("keyLines") or []:
+                first, last = caps[line["startWord"]], caps[line["endWord"]]
+                captioned += last["endMs"] - first["startMs"]
+        else:
+            captioned += sum(c["endMs"] - c["startMs"] for c in caps)
     body = (20_000, total - 35_000)
     black_cards = sum(
         1 for s in visual

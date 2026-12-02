@@ -82,6 +82,26 @@ export const checkVisualTimeline = (
       }
     }
 
+    // Carried text stays over what follows, but never over another card and
+    // never past the end of the film.
+    if ((s.kind === "title" || s.kind === "black") && s.carryMs !== undefined && s.carryMs > 0) {
+      const carriedTo = s.startMs + s.durationMs + s.carryMs;
+      const nextCard = segments
+        .slice(i + 1)
+        .find((later) => later.kind === "title" || later.kind === "black");
+      if (s.kind === "black" && s.textKey === undefined) {
+        c.error("CARRY_INVALID", `${path}.carryMs`, "a black card with no text has nothing to carry");
+      } else if (nextCard !== undefined && carriedTo > nextCard.startMs) {
+        c.error(
+          "CARRY_INVALID",
+          `${path}.carryMs`,
+          `the text would still be up at ${carriedTo}ms, over the next card at ${nextCard.startMs}ms`,
+        );
+      } else if (carriedTo > edl.totalDurationMs) {
+        c.error("CARRY_INVALID", `${path}.carryMs`, `the text would outlast the film (${edl.totalDurationMs}ms)`);
+      }
+    }
+
     if (isTimedVisual(s)) {
       const span = s.sourceOutMs - s.sourceInMs;
       if (span !== s.durationMs) {

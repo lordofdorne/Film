@@ -74,8 +74,14 @@ describe("the valid sample", () => {
       new Set(["cut", "crossfade", "fade"]),
     );
     expect(pick((s) => (s.kind === "title" ? s.reveal : undefined))).toEqual(
-      new Set(["sequential", "fade"]),
+      new Set(["sequential", "fade", "finalWord"]),
     );
+    // The reference film's text: a title carried over the picture, a question
+    // as a dip, captions on key lines.
+    const sample = expectValid(VALID_EDL).edl;
+    expect(sample.visualSegments.some((s) => s.kind === "title" && (s.carryMs ?? 0) > 0)).toBe(true);
+    expect(sample.promptSegments.some((p) => p.dim === true)).toBe(true);
+    expect(sample.speechSegments.some((p) => (p.keyLines ?? []).length > 0)).toBe(true);
   });
 });
 
@@ -296,6 +302,19 @@ describe("visual timeline", () => {
     expectError(edl, "TRANSITION_NOT_ALLOWED");
   });
 
+  it("refuses carried text that would sit over the next card", () => {
+    const edl = clone();
+    // The main title carried for longer than it is until the black beat.
+    visual(edl, "v03_main_title")["carryMs"] = 190_000;
+    expectError(edl, "CARRY_INVALID");
+  });
+
+  it("refuses a carry on a black card with no text", () => {
+    const edl = clone();
+    visual(edl, "v30_black_beat")["carryMs"] = 500;
+    expectError(edl, "CARRY_INVALID");
+  });
+
   it("rejects a gap between segments", () => {
     const edl = clone();
     // Shorten a segment without moving its successor: leaves 500ms of nothing.
@@ -440,6 +459,21 @@ describe("speech timeline", () => {
       tone: "meaningful",
     };
     expectError(edl, "EMPHASIS_OUT_OF_RANGE");
+  });
+
+  it("rejects a key line past the last word", () => {
+    const edl = clone();
+    speech(edl, "s06_greatest_lesson")["keyLines"] = [{ startWord: 2, endWord: 400 }];
+    expectError(edl, "KEY_LINE_INVALID");
+  });
+
+  it("rejects key lines out of order or sharing words", () => {
+    const edl = clone();
+    speech(edl, "s06_greatest_lesson")["keyLines"] = [
+      { startWord: 4, endWord: 6 },
+      { startWord: 6, endWord: 8 },
+    ];
+    expectError(edl, "KEY_LINE_INVALID");
   });
 });
 

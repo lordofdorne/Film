@@ -9,6 +9,12 @@ const basePrompt = {
   durationMs: MsPositive,
   /** Timings are relative to this prompt and drive the question-text reveal. */
   captions: z.array(WordCaptionSchema).min(1),
+  /**
+   * Shown as a dip: the picture drops nearly to black under the question,
+   * then comes back up while the question stays (template styling sets how
+   * dark and how long).
+   */
+  dim: z.boolean().optional(),
 };
 
 /** A question shown on screen without an interviewer recording. */

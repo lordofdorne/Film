@@ -164,7 +164,12 @@ export type TextConfig = {
   readonly fallbacks: Readonly<Record<string, string>>;
 };
 
-export type CaptionPolicy = "all-speech" | "interview-only" | "emphasis-only";
+/**
+ * Which speech gets captions. `key-lines`: only the lines the editor marked on
+ * each speech segment (`keyLines`), the reference film's way: about a third of
+ * what is said, so the lines that are captioned carry weight.
+ */
+export type CaptionPolicy = "all-speech" | "interview-only" | "emphasis-only" | "key-lines";
 export type QuestionPromptMode = "live-interviewer" | "recorded-interviewer" | "text-only";
 
 /**
@@ -281,11 +286,28 @@ export type TemplateStyling = {
   readonly question: TextStyle & {
     readonly shadow: string;
     readonly revealFadeMs: number;
+    /**
+     * A question shown as a dip: the picture drops to `depth` black the
+     * moment the question appears, holds for `holdMs`, then comes back up over
+     * `fadeMs` while the question stays. The reference film's fourth question.
+     */
+    readonly dip?: { readonly depth: number; readonly holdMs: number; readonly fadeMs: number };
   };
   readonly title: TextStyle & {
     readonly background: string;
     readonly revealPerWordMs: number;
     readonly revealFadeMs: number;
+    /**
+     * The `finalWord` reveal: nothing for `revealDelayMs` after the cut, then
+     * every word but the last fades in together over `revealFadeMs`, then the
+     * last word over `finalWordFadeMs`. At the end of the text, the others
+     * leave first and the last word lingers, over `exitMs` in all.
+     */
+    readonly finalWord?: {
+      readonly revealDelayMs: number;
+      readonly finalWordFadeMs: number;
+      readonly exitMs: number;
+    };
   };
   readonly overlay: TextStyle & { readonly shadow: string };
   readonly emphasis: Omit<TextStyle, "fill"> & {
@@ -296,6 +318,18 @@ export type TemplateStyling = {
   };
   /** How every picture in the film is coloured. Absent: shown as recorded. */
   readonly grade?: Grade;
+  /**
+   * Words spread across the line rather than set together, the reference's
+   * type: a short line's words sit far apart across a measure that grows with
+   * the word count, `min(max, base + perWord × words)` of the frame's width.
+   * Lines of more than `maxWords` are set normally. Absent: set normally.
+   */
+  readonly spread?: {
+    readonly base: number;
+    readonly perWord: number;
+    readonly max: number;
+    readonly maxWords: number;
+  };
 };
 
 /**

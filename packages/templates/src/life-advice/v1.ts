@@ -618,38 +618,52 @@ const config: Template = {
     // differently on macOS and in the Linux render container, which would make
     // every golden frame containing text fail.
     fontFamily: "LifeAdviceSans",
+    // Every word, until the editor marks key lines (Phase 10 Block 5); the
+    // renderer already draws `key-lines`.
     captionPolicy: "all-speech",
+    /**
+     * Type measured from the reference film (docs/reference/life-advice-reference.md
+     * §5) at 1080 lines: a thin face, small, words spread wide. Titles about
+     * 4.4% of the height, question cards and captions about 3%. Captions keep
+     * a shadow: they sit over pictures.
+     */
     caption: {
-      weight: 480,
-      sizeVh: 0.045,
-      tracking: -0.005,
+      weight: 380,
+      sizeVh: 0.03,
+      tracking: 0,
       fill: "#F4F1EC",
       // Captions sit over photos and b-roll for roughly a third of the film,
       // so legibility against a bright image is a correctness property.
-      shadow: "0 2px 18px rgba(0,0,0,0.62)",
+      shadow: "0 1px 10px rgba(0,0,0,0.7)",
       maxLines: 2,
-      bottomInsetVh: 0.1,
+      bottomInsetVh: 0.05,
     },
     question: {
-      weight: 420,
-      sizeVh: 0.055,
-      tracking: -0.012,
+      weight: 300,
+      sizeVh: 0.032,
+      tracking: 0,
       fill: "#F4F1EC",
-      shadow: "0 2px 22px rgba(0,0,0,0.72)",
-      revealFadeMs: 180,
+      shadow: "0 1px 12px rgba(0,0,0,0.6)",
+      revealFadeMs: 0,
+      // The reference's fourth question: dark for a second, up over two.
+      dip: { depth: 0.9, holdMs: 1_000, fadeMs: 2_000 },
     },
     title: {
       weight: 300,
-      sizeVh: 0.085,
-      tracking: -0.02,
+      sizeVh: 0.044,
+      tracking: 0,
       fill: "#F4F1EC",
       background: "#000000",
       revealPerWordMs: 220,
-      revealFadeMs: 320,
+      revealFadeMs: 1_250,
+      // Measured: half a second of black, the first words over 1.25 s, the
+      // last over 1.3 s; at the end the others leave over 0.9 s and the last
+      // word lingers a little longer.
+      finalWord: { revealDelayMs: 500, finalWordFadeMs: 1_300, exitMs: 2_000 },
     },
     overlay: {
-      weight: 400,
-      sizeVh: 0.038,
+      weight: 300,
+      sizeVh: 0.03,
       tracking: -0.01,
       fill: "#F4F1EC",
       shadow: "0 2px 20px rgba(0,0,0,0.7)",
@@ -678,6 +692,9 @@ const config: Template = {
      * daylight clip from 4 to about 15 without turning anyone orange. Blacks
      * landed at 23-26 against the reference's 28.
      */
+    // Measured: a four-word title spans 14-88% of the width, a seven-word
+    // question 7-93%, a four-word dedication 19-81%.
+    spread: { base: 0.4, perWord: 0.07, max: 0.86, maxWords: 9 },
     grade: {
       black: 28,
       white: 182,

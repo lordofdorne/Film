@@ -9,6 +9,13 @@ import type { TemplateStyling } from "@film/templates";
  */
 export type Theme = {
   readonly fontFamily: string;
+  /** How lines are spread across the frame; null sets every line normally. */
+  readonly spread: {
+    readonly base: number;
+    readonly perWord: number;
+    readonly max: number;
+    readonly maxWords: number;
+  } | null;
   readonly safe: { x: number; y: number; width: number; height: number };
   readonly caption: {
     fontSize: number;
@@ -30,6 +37,7 @@ export type Theme = {
     lineHeight: number;
     maxWidth: number;
     revealFadeMs: number;
+    dip: { depth: number; holdMs: number; fadeMs: number } | null;
   };
   readonly title: {
     fontSize: number;
@@ -41,6 +49,7 @@ export type Theme = {
     maxWidth: number;
     revealPerWordMs: number;
     revealFadeMs: number;
+    finalWord: { revealDelayMs: number; finalWordFadeMs: number; exitMs: number };
   };
   readonly overlay: {
     fontSize: number;
@@ -49,6 +58,7 @@ export type Theme = {
     color: string;
     textShadow: string;
     maxWidth: number;
+    lineHeight: number;
   };
   readonly emphasis: {
     fontSize: number;
@@ -76,6 +86,7 @@ export const buildTheme = (styling: TemplateStyling, format: Format): Theme => {
 
   return {
     fontFamily: styling.fontFamily,
+    spread: styling.spread ?? null,
     safe,
     caption: {
       fontSize: captionSize,
@@ -97,6 +108,7 @@ export const buildTheme = (styling: TemplateStyling, format: Format): Theme => {
       lineHeight: 1.2,
       maxWidth: safe.width,
       revealFadeMs: styling.question.revealFadeMs,
+      dip: styling.question.dip ?? null,
     },
     title: {
       fontSize: titleSize,
@@ -108,6 +120,12 @@ export const buildTheme = (styling: TemplateStyling, format: Format): Theme => {
       maxWidth: safe.width,
       revealPerWordMs: styling.title.revealPerWordMs,
       revealFadeMs: styling.title.revealFadeMs,
+      // A template without the finalWord timings still renders one sensibly.
+      finalWord: styling.title.finalWord ?? {
+        revealDelayMs: 0,
+        finalWordFadeMs: styling.title.revealFadeMs,
+        exitMs: 1_200,
+      },
     },
     overlay: {
       fontSize: overlaySize,
@@ -116,6 +134,7 @@ export const buildTheme = (styling: TemplateStyling, format: Format): Theme => {
       color: styling.overlay.fill,
       textShadow: styling.overlay.shadow,
       maxWidth: safe.width,
+      lineHeight: 1.3,
     },
     emphasis: {
       fontSize: emphasisSize,

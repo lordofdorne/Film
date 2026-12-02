@@ -101,5 +101,21 @@ export const checkSpeechTimeline = (
         );
       }
     }
+
+    // Key lines: inside the captions, in order, never sharing a word.
+    let lastEnd = -1;
+    (s.keyLines ?? []).forEach((line, k) => {
+      const linePath = `${path}.keyLines[${k}]`;
+      if (line.startWord > line.endWord || line.endWord >= s.captions.length) {
+        c.error(
+          "KEY_LINE_INVALID",
+          linePath,
+          `words ${line.startWord}-${line.endWord} are not a range inside the ${s.captions.length} captions`,
+        );
+      } else if (line.startWord <= lastEnd) {
+        c.error("KEY_LINE_INVALID", linePath, "key lines must be in order and must not share words");
+      }
+      lastEnd = Math.max(lastEnd, line.endWord);
+    });
   }
 };
