@@ -1,0 +1,163 @@
+{
+  "$comment": "What a life-advice film is measured against. Each metric: the reference film's value, the accepted range, and the spec section it comes from (docs/reference/life-advice-reference.md). 'from' says whether the metric is read from the rendered file or from our own EDL. scripts/reference/compare.py reads this. 'scene_dependent' metrics describe the picture as much as the grade; a synthetic film's value for them is shown but not scored.",
+  "reference": "102 Year Old Gives Life Advice (YouTube DAMSRf7ZpoQ)",
+  "metrics": {
+    "runtime_s": {
+      "label": "Runtime (s)",
+      "from": "file",
+      "reference": 226.3,
+      "min": 210,
+      "max": 230,
+      "spec": "§2"
+    },
+    "fps": {
+      "label": "Frame rate",
+      "from": "file",
+      "reference": 24,
+      "min": 24,
+      "max": 24,
+      "spec": "§4"
+    },
+    "shot_median_s": {
+      "label": "Median shot (s)",
+      "from": "file",
+      "reference": 3.2,
+      "min": 2.5,
+      "max": 4.5,
+      "spec": "§3"
+    },
+    "longest_shot_s": {
+      "label": "Longest shot with picture (s)",
+      "from": "file",
+      "reference": 9.5,
+      "min": 0,
+      "max": 10,
+      "spec": "rule 6"
+    },
+    "body_black_s": {
+      "label": "Black inside the body (s)",
+      "from": "file",
+      "reference": 5.3,
+      "min": 3,
+      "max": 10,
+      "spec": "§3, rule 4"
+    },
+    "fade_up_median_s": {
+      "label": "Fade up out of black (s)",
+      "from": "file",
+      "reference": 1.5,
+      "min": 0.4,
+      "max": 2.0,
+      "spec": "§6"
+    },
+    "voice_minus_gaps_db": {
+      "label": "Voice above music bed (dB)",
+      "from": "file",
+      "reference": 9.8,
+      "min": 8,
+      "max": 13,
+      "spec": "§7"
+    },
+    "black_point": {
+      "label": "Black point (Y)",
+      "from": "file",
+      "reference": 28,
+      "min": 22,
+      "max": 34,
+      "spec": "§4",
+      "scene_dependent": true
+    },
+    "white_point": {
+      "label": "White point (Y)",
+      "from": "file",
+      "reference": 168,
+      "min": 155,
+      "max": 185,
+      "spec": "§4",
+      "scene_dependent": true
+    },
+    "warmth": {
+      "label": "Warmth (V−U)",
+      "from": "file",
+      "reference": 25,
+      "min": 15,
+      "max": 35,
+      "spec": "§4",
+      "scene_dependent": true
+    },
+    "saturation": {
+      "label": "Saturation",
+      "from": "file",
+      "reference": 19.5,
+      "min": 14,
+      "max": 26,
+      "spec": "§4",
+      "scene_dependent": true
+    },
+    "vignette": {
+      "label": "Corners ÷ centre brightness (scene-dependent)",
+      "from": "file",
+      "reference": 0.59,
+      "min": 0.45,
+      "max": 0.7,
+      "spec": "§4",
+      "scene_dependent": true
+    },
+    "broll_count": {
+      "label": "B-roll inserts",
+      "from": "edl",
+      "reference": 11,
+      "min": 8,
+      "max": 12,
+      "spec": "rule 9"
+    },
+    "broll_median_s": {
+      "label": "B-roll median (s)",
+      "from": "edl",
+      "reference": 2.8,
+      "min": 2.2,
+      "max": 4.0,
+      "spec": "rule 9"
+    },
+    "highlights": {
+      "label": "Highlight moments",
+      "from": "edl",
+      "reference": 5,
+      "min": 4,
+      "max": 6,
+      "spec": "rule 7"
+    },
+    "caption_coverage": {
+      "label": "Share of speech captioned",
+      "from": "edl",
+      "reference": 0.33,
+      "min": 0.2,
+      "max": 0.45,
+      "spec": "rule 8"
+    },
+    "black_cards_in_body": {
+      "label": "Full-black question cards",
+      "from": "edl",
+      "reference": 2,
+      "min": 0,
+      "max": 2,
+      "spec": "rule 4"
+    },
+    "longest_hold_s": {
+      "label": "Longest interview hold (s)",
+      "from": "edl",
+      "reference": 8.5,
+      "min": 0,
+      "max": 8.5,
+      "spec": "rule 6"
+    },
+    "crossfades": {
+      "label": "Crossfades between shots",
+      "from": "edl",
+      "reference": 0,
+      "min": 0,
+      "max": 0,
+      "spec": "rule 5"
+    }
+  }
+}
