@@ -49,6 +49,18 @@ export const SpeechSegmentSchema = z
     sourceOutMs: MsPositive,
     captions: z.array(WordCaptionSchema).min(1),
     emphasis: EmphasisSelectionSchema.optional(),
+    /**
+     * The lines worth captioning, as word ranges into `captions`, for a
+     * template whose caption policy is `key-lines`. Absent there: nothing in
+     * this segment is captioned.
+     */
+    keyLines: z
+      .array(
+        z
+          .object({ startWord: z.number().int().nonnegative(), endWord: z.number().int().nonnegative() })
+          .strict(),
+      )
+      .optional(),
   })
   .strict();
 

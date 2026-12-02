@@ -128,7 +128,8 @@
         "durationMs": 800
       },
       "textKey": "mainTitle",
-      "reveal": "sequential"
+      "reveal": "sequential",
+      "carryMs": 3000
     },
     {
       "id": "v04_iv_name",
@@ -549,7 +550,7 @@
         "durationMs": 0
       },
       "textKey": "endTitle",
-      "reveal": "sequential"
+      "reveal": "finalWord"
     },
     {
       "id": "v32_iv_bonus_prompt",
@@ -630,7 +631,8 @@
           "startMs": 870,
           "endMs": 1100
         }
-      ]
+      ],
+      "dim": true
     },
     {
       "id": "p02_closing_recorded",
@@ -842,6 +844,12 @@
           "text": "Whitfield.",
           "startMs": 2950,
           "endMs": 3440
+        }
+      ],
+      "keyLines": [
+        {
+          "startWord": 0,
+          "endWord": 3
         }
       ]
     },

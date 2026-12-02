@@ -26,7 +26,18 @@ export const TitleSegmentSchema = z
     ...baseVisual,
     kind: z.literal("title"),
     textKey: TextKey,
-    reveal: z.enum(["sequential", "fade"]),
+    /**
+     * finalWord: the reference film's title. Every word but the last fades in
+     * together after a beat of black, then the last word; at the end the last
+     * word lingers.
+     */
+    reveal: z.enum(["sequential", "fade", "finalWord"]),
+    /**
+     * How long the text stays on screen after this card ends, over whatever
+     * comes next. The reference's title appears on black and stays while the
+     * picture fades up beneath it.
+     */
+    carryMs: MsInt.optional(),
   })
   .strict();
 
@@ -43,9 +54,18 @@ export const BlackSegmentSchema = z
      * you like to say to whoever watches this?" set at title size is a wall.
      * `question` is the treatment the template already tuned for question
      * wording, which is the same reason the format's `titleMaxChars` does not
-     * apply to it.
+     * apply to it. `line` is the overlay type, centred and set normally: the
+     * reference's opening line.
      */
-    textStyle: z.enum(["title", "question"]).optional(),
+    textStyle: z.enum(["title", "question", "line"]).optional(),
+    /**
+     * How the text appears: all at once (`cut`, the reference's question
+     * cards and opening line), fading together (`fade`, the default), or
+     * the title's `finalWord`.
+     */
+    reveal: z.enum(["cut", "fade", "finalWord"]).optional(),
+    /** As on a title: the text stays this long over what follows. */
+    carryMs: MsInt.optional(),
   })
   .strict();
 
