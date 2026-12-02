@@ -3,6 +3,7 @@ import { AssetManifestSchema, type AssetManifest, type MusicTrackInfo } from "@f
 import { z } from "zod";
 
 import type { SpeechRun } from "./media/ffmpeg.js";
+import type { Levels } from "./media/levels.js";
 import type { TempBedConfig } from "./media/musicBed.js";
 
 export type AssetRow = typeof assets.$inferSelect;
@@ -99,6 +100,8 @@ export type AssetQcMetrics = {
   readonly width?: number;
   readonly height?: number;
   readonly durationMs?: number;
+  /** Visual assets: where the picture's tones sit, for the grade. */
+  readonly levels?: Levels;
   /** Interview takes only: where speech actually starts and stops. */
   readonly speechRuns?: readonly SpeechRun[];
   /** The music bed only: the track the validator has to resolve. */
@@ -149,6 +152,9 @@ export const buildManifest = (rows: readonly AssetRow[]): AssetManifest => {
     const size = {
       width: qc.width ?? missing("width"),
       height: qc.height ?? missing("height"),
+      // Optional: assets ingested before levels were measured are graded
+      // without per-clip matching.
+      ...(qc.levels === undefined ? {} : { levels: qc.levels }),
     };
 
     if (row.kind === "photo") {

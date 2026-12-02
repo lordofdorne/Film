@@ -10,6 +10,7 @@
  * apps/worker is the thin process that wires this to pg-boss and to signals.
  */
 export * from "./media/ffmpeg.js";
+export * from "./media/levels.js";
 export * from "./media/loudness.js";
 export * from "./media/musicBed.js";
 export * from "./render/webpack.js";

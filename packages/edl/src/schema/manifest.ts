@@ -11,6 +11,20 @@ const visualAssetFields = {
   durationMs: MsPositive.optional(),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
+  /**
+   * The luma of the picture's darkest and brightest tenth, in limited-range
+   * code values, and how warm it is, measured at ingest. The renderer maps it onto the template's
+   * grade; absent on assets measured before the grade existed.
+   */
+  levels: z
+    .object({
+      low: z.number().min(0).max(255),
+      high: z.number().min(0).max(255),
+      /** Mean V minus mean U: how warm the picture is. */
+      warmth: z.number().min(-128).max(128),
+    })
+    .strict()
+    .optional(),
 };
 
 export const InterviewAssetEntrySchema = z
