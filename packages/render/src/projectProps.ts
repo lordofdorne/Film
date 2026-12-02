@@ -53,9 +53,11 @@ export const buildProjectProps = (input: ProjectPropsInput): FilmProps => {
   }
 
   const assetSizes: Record<string, { width: number; height: number }> = {};
+  const assetLevels: Record<string, { low: number; high: number; warmth: number }> = {};
   for (const asset of manifest.assets) {
     if (asset.kind !== "audio") {
       assetSizes[asset.id] = { width: asset.width, height: asset.height };
+      if (asset.levels !== undefined) assetLevels[asset.id] = asset.levels;
     }
     if (input.assetPaths[asset.id] === undefined) {
       throw new Error(`no path was resolved for asset "${asset.id}"`);
@@ -69,6 +71,7 @@ export const buildProjectProps = (input: ProjectPropsInput): FilmProps => {
     text: text.text,
     assetPaths: input.assetPaths,
     assetSizes,
+    assetLevels,
     musicPath: input.musicPath,
     audio: {
       duckAttackMs: template.audioDefaults.duckAttackMs,

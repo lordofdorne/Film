@@ -158,17 +158,55 @@ export const frameVideo = (input: {
   };
 };
 
-/** CSS for an absolutely-positioned image or video drawn at `frame`. */
-export const frameStyle = (frame: Frame): {
+/**
+ * The size a photo is drawn at before any motion: covering the composition.
+ *
+ * The base the element keeps for the whole segment, so a zoom or pan moves it
+ * with `transform` alone and its layout box never changes size.
+ */
+export const coverSize = (input: {
+  readonly sourceWidth: number;
+  readonly sourceHeight: number;
+  readonly outWidth: number;
+  readonly outHeight: number;
+}): { readonly width: number; readonly height: number } => {
+  const scale = Math.max(input.outWidth / input.sourceWidth, input.outHeight / input.sourceHeight);
+  return { width: input.sourceWidth * scale, height: input.sourceHeight * scale };
+};
+
+/**
+ * CSS for an image or video drawn at `frame`, positioned by transform.
+ *
+ * It used to set `left`/`top`/`width`/`height`, which Chromium snaps to whole
+ * pixels. A slow Ken Burns move travels a third of a pixel a frame, so the
+ * picture moved one pixel every third frame: in the October film a pan
+ * changed on one frame in two or three and repeated in between, a visible
+ * judder. A transform is composited at sub-pixel positions, so the move is
+ * continuous.
+ *
+ * `base` is the element's fixed layout size (`coverSize` for a photo); the
+ * frame's size is reached by scaling it. Omitted, the frame's own size is the
+ * base and the scale is 1, which suits anything that does not move.
+ */
+export const frameStyle = (
+  frame: Frame,
+  base: { readonly width: number; readonly height: number } = frame,
+): {
   position: "absolute";
   left: number;
   top: number;
   width: number;
   height: number;
+  transformOrigin: string;
+  transform: string;
 } => ({
   position: "absolute",
-  left: frame.x,
-  top: frame.y,
-  width: frame.width,
-  height: frame.height,
+  left: 0,
+  top: 0,
+  width: base.width,
+  height: base.height,
+  transformOrigin: "0 0",
+  transform:
+    `translate3d(${String(frame.x)}px, ${String(frame.y)}px, 0) ` +
+    `scale(${String(frame.width / base.width)}, ${String(frame.height / base.height)})`,
 });

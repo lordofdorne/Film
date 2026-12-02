@@ -294,6 +294,42 @@ export type TemplateStyling = {
     readonly riseMs: number;
     readonly holdScale: number;
   };
+  /** How every picture in the film is coloured. Absent: shown as recorded. */
+  readonly grade?: Grade;
+};
+
+/**
+ * The film's look, applied to every interview take, clip and photograph.
+ *
+ * Each picture's measured tones (`levels`, from ingest: the luma of its
+ * darkest and brightest tenth) are mapped onto `black` and `white`, so a flat
+ * phone take and a contrasty photograph land in the same place. Its warmth is
+ * matched the same way, partly; then a little less saturation, and darker
+ * corners. Values are limited-range
+ * luma codes (16 black, 235 white), the scale the reference was measured on.
+ */
+export type Grade = {
+  /** Where each picture's darkest tenth should sit. */
+  readonly black: number;
+  /** Where its brightest tenth should sit. */
+  readonly white: number;
+  /**
+   * The furthest a picture's contrast may be stretched or squeezed to get
+   * there. A near-flat picture would otherwise be stretched into noise.
+   */
+  readonly maxStretch: number;
+  /**
+   * The colour cast, matched per picture like the tones: each picture's
+   * measured warmth (mean V − mean U) is moved `strength` of the way to
+   * `target`, through a red/blue balance never more than `maxGain` from
+   * neutral. Partial on purpose: a daylight clip pulled all the way to a
+   * lamplit room's warmth turns people orange.
+   */
+  readonly warmth: { readonly target: number; readonly strength: number; readonly maxGain: number };
+  /** 1 leaves colour alone; below 1 takes some out. */
+  readonly saturation: number;
+  /** How much darker the corners are than the centre, 0 to 1. */
+  readonly vignette: number;
 };
 
 /** Adapter: the slice of a template the EDL validator needs, as plain data. */

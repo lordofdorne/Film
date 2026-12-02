@@ -1,6 +1,7 @@
 import { AbsoluteFill, Sequence } from "remotion";
 import { MediaSequence } from "./timing/MediaSequence.js";
 import { MusicBed } from "./audio/MusicBed.js";
+import { GradeFilters } from "./grade/grade.js";
 import { PromptTrack } from "./audio/PromptTrack.js";
 import { SpeechTrack } from "./audio/SpeechTrack.js";
 import { assertFontReady, registerFont } from "./fonts.js";
@@ -38,6 +39,7 @@ export const FilmComposition = (props: FilmProps) => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
+      <GradeFilters props={props} />
       {visualWindows(edl).map((window) => (
         <MediaSequence
           key={window.segment.id}

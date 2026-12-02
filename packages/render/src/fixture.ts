@@ -86,10 +86,12 @@ export const buildFilmProps = (input: BuildInput): FilmProps => {
 
   const assetPaths: Record<string, string> = {};
   const assetSizes: Record<string, { width: number; height: number }> = {};
+  const assetLevels: Record<string, { low: number; high: number; warmth: number }> = {};
   for (const asset of manifest.assets) {
     assetPaths[asset.id] = fixturePath(asset.id, asset.kind);
     if (asset.kind !== "audio") {
       assetSizes[asset.id] = { width: asset.width, height: asset.height };
+      if (asset.levels !== undefined) assetLevels[asset.id] = asset.levels;
     }
   }
 
@@ -100,6 +102,7 @@ export const buildFilmProps = (input: BuildInput): FilmProps => {
     text: text.text,
     assetPaths,
     assetSizes,
+    assetLevels,
     musicPath: musicPathFor(edl.audio.musicTrackId),
     audio: {
       duckAttackMs: template.audioDefaults.duckAttackMs,
