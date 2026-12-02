@@ -28,6 +28,7 @@ export const ISSUE_CODES = [
   "SEGMENT_TOO_SHORT",
   "TIME_NOT_FRAME_ALIGNED",
   "OVERLAY_TEXT_COLLISION",
+  "TRANSITION_NOT_ALLOWED",
 
   // question-prompt timeline
   "PROMPT_NOT_SORTED",

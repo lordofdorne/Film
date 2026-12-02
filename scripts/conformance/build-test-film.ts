@@ -16,7 +16,7 @@
  *     question id and a running timecode are burned in.
  *   - Photos, b-roll and the music bed are the existing generated fixtures.
  *
- * Speech is measured with the same detector ingest uses, so the cut is the one
+ * Speech and levels are measured with the same functions ingest uses, so the cut is the one
  * compose would make from these takes. The point is a film whose measurements
  * move only when the editor or the renderer changes, so each block can be
  * compared against the reference with scripts/reference/compare.py.
@@ -31,7 +31,7 @@ import { AssetManifestSchema, validateEdl, type AssetEntry, type MusicTrackInfo 
 import { editorFor, type IngestedAnswer, type StillAsset } from "@film/editors";
 import { getFormat } from "@film/formats";
 import { PLACEHOLDER_TRACK, resolveTrack } from "@film/music";
-import { detectSpeechRuns, ffmpeg, probe } from "@film/pipeline";
+import { detectSpeechRuns, ffmpeg, measureLevels, probe } from "@film/pipeline";
 import { getTemplate, questionCardIds, toConformance, type SubjectData } from "@film/templates";
 
 import { FIXTURES_DIR, generateFixtures } from "../generate-fixtures.js";
@@ -190,6 +190,7 @@ const main = async (): Promise<void> => {
         endMs: Math.round(p.startMs + (i + 1) * each),
       }));
     });
+    const levels = await measureLevels(out, { still: false });
     assets.push({
       id: assetId,
       kind: "interview",
@@ -197,6 +198,7 @@ const main = async (): Promise<void> => {
       durationMs: info.durationMs,
       width: info.width,
       height: info.height,
+      ...(levels === null ? {} : { levels }),
     });
     answers.push({
       questionId: question.id,
@@ -216,7 +218,8 @@ const main = async (): Promise<void> => {
     const out = join(MEDIA, "photo", `${assetId}.jpg`);
     await cp(join(FIXTURES_DIR, "photo", `asset_${slotId}.jpg`), out);
     const info = await probe(out);
-    assets.push({ id: assetId, kind: "photo", slotId, width: info.width, height: info.height });
+    const levels = await measureLevels(out, { still: true });
+    assets.push({ id: assetId, kind: "photo", slotId, width: info.width, height: info.height, ...(levels === null ? {} : { levels }) });
     stills.push({ assetId, slotId });
   }
   const brollAssetIds: Record<string, string> = {};
@@ -225,7 +228,8 @@ const main = async (): Promise<void> => {
     const out = join(MEDIA, "broll", `${assetId}.mp4`);
     await cp(join(FIXTURES_DIR, "broll", `${assetId}.mp4`), out);
     const info = await probe(out);
-    assets.push({ id: assetId, kind: "video", slotId, durationMs: info.durationMs, width: info.width, height: info.height });
+    const levels = await measureLevels(out, { still: false });
+    assets.push({ id: assetId, kind: "video", slotId, durationMs: info.durationMs, width: info.width, height: info.height, ...(levels === null ? {} : { levels }) });
     brollAssetIds[slotId] = assetId;
   }
   await cp(

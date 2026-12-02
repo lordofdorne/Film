@@ -667,6 +667,25 @@ const config: Template = {
       riseMs: 260,
       holdScale: 1.04,
     },
+    /**
+     * The reference film's look (docs/reference/life-advice-reference.md §4),
+     * measured there as black 28, white 168, warmth (V−U) 25, saturation 19.5.
+     *
+     * Tuned 2026-12-01 on four real takes and photos from a browser-made film:
+     * `white` is aimed at 182 because the darkened corners pull the measured
+     * brightest tenth down to about 170-177; warmth is moved 60% of the way,
+     * which keeps a lamplit room near the reference (24 → 27-30) and warms a
+     * daylight clip from 4 to about 15 without turning anyone orange. Blacks
+     * landed at 23-26 against the reference's 28.
+     */
+    grade: {
+      black: 28,
+      white: 182,
+      maxStretch: 1.6,
+      warmth: { target: 27, strength: 0.6, maxGain: 0.12 },
+      saturation: 0.9,
+      vignette: 0.3,
+    },
   },
 
   /**

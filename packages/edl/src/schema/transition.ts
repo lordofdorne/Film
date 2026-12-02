@@ -10,6 +10,10 @@ import { MsInt } from "./primitives.js";
  *              ramps 0 -> 1 opacity over the outgoing one.
  *   fade       only the INCOMING segment is drawn during the overlap, ramping
  *              up from black. The outgoing segment's tail is not composited.
+ *   flicker    photographs only. The outgoing segment keeps playing while the
+ *              photo flashes over it as a small print, on and off in beats,
+ *              then rises full-frame out of a blur. The reference film's
+ *              photo entrance (docs/reference/life-advice-reference.md §4).
  *
  * The `fade` definition is the one that needed picking (proposal §8.8). It
  * makes "dip to black" expressible without a second transition type, at the
@@ -18,7 +22,7 @@ import { MsInt } from "./primitives.js";
  */
 export const TransitionSchema = z
   .object({
-    type: z.enum(["cut", "crossfade", "fade"]),
+    type: z.enum(["cut", "crossfade", "fade", "flicker"]),
     durationMs: MsInt,
   })
   .strict()

@@ -20,6 +20,11 @@ export type FilmProps = {
   readonly assetPaths: Readonly<Record<string, string>>;
   /** assetId -> intrinsic pixel size, so framing needs no image probing. */
   readonly assetSizes: Readonly<Record<string, { width: number; height: number }>>;
+  /**
+   * assetId -> measured tones, for the grade. Missing for assets ingested
+   * before levels were measured; those are graded against a typical take.
+   */
+  readonly assetLevels?: Readonly<Record<string, { low: number; high: number; warmth: number }>>;
   readonly musicPath: string;
   readonly audio: {
     readonly duckAttackMs: number;

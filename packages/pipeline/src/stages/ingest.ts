@@ -9,6 +9,7 @@ import { getTemplate } from "@film/templates";
 import { objectKey } from "@film/storage";
 
 import { detectSpeechRuns, probe, ffmpeg, type MediaInfo } from "../media/ffmpeg.js";
+import { LEVELS_RECIPE, measureLevels } from "../media/levels.js";
 import { buildLoopedBed, describeTempTrack } from "../media/musicBed.js";
 import { makeThumbnail } from "../media/thumbnail.js";
 import { writeThumbnail } from "./thumbnail.js";
@@ -65,6 +66,9 @@ export const ingestIdentity = (row: AssetRow, format: Format): StageIdentity => 
     recipe: INGEST_RECIPE,
     // Only stills carry it, so bumping it re-runs stills and nothing else.
     ...(row.kind === "photo" ? { photoRecipe: PHOTO_RECIPE } : {}),
+    // Every picture carries it; audio does not, so a bump re-measures
+    // pictures only.
+    ...(row.kind === "audio" ? {} : { levelsRecipe: LEVELS_RECIPE }),
   }),
 });
 
@@ -222,9 +226,16 @@ const ingestFootage = async (
       `${(speaking / 1000).toFixed(1)}s speech in ${String(runs.length)} run(s)`,
   );
 
+  const levels = await measureLevels(output, { still: false, signal: ctx.signal });
   const warning = lowResolutionWarning(info, format);
   return {
-    qc: { width: info.width, height: info.height, durationMs: info.durationMs, speechRuns: runs },
+    qc: {
+      width: info.width,
+      height: info.height,
+      durationMs: info.durationMs,
+      speechRuns: runs,
+      ...(levels === null ? {} : { levels }),
+    },
     warnings: warning === null ? [] : [warning],
   };
 };
@@ -280,9 +291,10 @@ const ingestPhoto = async (
 
   // A warning, never a blocker: an undersized still is enlarged, not refused.
   // Whether that matters is the customer's call, not ours.
+  const levels = await measureLevels(output, { still: true, signal: ctx.signal });
   const warning = lowResolutionWarning(info, format);
   return {
-    qc: { width: info.width, height: info.height },
+    qc: { width: info.width, height: info.height, ...(levels === null ? {} : { levels }) },
     warnings: warning === null ? [] : [warning],
   };
 };

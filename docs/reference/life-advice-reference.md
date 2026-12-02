@@ -115,7 +115,7 @@ third; **BR** = b-roll; **PH** = photograph.
 
 | Property | Value |
 |---|---|
-| Frame | 1422×1080 (≈4:3), **24 fps** |
+| Frame | 1422×1080 (≈4:3), **24 fps**: shot natively at 24 on a cinema camera. **Not copied** (decided 2026-12-01): customers' phones record 30 fps, and turning 30 into 24 drops one frame in five, a regular stutter in every movement. Our films stay at the source's 30; the look comes from the grade, not the frame rate. |
 | Cameras | two locked-off wides (A front, B from the left) and a medium (M), all on tripods; B-roll handheld |
 | A framing | subject centre-left, full body, about 35–40% of frame height; camera at about seated-eye height; lamps, window and candle in shot |
 | Eyeline | toward the interviewer just beside camera, never into the lens *(by eye)* |
@@ -271,12 +271,12 @@ guessed. Only what they *said* is chosen.
 
 | Needed | Today |
 |---|---|
-| 24 fps | 30 fps |
-| Grade: lift, roll-off, amber, vignette | none (raw camera colour) |
+| ~~24 fps~~ not copied (§4): stays at 30, the phones' rate | 30 fps |
+| Grade: lift, roll-off, amber, vignette | **built (Block 1):** each picture's levels and warmth measured at ingest and matched to the template's grade; vignette; checked on four real takes and photos |
 | Text that carries from black over a fade-up | text lives on its own segment |
 | Words spread across a measure; last word delayed | sequential reveal, normal spacing |
 | Highlight A (build in time with speech), B (one word), C (side bar), D (caps band, widening tracking) | emphasis captions exist; these four treatments do not |
-| Photo flicker-in, glow vignette, punch-in cut | Ken Burns and inset-expand |
+| Photo flicker-in, glow vignette, punch-in cut | **flicker and glow built (Block 1)** in the renderer and the EDL; the editor starts using them, and the punch-in cut, in Block 5 |
 | Trims hidden by cover first, then a framing change (§12) | punch-ins of 1.0 / 1.06 / 1.1, held long; trims placed without regard to cover |
 | Question dip (picture darkened under text) | black card or nothing |
 | Interviewer audio from the same take | `live-interviewer` mode exists, unused by capture |
