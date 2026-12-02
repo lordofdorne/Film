@@ -18,6 +18,10 @@ export type EnvelopeConfig = {
   readonly fadeInMs: number;
   readonly fadeOutMs: number;
   readonly totalDurationMs: number;
+  /** The bed is silent before this and fades up from it. Default 0. */
+  readonly inMs?: number;
+  /** And has faded out by this. Default the end of the film. */
+  readonly outMs?: number;
 };
 
 const clamp01 = (v: number): number => Math.min(Math.max(v, 0), 1);
@@ -64,12 +68,17 @@ export const musicGainDbAt = (
   const duck = duckAmountAt(ms, speech, config.attackMs, config.releaseMs);
   const base = config.musicGainDb + config.duckDb * duck;
 
-  const fadeIn = config.fadeInMs > 0 ? ease(ms / config.fadeInMs) : 1;
-  const tailStart = config.totalDurationMs - config.fadeOutMs;
+  const inMs = config.inMs ?? 0;
+  const outMs = config.outMs ?? config.totalDurationMs;
+  const fadeIn =
+    ms < inMs ? 0 : config.fadeInMs > 0 ? ease((ms - inMs) / config.fadeInMs) : 1;
+  const tailStart = outMs - config.fadeOutMs;
   const fadeOut =
-    config.fadeOutMs > 0 && ms > tailStart
-      ? ease(1 - (ms - tailStart) / config.fadeOutMs)
-      : 1;
+    ms >= outMs
+      ? 0
+      : config.fadeOutMs > 0 && ms > tailStart
+        ? ease(1 - (ms - tailStart) / config.fadeOutMs)
+        : 1;
 
   const fade = Math.min(fadeIn, fadeOut);
   // Fades act on amplitude, so convert once at the end rather than mixing

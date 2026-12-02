@@ -110,10 +110,30 @@ describe("schema", () => {
     expectError(edl, "SCHEMA_INVALID");
   });
 
-  it("rejects a punch-in scale outside 1.0 / 1.06 / 1.1", () => {
+  it("rejects a punch-in outside 1-2 at parse, and one the template does not list", () => {
     const edl = clone();
-    visual(edl, "v13_iv_greatest_a")["scale"] = 1.2;
+    visual(edl, "v13_iv_greatest_a")["scale"] = 2.5;
     expectError(edl, "SCHEMA_INVALID");
+    const listed = clone();
+    visual(listed, "v13_iv_greatest_a")["scale"] = 1.2;
+    expectError(listed, "INTERVIEW_SCALE_UNSUPPORTED");
+  });
+
+  it("accepts a sideways crop offset inside -1..1 and rejects one outside", () => {
+    const edl = clone();
+    visual(edl, "v13_iv_greatest_a")["scale"] = 1.15;
+    visual(edl, "v13_iv_greatest_a")["offsetX"] = -0.6;
+    expectValid(edl);
+    visual(edl, "v13_iv_greatest_a")["offsetX"] = 1.4;
+    expectError(edl, "SCHEMA_INVALID");
+  });
+
+  it("warns when a punch-in enlarges a 1080p take past what it can carry", () => {
+    const edl = clone();
+    visual(edl, "v13_iv_greatest_a")["scale"] = 1.25;
+    expect(codesOf(expectValid(edl).warnings)).toContain("INTERVIEW_UPSCALED");
+    visual(edl, "v13_iv_greatest_a")["scale"] = 1.15;
+    expect(codesOf(expectValid(edl).warnings)).not.toContain("INTERVIEW_UPSCALED");
   });
 
   it("rejects a focal point outside 0-1", () => {
@@ -551,6 +571,20 @@ describe("speech timeline", () => {
   });
 });
 
+describe("clip sound", () => {
+  it("accepts a clip's own sound where nobody is talking (the opening)", () => {
+    const edl = clone();
+    visual(edl, "v01_open_broll")["sound"] = { gainDb: -6 };
+    expectValid(edl);
+  });
+
+  it("rejects a clip's own sound under an answer", () => {
+    const edl = clone();
+    visual(edl, "v10_broll_environment")["sound"] = { gainDb: -6 };
+    expectError(edl, "CLIP_SOUND_OVER_SPEECH");
+  });
+});
+
 describe("cross-track invariants", () => {
   it("rejects a talking head out of sync with its own voice", () => {
     const edl = clone();
@@ -655,6 +689,15 @@ describe("music", () => {
         available: true,
       }),
     }));
+  });
+
+  it("accepts a music window inside the film, and rejects one that is not", () => {
+    const edl = clone();
+    audio(edl)["musicInMs"] = 9_000;
+    audio(edl)["musicOutMs"] = 210_000;
+    expectValid(edl, { ...baseContext(), allowPlaceholderMusic: true });
+    audio(edl)["musicOutMs"] = 8_000;
+    expectError(edl, "MUSIC_WINDOW_INVALID");
   });
 
   describe("music edits", () => {

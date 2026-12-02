@@ -50,6 +50,7 @@ export const ISSUE_CODES = [
   "SOURCE_SPAN_MISMATCH",
   "SOURCE_RANGE_OUTSIDE_ASSET",
   "INTERVIEW_SCALE_UNSUPPORTED",
+  "INTERVIEW_UPSCALED",
 
   // speech timeline
   "SPEECH_NOT_SORTED",
@@ -63,6 +64,7 @@ export const ISSUE_CODES = [
   // cross-track
   "LIP_SYNC_DRIFT",
   "SPEAKER_COLLISION",
+  "CLIP_SOUND_OVER_SPEECH",
 
   // music
   "MUSIC_TRACK_UNRESOLVED",
@@ -71,6 +73,7 @@ export const ISSUE_CODES = [
   "MUSIC_CUE_OUTSIDE_TRACK",
   "BEAT_GRID_DIVERGENCE",
   "MUSIC_EDIT_INVALID",
+  "MUSIC_WINDOW_INVALID",
   "MUSIC_EDIT_OFF_BEAT",
 
   // template conformance

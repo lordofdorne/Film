@@ -569,13 +569,18 @@ const config: Template = {
     /** Handles kept around a selected word range, where source bounds permit. */
     preRollHandleMs: 150,
     postRollHandleMs: 250,
-    interviewScales: [1, 1.06, 1.1],
+    /**
+     * The framing ladder (spec §12). 1.06 and 1.1 are the old punch-ins, kept
+     * so earlier films still validate. The editor picks from the rest by what
+     * the take can carry: 1.08 and 1.15 at 1080p, up to 1.25 and 1.5 at 4K.
+     */
+    interviewScales: [1, 1.06, 1.08, 1.1, 1.15, 1.25, 1.5],
     /**
      * A 4:3 crop of 1920x1080 is 1440x1080 — exactly the output resolution — so
      * any punch-in above 1.0 upscales. 6-10% is invisible in practice; 4K
      * capture removes the compromise entirely.
      */
-    maxInterviewUpscaleRatio: 1.1,
+    maxInterviewUpscaleRatio: 1.15,
     minSubjectVisibleBeforeInsertMs: 2_000,
     returnToSubjectBeforeAnswerEndsMs: 2_000,
     defaultTransition: { type: "cut", durationMs: 0 },

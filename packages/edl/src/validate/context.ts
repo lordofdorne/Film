@@ -49,6 +49,11 @@ export type TemplateConformance = {
   readonly requiredVideoSlotIds: readonly string[];
   readonly questionIds: readonly string[];
   readonly interviewScales: readonly number[];
+  /**
+   * How far past its own resolution an interview may be enlarged before it is
+   * worth a warning (1.15: a 1080p take punched in 15%). Absent: not checked.
+   */
+  readonly maxInterviewUpscale?: number;
   readonly minPromptAnswerGapMs: number;
   readonly targetDurationMs: { readonly min: number; readonly max: number };
 };

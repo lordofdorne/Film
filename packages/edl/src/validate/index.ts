@@ -1,7 +1,7 @@
 import { EdlSchema, type EDL } from "../schema/edl.js";
 import type { ValidationContext } from "./context.js";
 import { checkConformance } from "./conformance.js";
-import { checkCrossTrack } from "./crossTrack.js";
+import { checkClipSound, checkCrossTrack } from "./crossTrack.js";
 import { checkGeneral } from "./general.js";
 import { IssueCollector, type ValidationResult } from "./issues.js";
 import { checkMusic } from "./music.js";
@@ -42,6 +42,7 @@ export const validateEdl = (
   checkPromptTimeline(edl, ctx, c);
   checkSpeechTimeline(edl, ctx, c);
   checkCrossTrack(edl, c);
+  checkClipSound(edl, c);
   checkMusic(edl, ctx, c);
   checkConformance(edl, ctx, c);
 

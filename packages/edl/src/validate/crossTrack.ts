@@ -1,4 +1,5 @@
 import type { EDL } from "../schema/edl.js";
+import { isRecordedPrompt } from "../schema/prompt.js";
 import type { SpeechSegment } from "../schema/speech.js";
 import { endOf, type InterviewSegment } from "../schema/visual.js";
 import { LIP_SYNC_TOLERANCE_MS } from "./context.js";
@@ -62,6 +63,31 @@ export const checkCrossTrack = (edl: EDL, c: IssueCollector): void => {
           break;
         }
       }
+    }
+  });
+};
+
+/**
+ * A clip's own sound is for the moments nobody is talking — the candid open,
+ * the keepsake being handed over. Under an answer or an ask it would be two
+ * people talking at once, and the voice is the film.
+ */
+export const checkClipSound = (edl: EDL, c: IssueCollector): void => {
+  const voices = [
+    ...edl.speechSegments.map((s) => ({ id: s.id, start: s.startMs, end: endOf(s) })),
+    ...edl.promptSegments
+      .filter(isRecordedPrompt)
+      .map((p) => ({ id: p.id, start: p.startMs, end: endOf(p) })),
+  ];
+  edl.visualSegments.forEach((v, i) => {
+    if (v.kind !== "broll" || v.sound === undefined) return;
+    const clash = voices.find((s) => overlaps(v.startMs, endOf(v), s.start, s.end));
+    if (clash !== undefined) {
+      c.error(
+        "CLIP_SOUND_OVER_SPEECH",
+        `visualSegments[${i}].sound`,
+        `"${v.id}" plays its own sound over "${clash.id}" (${clash.start}-${clash.end}ms)`,
+      );
     }
   });
 };

@@ -1,5 +1,6 @@
 import { AbsoluteFill, Sequence } from "remotion";
 import { MediaSequence } from "./timing/MediaSequence.js";
+import { ClipSoundTrack } from "./audio/ClipSoundTrack.js";
 import { MusicBed } from "./audio/MusicBed.js";
 import { GradeFilters } from "./grade/grade.js";
 import { PromptTrack } from "./audio/PromptTrack.js";
@@ -33,7 +34,8 @@ registerFont();
  *   highlights       — a line of the answer as text, on black or on a bar or
  *                      band over the picture; captions step aside for them
  *   question prompts — timed question text, optionally paired with audio
- *   audio            — answers, interviewer prompts, then ducked music
+ *   audio            — answers, interviewer prompts, clips that keep their
+ *                      own sound, then ducked music
  */
 export const FilmComposition = (props: FilmProps) => {
   const { edl, format, styling } = props;
@@ -138,6 +140,7 @@ export const FilmComposition = (props: FilmProps) => {
 
       <SpeechTrack props={props} />
       <PromptTrack props={props} />
+      <ClipSoundTrack props={props} />
       <MusicBed props={props} />
     </AbsoluteFill>
   );

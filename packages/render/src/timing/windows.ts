@@ -95,9 +95,15 @@ export const promptWindows = (edl: EDL): PromptWindow[] => {
 export const speechIntervals = (edl: EDL): ReadonlyArray<readonly [number, number]> =>
   edl.speechSegments.map((s) => [s.startMs, s.startMs + s.durationMs] as const);
 
-/** Every interval containing audible dialogue, used to duck the music bed. */
+/**
+ * Every interval containing audible dialogue, used to duck the music bed. A
+ * clip playing its own sound counts: it is somebody's voice too.
+ */
 export const spokenIntervals = (edl: EDL): ReadonlyArray<readonly [number, number]> => [
   ...speechIntervals(edl),
+  ...edl.visualSegments.flatMap((v) =>
+    v.kind === "broll" && v.sound !== undefined ? [[v.startMs, v.startMs + v.durationMs] as const] : [],
+  ),
   ...edl.promptSegments
     .filter(isRecordedPrompt)
     .map((p) => [p.startMs, p.startMs + p.durationMs] as const),
