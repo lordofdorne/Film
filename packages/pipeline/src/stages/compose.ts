@@ -180,6 +180,17 @@ export const runCompose = async (ctx: StageContext): Promise<string | null> => {
      */
     promptQuestionIds:
       config.questionPrompts ?? questionCardIds(template, project.subjectData as SubjectData),
+    // How far each take can be punched in depends on its resolution.
+    assetSize: Object.fromEntries(
+      filmAssets(rows).flatMap((r) => {
+        const qc = qcOf(r);
+        return qc.width === undefined || qc.height === undefined
+          ? []
+          : [[r.id, { width: qc.width, height: qc.height }] as const];
+      }),
+    ),
+    frame: { width: format.width, height: format.height },
+    ...(config.interviewer !== undefined ? { interviewer: config.interviewer } : {}),
   });
   for (const note of notes) await ctx.log.info(`note: ${note}`);
 

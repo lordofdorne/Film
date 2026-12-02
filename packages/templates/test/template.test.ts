@@ -63,7 +63,9 @@ describe("template registry", () => {
   it("exposes conformance the EDL validator can consume without importing this package", () => {
     const c = toConformance(LIFE_ADVICE_V1);
     expect(c.templateId).toBe("life-advice");
-    expect(c.interviewScales).toEqual([1, 1.06, 1.1]);
+    expect(c.interviewScales).toEqual([1, 1.06, 1.08, 1.1, 1.15, 1.25, 1.5]);
+    expect(c.maxInterviewUpscale).toBe(1.15);
+    expect(c.highlights).toEqual({ max: 6, minMs: 800, maxMs: 5_000 });
     expect(c.questionIds).toContain("love_lesson");
     expect(c.questionIds).toContain("closing_message");
   });

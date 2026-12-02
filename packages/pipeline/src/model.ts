@@ -36,6 +36,12 @@ export const ProjectConfigSchema = z
      * An explicit `[]` still means none. That distinction is the whole point.
      */
     questionPrompts: z.array(z.string()).optional(),
+    /**
+     * Whether somebody asked the questions on camera, so their ask is heard
+     * in the film, or the person filmed alone and the question is shown.
+     * Capture asks this up front. Absent: alone.
+     */
+    interviewer: z.enum(["asking", "alone"]).optional(),
     music: z
       .object({
         trackId: z.string(),
