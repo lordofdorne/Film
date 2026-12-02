@@ -273,15 +273,15 @@ guessed. Only what they *said* is chosen.
 |---|---|
 | ~~24 fps~~ not copied (§4): stays at 30, the phones' rate | 30 fps |
 | Grade: lift, roll-off, amber, vignette | **built (Block 1):** each picture's levels and warmth measured at ingest and matched to the template's grade; vignette; checked on four real takes and photos |
-| Text that carries from black over a fade-up | text lives on its own segment |
-| Words spread across a measure; last word delayed | sequential reveal, normal spacing |
+| Text that carries from black over a fade-up | **built (Block 2):** `carryMs` on a title or black card keeps its text up over what follows; never over another card |
+| Words spread across a measure; last word delayed | **built (Block 2):** the template's `spread` lays a line across a measure that grows with its words; the `finalWord` reveal and exit; `cut` for hard-on cards |
 | Highlight A (build in time with speech), B (one word), C (side bar), D (caps band, widening tracking) | emphasis captions exist; these four treatments do not |
 | Photo flicker-in, glow vignette, punch-in cut | **flicker and glow built (Block 1)** in the renderer and the EDL; the editor starts using them, and the punch-in cut, in Block 5 |
 | Trims hidden by cover first, then a framing change (§12) | punch-ins of 1.0 / 1.06 / 1.1, held long; trims placed without regard to cover |
-| Question dip (picture darkened under text) | black card or nothing |
+| Question dip (picture darkened under text) | **built (Block 2):** `dim` on a question prompt |
 | Interviewer audio from the same take | `live-interviewer` mode exists, unused by capture |
 | Candid open and keepsake with their own sound | b-roll is always muted |
-| Captions on key lines only | every word captioned |
+| Captions on key lines only | **drawn (Block 2):** `keyLines` on speech and the `key-lines` policy; the editor marks lines in Block 5 |
 | Choosing highlight and caption lines | nothing chooses (the `select` decision) |
 
 ---
