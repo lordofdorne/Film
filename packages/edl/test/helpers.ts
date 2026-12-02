@@ -43,6 +43,7 @@ export const CONFORMANCE = {
   templateId: "life-advice",
   templateVersion: 1,
   maxEmphasisPerFilm: 2,
+  highlights: { max: 6, minMs: 800, maxMs: 5_000 },
   maxConsecutivePhotos: 2,
   requiredPhotoSlotIds: ["photo_early", "photo_personality", "photo_group"],
   requiredVideoSlotIds: ["video_group", "video_personality"],

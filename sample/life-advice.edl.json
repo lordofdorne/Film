@@ -1214,6 +1214,22 @@
           "startMs": 23200,
           "endMs": 23640
         }
+      ],
+      "highlights": [
+        {
+          "treatment": "build",
+          "startWord": 7,
+          "endWord": 9,
+          "startMs": 3600,
+          "durationMs": 1900
+        },
+        {
+          "treatment": "word",
+          "startWord": 46,
+          "endWord": 46,
+          "startMs": 23100,
+          "durationMs": 830
+        }
       ]
     },
     {
@@ -1691,6 +1707,15 @@
           "startMs": 27640,
           "endMs": 28140
         }
+      ],
+      "highlights": [
+        {
+          "treatment": "sideBar",
+          "startWord": 29,
+          "endWord": 33,
+          "startMs": 16300,
+          "durationMs": 3000
+        }
       ]
     },
     {
@@ -1946,6 +1971,15 @@
           "text": "it.",
           "startMs": 28520,
           "endMs": 29050
+        }
+      ],
+      "highlights": [
+        {
+          "treatment": "sideBarLetters",
+          "startWord": 41,
+          "endWord": 43,
+          "startMs": 24300,
+          "durationMs": 2700
         }
       ]
     },
@@ -2258,6 +2292,15 @@
           "text": "you.",
           "startMs": 9890,
           "endMs": 10400
+        }
+      ],
+      "highlights": [
+        {
+          "treatment": "capsBand",
+          "startWord": 11,
+          "endWord": 17,
+          "startMs": 6400,
+          "durationMs": 4300
         }
       ]
     },

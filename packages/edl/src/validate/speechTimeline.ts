@@ -1,5 +1,6 @@
 import type { EDL } from "../schema/edl.js";
 import { indexManifest } from "../schema/manifest.js";
+import type { SpeechSegment } from "../schema/speech.js";
 import type { ValidationContext } from "./context.js";
 import type { IssueCollector } from "./issues.js";
 
@@ -117,5 +118,65 @@ export const checkSpeechTimeline = (
       }
       lastEnd = Math.max(lastEnd, line.endWord);
     });
+
+    checkHighlights(s, path, c);
+  }
+};
+
+/**
+ * Highlights: a real range of this segment's words, inside the segment, never
+ * overlapping each other, and timed so the words they show are said while
+ * they are up. A treatment that reveals words as they are spoken would
+ * otherwise sit there empty, or never reach its last word.
+ */
+const checkHighlights = (s: SpeechSegment, path: string, c: IssueCollector): void => {
+  const sorted = [...(s.highlights ?? [])]
+    .map((h, k) => ({ h, k }))
+    .sort((a, b) => a.h.startMs - b.h.startMs);
+  let previousEnd = -1;
+  for (const { h, k } of sorted) {
+    const hPath = `${path}.highlights[${k}]`;
+    const end = h.startMs + h.durationMs;
+    if (h.startWord > h.endWord || h.endWord >= s.captions.length) {
+      c.error(
+        "HIGHLIGHT_INVALID",
+        hPath,
+        `words ${h.startWord}-${h.endWord} are not a range inside the ${s.captions.length} captions`,
+      );
+      continue;
+    }
+    if (h.treatment === "word" && h.startWord !== h.endWord) {
+      c.error("HIGHLIGHT_INVALID", hPath, "a one-word highlight must show exactly one word");
+    }
+    if (end > s.durationMs) {
+      c.error(
+        "HIGHLIGHT_INVALID",
+        hPath,
+        `ends at ${end}ms, past the end of its segment (${s.durationMs}ms); the voice must carry it`,
+      );
+    }
+    if (h.startMs < previousEnd) {
+      c.error("HIGHLIGHT_INVALID", hPath, `overlaps the highlight before it, which ends at ${previousEnd}ms`);
+    }
+    previousEnd = Math.max(previousEnd, end);
+
+    const first = s.captions[h.startWord];
+    const last = s.captions[h.endWord];
+    if (first === undefined || last === undefined) continue;
+    const spoken = h.treatment === "build" || h.treatment === "sideBarLetters";
+    if (spoken && (first.startMs < h.startMs || last.startMs >= end)) {
+      c.error(
+        "HIGHLIGHT_INVALID",
+        hPath,
+        `its words are said from ${first.startMs}ms to ${last.startMs}ms, outside its ` +
+          `${h.startMs}-${end}ms window, so they cannot appear as they are said`,
+      );
+    } else if (!spoken && (last.endMs <= h.startMs || first.startMs >= end)) {
+      c.error(
+        "HIGHLIGHT_INVALID",
+        hPath,
+        `its words (${first.startMs}-${last.endMs}ms) are not said while it is up (${h.startMs}-${end}ms)`,
+      );
+    }
   }
 };
