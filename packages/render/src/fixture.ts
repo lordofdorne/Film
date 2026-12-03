@@ -65,7 +65,13 @@ export type BuildInput = {
  */
 export const buildFilmProps = (input: BuildInput): FilmProps => {
   const manifest: AssetManifest = AssetManifestSchema.parse(input.manifest);
-  const template: Template = getTemplate("life-advice", 1);
+  // The template the film was cut for, as the EDL names it: a v2 film
+  // checked against v1 fails on every question and slot it does not share.
+  const named = input.edl as { templateId?: unknown; templateVersion?: unknown } | null;
+  const template: Template =
+    typeof named?.templateId === "string" && typeof named.templateVersion === "number"
+      ? getTemplate(named.templateId, named.templateVersion)
+      : getTemplate("life-advice", 1);
   const format = getFormat(template.defaultFormatId);
 
   const edl: EDL = assertValidEdl(input.edl, {

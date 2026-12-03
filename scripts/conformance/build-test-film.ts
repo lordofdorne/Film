@@ -63,11 +63,44 @@ const SENTENCES = [
   "Some days were hard, and we got through them together.",
 ];
 
-/** How many sentences each question gets: a short identity, longer answers. */
-const SENTENCES_FOR = (questionId: string): number => {
+/**
+ * How many sentences each question gets: a short identity, longer answers.
+ * life-advice@2's four answers run as long as the reference's (§2): the
+ * family answer about twice the others.
+ */
+const SENTENCES_FOR = (version: number, questionId: string): number => {
   if (questionId.startsWith("identity_")) return 1;
   if (questionId.startsWith("bonus")) return 2;
+  if (version >= 2) {
+    const v2: Record<string, number> = {
+      identity: 3,
+      longevity: 8,
+      greatest_lesson: 8,
+      advice_for_young_people: 10,
+      meaning_of_group: 19,
+    };
+    return v2[questionId] ?? 6;
+  }
   return 6;
+};
+
+/**
+ * Which generated fixture stands in for each slot. The fixtures were made for
+ * life-advice@1; v2's slots borrow them by what they show.
+ */
+const PHOTO_FIXTURE: Record<string, string> = {
+  photo_early: "photo_early",
+  photo_personality: "photo_personality",
+  photo_group: "photo_group",
+  keepsake: "keepsake",
+};
+const BROLL_FIXTURE: Record<string, string> = {
+  video_environment: "environment",
+  video_group: "group",
+  video_personality: "personality",
+  video_candid: "personality",
+  video_family: "group",
+  video_family_more: "environment",
 };
 
 const SUBJECT: SubjectData = {
@@ -82,19 +115,19 @@ const SUBJECT: SubjectData = {
 type Placed = { readonly text: string; readonly startMs: number; readonly endMs: number };
 
 /** Speak one answer into a 48 kHz mono WAV and say where each sentence landed. */
-const speak = async (questionId: string, sentenceCount: number, offset: number): Promise<{
+const speak = async (questionId: string, sentenceCount: number, offset: number, leadMs: number): Promise<{
   readonly wav: string;
   readonly placed: Placed[];
 }> => {
   const parts: string[] = [];
   const placed: Placed[] = [];
-  let t = 600;
+  let t = leadMs;
   const silence = async (ms: number): Promise<void> => {
     const path = join(WORK, `${questionId}-gap-${String(parts.length)}.wav`);
     await ffmpeg(["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", String(ms / 1000), path]);
     parts.push(path);
   };
-  await silence(600);
+  await silence(leadMs);
   for (let s = 0; s < sentenceCount; s++) {
     const text = SENTENCES[(offset + s) % SENTENCES.length] ?? "";
     const aiff = join(WORK, `${questionId}-${String(s)}.aiff`);
@@ -169,8 +202,10 @@ const main = async (): Promise<void> => {
   const answers: IngestedAnswer[] = [];
   let offset = 0;
   for (const question of template.questions) {
-    const count = SENTENCES_FOR(question.id);
-    const { wav, placed } = await speak(question.id, count, offset);
+    const count = SENTENCES_FOR(version, question.id);
+    // v2 shows most questions over the quiet start of the take, as somebody
+    // filming alone reads the question before answering.
+    const { wav, placed } = await speak(question.id, count, offset, version >= 2 ? 3_500 : 600);
     offset += count;
     const assetId = `asset_iv_${question.id}`;
     const out = join(MEDIA, "interview", `${assetId}.mp4`);
@@ -213,20 +248,30 @@ const main = async (): Promise<void> => {
 
   log("\x1b[1m2/3  Photos, b-roll and music from the fixtures\x1b[0m");
   const stills: StillAsset[] = [];
-  for (const slotId of ["photo_early", "photo_personality", "photo_group", "keepsake"]) {
+  const slots = [...template.photoSlots, ...template.videoSlots, ...template.optionalSlots];
+  const photoSlots = slots.map((s) => s.id).filter((id) => PHOTO_FIXTURE[id] !== undefined && BROLL_FIXTURE[id] === undefined);
+  for (const slotId of photoSlots) {
     const assetId = `asset_${slotId}`;
     const out = join(MEDIA, "photo", `${assetId}.jpg`);
-    await cp(join(FIXTURES_DIR, "photo", `asset_${slotId}.jpg`), out);
+    await cp(join(FIXTURES_DIR, "photo", `asset_${PHOTO_FIXTURE[slotId] ?? slotId}.jpg`), out);
     const info = await probe(out);
     const levels = await measureLevels(out, { still: true });
     assets.push({ id: assetId, kind: "photo", slotId, width: info.width, height: info.height, ...(levels === null ? {} : { levels }) });
     stills.push({ assetId, slotId });
   }
   const brollAssetIds: Record<string, string> = {};
-  for (const slotId of ["video_environment", "video_group", "video_personality"]) {
+  for (const slotId of slots.map((s) => s.id).filter((id) => BROLL_FIXTURE[id] !== undefined)) {
     const assetId = `asset_broll_${slotId.replace("video_", "")}`;
     const out = join(MEDIA, "broll", `${assetId}.mp4`);
-    await cp(join(FIXTURES_DIR, "broll", `${assetId}.mp4`), out);
+    const fixture = join(FIXTURES_DIR, "broll", `asset_broll_${BROLL_FIXTURE[slotId] ?? ""}.mp4`);
+    // The fixtures are 12 s; a gathering is filmed for a minute or so (the
+    // slot's own `take`), so the family clips are looped out to that.
+    const loopTo = slotId.startsWith("video_family") ? (slots.find((x) => x.id === slotId)?.take?.goodTo ?? 0) : 0;
+    if (loopTo > 12) {
+      await ffmpeg(["-stream_loop", "-1", "-i", fixture, "-t", String(loopTo), "-c", "copy", out]);
+    } else {
+      await cp(fixture, out);
+    }
     const info = await probe(out);
     const levels = await measureLevels(out, { still: false });
     assets.push({ id: assetId, kind: "video", slotId, durationMs: info.durationMs, width: info.width, height: info.height, ...(levels === null ? {} : { levels }) });

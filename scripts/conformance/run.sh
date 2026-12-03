@@ -2,8 +2,8 @@
 # Build the stand-in film, render it, measure it, and print it against the
 # reference.
 #
-#   pnpm conformance                 # life-advice@1
-#   pnpm conformance -- 2            # another template version
+#   pnpm conformance                 # life-advice@2, the reference's shape
+#   pnpm conformance -- 1            # another template version
 #   EXTRA="v6=/path/analysis,/path/edl.json" pnpm conformance
 #                                    # add more columns (any analysed film)
 #
@@ -13,7 +13,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-VERSION="${1:-1}"
+VERSION="${1:-2}"
 OUT="${CONFORMANCE_OUT:-$ROOT/out/conformance}"
 
 cd "$ROOT"
