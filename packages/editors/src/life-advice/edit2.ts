@@ -106,9 +106,14 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
   const PRE = editing.preRollHandleMs;
   const POST = editing.postRollHandleMs;
   const CUT = { type: "cut", durationMs: 0 } as const;
-  /** Out of black: a fade-up (rule 5: 0.4-2 s). */
-  const FADE_UP = { type: "fade", durationMs: Math.max(editing.fadeMs, 800) } as const;
-  const LONG_FADE_UP = { type: "fade", durationMs: 1_200 } as const;
+  /**
+   * Out of black: a fade-up, its length the reference's for that beat (§6):
+   * 1.8-2 s into the identity, 1.5 s for the bonus answer, 0.4 s after a
+   * question card, which is already a pause.
+   */
+  const FADE_UP = { type: "fade", durationMs: 1_500 } as const;
+  const LONG_FADE_UP = { type: "fade", durationMs: 1_800 } as const;
+  const CARD_FADE_UP = { type: "fade", durationMs: 500 } as const;
   const FLICKER_MS = 1_200;
   const CLIP_SOUND = { gainDb: editing.clipSoundGainDb ?? -6 } as const;
   /** The template's answer gap, after which an answer may start under a prompt. */
@@ -315,7 +320,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
       visual.push({
         id: `v_card_${questionId}`,
         kind: "black",
-        durationMs: onBlackMs + FADE_UP.durationMs,
+        durationMs: onBlackMs + CARD_FADE_UP.durationMs,
         transitionIn: CUT,
         textKey: questionTextKey(questionId),
         textStyle: "question",
@@ -338,7 +343,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
           captions: askCaptions(ask, askIn, askMs),
         });
       }
-      transitionIn = FADE_UP;
+      transitionIn = CARD_FADE_UP;
     }
 
     const beatStart = visual.endMs - transitionIn.durationMs;
@@ -646,11 +651,12 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
   const title = visual.push({
     id: "v_main_title",
     kind: "title",
-    durationMs: 3_000 + LONG_FADE_UP.durationMs,
+    // 8.4 s in the reference: on black, then over the picture as it fades up.
+    durationMs: 3_400 + LONG_FADE_UP.durationMs,
     transitionIn: CUT,
     textKey: "mainTitle",
     reveal: "finalWord",
-    carryMs: 2_500,
+    carryMs: 3_200,
   });
 
   /* ── 3. identity: name and age over it, the early photo flickers in ── */
@@ -694,7 +700,8 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
   const group = input.stills.find((s) => s.slotId === "photo_group");
   const holdMs = flex(editing.photoHoldMs);
   if (keepsakeClip !== undefined) {
-    const shot = sourceWindow(keepsakeClip, 0, holdMs + 2_000, 1_500);
+    // The hand-over is the ending's long moment: about 14 s in the reference.
+    const shot = sourceWindow(keepsakeClip, 0, 14_000, 1_500);
     if (shot === undefined) {
       notes.push("the keepsake clip is too short to hold a beat");
     } else {
@@ -731,7 +738,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
     visual.push({
       id: "v_group_still",
       kind: "photo",
-      durationMs: holdMs + 600,
+      durationMs: holdMs + 2_000,
       transitionIn: CUT,
       assetId: group.assetId,
       slotId: group.slotId,
@@ -766,11 +773,12 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
   }
 
   /* ── 10. black, the end title ──────────────────────────────────────── */
-  visual.push({ id: "v_black_beat", kind: "black", durationMs: 1_600, transitionIn: CUT });
+  visual.push({ id: "v_black_beat", kind: "black", durationMs: 2_400, transitionIn: CUT });
   visual.push({
     id: "v_end_title",
     kind: "title",
-    durationMs: 4_000,
+    // Long enough for the last word to arrive, hold and linger (§5).
+    durationMs: 6_000,
     transitionIn: CUT,
     textKey: "endTitle",
     reveal: "finalWord",

@@ -5,7 +5,7 @@
   "templateId": "life-advice",
   "templateVersion": 2,
   "fps": 30,
-  "totalDurationMs": 197700,
+  "totalDurationMs": 210000,
   "audio": {
    "musicTrackId": "temp",
    "musicStartMs": 0,
@@ -214,7 +214,7 @@
     398000
    ],
    "musicInMs": 9000,
-   "musicOutMs": 195900
+   "musicOutMs": 208200
   },
   "visualSegments": [
    {
@@ -238,14 +238,14 @@
    {
     "id": "v_main_title",
     "kind": "title",
-    "durationMs": 4200,
+    "durationMs": 5200,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "textKey": "mainTitle",
     "reveal": "finalWord",
-    "carryMs": 2500,
+    "carryMs": 3200,
     "startMs": 9000
    },
    {
@@ -254,14 +254,14 @@
     "durationMs": 4300,
     "transitionIn": {
      "type": "fade",
-     "durationMs": 1200
+     "durationMs": 1800
     },
     "assetId": "asset-identity",
     "sourceInMs": 3900,
     "sourceOutMs": 8200,
     "scale": 1,
     "overlayTextKey": "identityName",
-    "startMs": 12000
+    "startMs": 12400
    },
    {
     "id": "v_identity_2",
@@ -281,7 +281,7 @@
     "intensity": 0.3,
     "entry": "cut",
     "glow": true,
-    "startMs": 15100
+    "startMs": 15500
    },
    {
     "id": "v_identity_3",
@@ -297,7 +297,7 @@
     "scale": 1.08,
     "offsetX": 0.25,
     "overlayTextKey": "identityAge",
-    "startMs": 20600
+    "startMs": 21000
    },
    {
     "id": "v_longevity_1",
@@ -311,7 +311,7 @@
     "sourceInMs": 600,
     "sourceOutMs": 4700,
     "scale": 1,
-    "startMs": 22600
+    "startMs": 23000
    },
    {
     "id": "v_longevity_2",
@@ -325,7 +325,7 @@
     "slotId": "video_family",
     "sourceInMs": 3300,
     "sourceOutMs": 7300,
-    "startMs": 26700
+    "startMs": 27100
    },
    {
     "id": "v_longevity_3",
@@ -340,7 +340,7 @@
     "sourceOutMs": 14500,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 30700
+    "startMs": 31100
    },
    {
     "id": "v_longevity_4",
@@ -354,7 +354,7 @@
     "sourceInMs": 16700,
     "sourceOutMs": 22300,
     "scale": 1,
-    "startMs": 33400
+    "startMs": 33800
    },
    {
     "id": "v_longevity_5",
@@ -368,7 +368,7 @@
     "sourceInMs": 22300,
     "sourceOutMs": 24200,
     "scale": 1.15,
-    "startMs": 39000
+    "startMs": 39400
    },
    {
     "id": "v_longevity_6",
@@ -383,7 +383,7 @@
     "sourceOutMs": 27000,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 40900
+    "startMs": 41300
    },
    {
     "id": "v_longevity_7",
@@ -397,12 +397,12 @@
     "sourceInMs": 41700,
     "sourceOutMs": 44700,
     "scale": 1,
-    "startMs": 43700
+    "startMs": 44100
    },
    {
     "id": "v_card_greatest_lesson",
     "kind": "black",
-    "durationMs": 2200,
+    "durationMs": 1900,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -411,7 +411,7 @@
     "textStyle": "question",
     "reveal": "cut",
     "carryMs": 3000,
-    "startMs": 46700
+    "startMs": 47100
    },
    {
     "id": "v_greatest_lesson_1",
@@ -419,13 +419,13 @@
     "durationMs": 2000,
     "transitionIn": {
      "type": "fade",
-     "durationMs": 800
+     "durationMs": 500
     },
     "assetId": "asset-greatest_lesson",
     "sourceInMs": 3900,
     "sourceOutMs": 5900,
     "scale": 1,
-    "startMs": 48100
+    "startMs": 48500
    },
    {
     "id": "v_greatest_lesson_2",
@@ -439,7 +439,7 @@
     "slotId": "video_family",
     "sourceInMs": 9900,
     "sourceOutMs": 13900,
-    "startMs": 50100
+    "startMs": 50500
    },
    {
     "id": "v_greatest_lesson_3",
@@ -454,7 +454,7 @@
     "sourceOutMs": 14500,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 54100
+    "startMs": 54500
    },
    {
     "id": "v_greatest_lesson_4",
@@ -468,7 +468,7 @@
     "sourceInMs": 16700,
     "sourceOutMs": 18200,
     "scale": 1,
-    "startMs": 55600
+    "startMs": 56000
    },
    {
     "id": "v_greatest_lesson_5",
@@ -482,7 +482,7 @@
     "slotId": "video_family",
     "sourceInMs": 16500,
     "sourceOutMs": 19700,
-    "startMs": 57100
+    "startMs": 57500
    },
    {
     "id": "v_greatest_lesson_6",
@@ -497,7 +497,7 @@
     "sourceOutMs": 22900,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 60300
+    "startMs": 60700
    },
    {
     "id": "v_greatest_lesson_7",
@@ -512,7 +512,7 @@
     "sourceOutMs": 24400,
     "scale": 1.15,
     "offsetX": 0.6,
-    "startMs": 61800
+    "startMs": 62200
    },
    {
     "id": "v_greatest_lesson_8",
@@ -526,7 +526,7 @@
     "sourceInMs": 24400,
     "sourceOutMs": 27000,
     "scale": 1,
-    "startMs": 63300
+    "startMs": 63700
    },
    {
     "id": "v_greatest_lesson_9",
@@ -541,7 +541,7 @@
     "sourceOutMs": 44700,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 65900
+    "startMs": 66300
    },
    {
     "id": "v_advice_for_young_people_1",
@@ -555,7 +555,7 @@
     "sourceInMs": 900,
     "sourceOutMs": 5200,
     "scale": 1,
-    "startMs": 68900
+    "startMs": 69300
    },
    {
     "id": "v_advice_for_young_people_2",
@@ -569,7 +569,7 @@
     "slotId": "video_family",
     "sourceInMs": 23100,
     "sourceOutMs": 27100,
-    "startMs": 73200
+    "startMs": 73600
    },
    {
     "id": "v_advice_for_young_people_3",
@@ -584,7 +584,7 @@
     "sourceOutMs": 13800,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 77200
+    "startMs": 77600
    },
    {
     "id": "v_advice_for_young_people_4",
@@ -598,7 +598,7 @@
     "slotId": "video_family",
     "sourceInMs": 29700,
     "sourceOutMs": 33700,
-    "startMs": 78700
+    "startMs": 79100
    },
    {
     "id": "v_advice_for_young_people_5",
@@ -612,7 +612,7 @@
     "sourceInMs": 20000,
     "sourceOutMs": 27000,
     "scale": 1,
-    "startMs": 82700
+    "startMs": 83100
    },
    {
     "id": "v_advice_for_young_people_6",
@@ -627,7 +627,7 @@
     "sourceOutMs": 36300,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 89700
+    "startMs": 90100
    },
    {
     "id": "v_advice_for_young_people_7",
@@ -641,7 +641,7 @@
     "sourceInMs": 36300,
     "sourceOutMs": 39500,
     "scale": 1,
-    "startMs": 96800
+    "startMs": 97200
    },
    {
     "id": "v_meaning_of_group_1",
@@ -656,7 +656,7 @@
     "sourceOutMs": 5200,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 100000
+    "startMs": 100400
    },
    {
     "id": "v_meaning_of_group_2",
@@ -670,7 +670,7 @@
     "slotId": "video_family",
     "sourceInMs": 36300,
     "sourceOutMs": 40300,
-    "startMs": 104600
+    "startMs": 105000
    },
    {
     "id": "v_meaning_of_group_3",
@@ -684,7 +684,7 @@
     "sourceInMs": 12300,
     "sourceOutMs": 13800,
     "scale": 1,
-    "startMs": 108600
+    "startMs": 109000
    },
    {
     "id": "v_meaning_of_group_4",
@@ -698,7 +698,7 @@
     "slotId": "video_family",
     "sourceInMs": 42900,
     "sourceOutMs": 46900,
-    "startMs": 110100
+    "startMs": 110500
    },
    {
     "id": "v_meaning_of_group_5",
@@ -713,7 +713,7 @@
     "sourceOutMs": 22900,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 114100
+    "startMs": 114500
    },
    {
     "id": "v_meaning_of_group_6",
@@ -727,7 +727,7 @@
     "sourceInMs": 22900,
     "sourceOutMs": 24400,
     "scale": 1.15,
-    "startMs": 117000
+    "startMs": 117400
    },
    {
     "id": "v_meaning_of_group_7",
@@ -741,7 +741,7 @@
     "sourceInMs": 24400,
     "sourceOutMs": 27000,
     "scale": 1,
-    "startMs": 118500
+    "startMs": 118900
    },
    {
     "id": "v_meaning_of_group_8",
@@ -756,7 +756,7 @@
     "sourceOutMs": 31300,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 121100
+    "startMs": 121500
    },
    {
     "id": "v_meaning_of_group_9",
@@ -770,7 +770,7 @@
     "sourceInMs": 31300,
     "sourceOutMs": 32800,
     "scale": 1.15,
-    "startMs": 123200
+    "startMs": 123600
    },
    {
     "id": "v_meaning_of_group_10",
@@ -784,7 +784,7 @@
     "sourceInMs": 32800,
     "sourceOutMs": 37500,
     "scale": 1,
-    "startMs": 124700
+    "startMs": 125100
    },
    {
     "id": "v_meaning_of_group_11",
@@ -798,7 +798,7 @@
     "slotId": "video_family",
     "sourceInMs": 49500,
     "sourceOutMs": 53500,
-    "startMs": 129400
+    "startMs": 129800
    },
    {
     "id": "v_meaning_of_group_12",
@@ -813,7 +813,7 @@
     "sourceOutMs": 46200,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 133400
+    "startMs": 133800
    },
    {
     "id": "v_meaning_of_group_13",
@@ -827,7 +827,7 @@
     "slotId": "video_family",
     "sourceInMs": 56100,
     "sourceOutMs": 60100,
-    "startMs": 135900
+    "startMs": 136300
    },
    {
     "id": "v_meaning_of_group_14",
@@ -841,7 +841,7 @@
     "sourceInMs": 56200,
     "sourceOutMs": 62800,
     "scale": 1,
-    "startMs": 139900
+    "startMs": 140300
    },
    {
     "id": "v_meaning_of_group_15",
@@ -855,7 +855,7 @@
     "slotId": "video_family",
     "sourceInMs": 62700,
     "sourceOutMs": 66700,
-    "startMs": 146500
+    "startMs": 146900
    },
    {
     "id": "v_meaning_of_group_16",
@@ -870,7 +870,7 @@
     "sourceOutMs": 74100,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 150500
+    "startMs": 150900
    },
    {
     "id": "v_meaning_of_group_17",
@@ -884,12 +884,12 @@
     "sourceInMs": 74100,
     "sourceOutMs": 77300,
     "scale": 1,
-    "startMs": 155600
+    "startMs": 156000
    },
    {
     "id": "v_keepsake",
     "kind": "broll",
-    "durationMs": 6300,
+    "durationMs": 14000,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -897,16 +897,16 @@
     "assetId": "broll-keepsake",
     "slotId": "keepsake",
     "sourceInMs": 0,
-    "sourceOutMs": 6300,
+    "sourceOutMs": 14000,
     "sound": {
      "gainDb": -6
     },
-    "startMs": 158800
+    "startMs": 159200
    },
    {
     "id": "v_group_still",
     "kind": "photo",
-    "durationMs": 4900,
+    "durationMs": 6300,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -920,7 +920,7 @@
     "motion": "in",
     "intensity": 0.2,
     "entry": "cut",
-    "startMs": 165100
+    "startMs": 173200
    },
    {
     "id": "v_callback",
@@ -941,29 +941,29 @@
     "entry": "cut",
     "onBlack": 0.42,
     "fadeOutMs": 2200,
-    "startMs": 170000
+    "startMs": 179500
    },
    {
     "id": "v_black_beat",
     "kind": "black",
-    "durationMs": 1600,
+    "durationMs": 2400,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
-    "startMs": 174000
+    "startMs": 183500
    },
    {
     "id": "v_end_title",
     "kind": "title",
-    "durationMs": 4000,
+    "durationMs": 6000,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "textKey": "endTitle",
     "reveal": "finalWord",
-    "startMs": 175600
+    "startMs": 185900
    },
    {
     "id": "v_bonus_card",
@@ -975,12 +975,12 @@
     },
     "textKey": "bonusCard",
     "reveal": "cut",
-    "startMs": 179600
+    "startMs": 191900
    },
    {
     "id": "v_bonus_ask",
     "kind": "black",
-    "durationMs": 3600,
+    "durationMs": 4300,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -988,7 +988,7 @@
     "textKey": "question:bonus_interviewer",
     "textStyle": "question",
     "reveal": "cut",
-    "startMs": 181400
+    "startMs": 193700
    },
    {
     "id": "v_bonus_interviewer_1",
@@ -996,13 +996,13 @@
     "durationMs": 3300,
     "transitionIn": {
      "type": "fade",
-     "durationMs": 800
+     "durationMs": 1500
     },
     "assetId": "asset-bonus_interviewer",
     "sourceInMs": 3900,
     "sourceOutMs": 7200,
     "scale": 1,
-    "startMs": 184200
+    "startMs": 196500
    },
    {
     "id": "v_black_pause",
@@ -1012,7 +1012,7 @@
      "type": "cut",
      "durationMs": 0
     },
-    "startMs": 187500
+    "startMs": 199800
    },
    {
     "id": "v_dedication",
@@ -1026,7 +1026,7 @@
     "textStyle": "title",
     "reveal": "cut",
     "fadeOutMs": 2100,
-    "startMs": 191500
+    "startMs": 203800
    },
    {
     "id": "v_black_end",
@@ -1036,7 +1036,7 @@
      "type": "cut",
      "durationMs": 0
     },
-    "startMs": 195900
+    "startMs": 208200
    }
   ],
   "promptSegments": [
@@ -1044,7 +1044,7 @@
     "id": "p_longevity",
     "questionId": "longevity",
     "mode": "text-only",
-    "startMs": 22600,
+    "startMs": 23000,
     "durationMs": 3100,
     "captions": [
      {
@@ -1098,7 +1098,7 @@
     "id": "p_advice_for_young_people",
     "questionId": "advice_for_young_people",
     "mode": "text-only",
-    "startMs": 68900,
+    "startMs": 69300,
     "durationMs": 2800,
     "captions": [
      {
@@ -1147,7 +1147,7 @@
     "id": "p_meaning_of_group",
     "questionId": "meaning_of_group",
     "mode": "text-only",
-    "startMs": 100000,
+    "startMs": 100400,
     "durationMs": 3100,
     "dim": true,
     "captions": [
@@ -1204,7 +1204,7 @@
     "id": "s_identity",
     "questionId": "identity",
     "assetId": "asset-identity",
-    "startMs": 12100,
+    "startMs": 12500,
     "durationMs": 10300,
     "sourceInMs": 4000,
     "sourceOutMs": 14300,
@@ -1370,7 +1370,7 @@
     "id": "s_longevity_1",
     "questionId": "longevity",
     "assetId": "asset-longevity",
-    "startMs": 26000,
+    "startMs": 26400,
     "durationMs": 3000,
     "sourceInMs": 4000,
     "sourceOutMs": 7000,
@@ -1431,7 +1431,7 @@
     "id": "s_longevity_2",
     "questionId": "longevity",
     "assetId": "asset-longevity",
-    "startMs": 29300,
+    "startMs": 29700,
     "durationMs": 3900,
     "sourceInMs": 10400,
     "sourceOutMs": 14300,
@@ -1516,7 +1516,7 @@
     "id": "s_longevity_3",
     "questionId": "longevity",
     "assetId": "asset-longevity",
-    "startMs": 33500,
+    "startMs": 33900,
     "durationMs": 10000,
     "sourceInMs": 16800,
     "sourceOutMs": 26800,
@@ -1681,7 +1681,7 @@
     "id": "s_longevity_4",
     "questionId": "longevity",
     "assetId": "asset-longevity",
-    "startMs": 43800,
+    "startMs": 44200,
     "durationMs": 2700,
     "sourceInMs": 41800,
     "sourceOutMs": 44500,
@@ -1737,7 +1737,7 @@
     "id": "s_greatest_lesson_1",
     "questionId": "greatest_lesson",
     "assetId": "asset-greatest_lesson",
-    "startMs": 48200,
+    "startMs": 48600,
     "durationMs": 3000,
     "sourceInMs": 4000,
     "sourceOutMs": 7000,
@@ -1798,7 +1798,7 @@
     "id": "s_greatest_lesson_2",
     "questionId": "greatest_lesson",
     "assetId": "asset-greatest_lesson",
-    "startMs": 51500,
+    "startMs": 51900,
     "durationMs": 3900,
     "sourceInMs": 10400,
     "sourceOutMs": 14300,
@@ -1874,7 +1874,7 @@
     "id": "s_greatest_lesson_3",
     "questionId": "greatest_lesson",
     "assetId": "asset-greatest_lesson",
-    "startMs": 55700,
+    "startMs": 56100,
     "durationMs": 10000,
     "sourceInMs": 16800,
     "sourceOutMs": 26800,
@@ -2039,7 +2039,7 @@
     "id": "s_greatest_lesson_4",
     "questionId": "greatest_lesson",
     "assetId": "asset-greatest_lesson",
-    "startMs": 66000,
+    "startMs": 66400,
     "durationMs": 2700,
     "sourceInMs": 41800,
     "sourceOutMs": 44500,
@@ -2095,7 +2095,7 @@
     "id": "s_advice_for_young_people_1",
     "questionId": "advice_for_young_people",
     "assetId": "asset-advice_for_young_people",
-    "startMs": 72000,
+    "startMs": 72400,
     "durationMs": 3000,
     "sourceInMs": 4000,
     "sourceOutMs": 7000,
@@ -2156,7 +2156,7 @@
     "id": "s_advice_for_young_people_2",
     "questionId": "advice_for_young_people",
     "assetId": "asset-advice_for_young_people",
-    "startMs": 75300,
+    "startMs": 75700,
     "durationMs": 3900,
     "sourceInMs": 10400,
     "sourceOutMs": 14300,
@@ -2232,7 +2232,7 @@
     "id": "s_advice_for_young_people_3",
     "questionId": "advice_for_young_people",
     "assetId": "asset-advice_for_young_people",
-    "startMs": 79500,
+    "startMs": 79900,
     "durationMs": 10000,
     "sourceInMs": 16800,
     "sourceOutMs": 26800,
@@ -2388,7 +2388,7 @@
     "id": "s_advice_for_young_people_4",
     "questionId": "advice_for_young_people",
     "assetId": "asset-advice_for_young_people",
-    "startMs": 89800,
+    "startMs": 90200,
     "durationMs": 10000,
     "sourceInMs": 29300,
     "sourceOutMs": 39300,
@@ -2540,7 +2540,7 @@
     "id": "s_meaning_of_group_1",
     "questionId": "meaning_of_group",
     "assetId": "asset-meaning_of_group",
-    "startMs": 103400,
+    "startMs": 103800,
     "durationMs": 3000,
     "sourceInMs": 4000,
     "sourceOutMs": 7000,
@@ -2601,7 +2601,7 @@
     "id": "s_meaning_of_group_2",
     "questionId": "meaning_of_group",
     "assetId": "asset-meaning_of_group",
-    "startMs": 106700,
+    "startMs": 107100,
     "durationMs": 3900,
     "sourceInMs": 10400,
     "sourceOutMs": 14300,
@@ -2677,7 +2677,7 @@
     "id": "s_meaning_of_group_3",
     "questionId": "meaning_of_group",
     "assetId": "asset-meaning_of_group",
-    "startMs": 110900,
+    "startMs": 111300,
     "durationMs": 10000,
     "sourceInMs": 16800,
     "sourceOutMs": 26800,
@@ -2838,7 +2838,7 @@
     "id": "s_meaning_of_group_4",
     "questionId": "meaning_of_group",
     "assetId": "asset-meaning_of_group",
-    "startMs": 121200,
+    "startMs": 121600,
     "durationMs": 10000,
     "sourceInMs": 29300,
     "sourceOutMs": 39300,
@@ -2999,7 +2999,7 @@
     "id": "s_meaning_of_group_5",
     "questionId": "meaning_of_group",
     "assetId": "asset-meaning_of_group",
-    "startMs": 131500,
+    "startMs": 131900,
     "durationMs": 6200,
     "sourceInMs": 41800,
     "sourceOutMs": 48000,
@@ -3111,7 +3111,7 @@
     "id": "s_meaning_of_group_6",
     "questionId": "meaning_of_group",
     "assetId": "asset-meaning_of_group",
-    "startMs": 138000,
+    "startMs": 138400,
     "durationMs": 10300,
     "sourceInMs": 54300,
     "sourceOutMs": 64600,
@@ -3283,7 +3283,7 @@
     "id": "s_meaning_of_group_7",
     "questionId": "meaning_of_group",
     "assetId": "asset-meaning_of_group",
-    "startMs": 148600,
+    "startMs": 149000,
     "durationMs": 10000,
     "sourceInMs": 67100,
     "sourceOutMs": 77100,
@@ -3435,7 +3435,7 @@
     "id": "s_bonus_interviewer",
     "questionId": "bonus_interviewer",
     "assetId": "asset-bonus_interviewer",
-    "startMs": 184300,
+    "startMs": 196600,
     "durationMs": 3000,
     "sourceInMs": 4000,
     "sourceOutMs": 7000,
