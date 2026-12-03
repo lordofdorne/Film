@@ -32,6 +32,7 @@ export const QuestionPrompt = ({
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       {darkness > 0 && <AbsoluteFill style={{ backgroundColor: "#000", opacity: darkness }} />}
+      {segment.hideText !== true && (
       <AbsoluteFill
         style={{
           alignItems: "center",
@@ -49,6 +50,7 @@ export const QuestionPrompt = ({
           frameWidth={frameWidth}
         />
       </AbsoluteFill>
+      )}
     </AbsoluteFill>
   );
 };

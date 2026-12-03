@@ -15,6 +15,12 @@ const basePrompt = {
    * dark and how long).
    */
   dim: z.boolean().optional(),
+  /**
+   * The words are already on screen on a card, so this prompt brings only
+   * the ask's sound (and its dip, if any). Without it a heard question over
+   * a question card would be written twice.
+   */
+  hideText: z.boolean().optional(),
 };
 
 /** A question shown on screen without an interviewer recording. */

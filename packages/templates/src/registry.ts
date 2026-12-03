@@ -2,6 +2,7 @@ import { getFormat } from "@film/formats";
 import { resolveTrack } from "@film/music";
 import { REQUIRED_SUBJECT_FIELDS } from "./interpolate.js";
 import { LIFE_ADVICE_V1 } from "./life-advice/v1.js";
+import { LIFE_ADVICE_V2 } from "./life-advice/v2.js";
 import { validTakeLength } from "./take.js";
 import type { Template } from "./types.js";
 
@@ -11,10 +12,16 @@ import type { Template } from "./types.js";
  * which is why this is a map of maps rather than a map of latest.
  */
 export const TEMPLATE_REGISTRY = {
-  "life-advice": { 1: LIFE_ADVICE_V1 },
+  "life-advice": { 1: LIFE_ADVICE_V1, 2: LIFE_ADVICE_V2 },
 } as const satisfies Record<string, Record<number, Template>>;
 
 export type TemplateId = keyof typeof TEMPLATE_REGISTRY;
+
+/** The version the chooser offers: the newest that is not a draft. */
+export const offeredTemplate = (versions: Readonly<Record<number, Template>>): Template | undefined =>
+  Object.values(versions)
+    .filter((t) => t.draft !== true)
+    .sort((a, b) => b.version - a.version)[0];
 
 export const getTemplate = (id: string, version: number): Template => {
   const versions = (TEMPLATE_REGISTRY as Record<string, Record<number, Template> | undefined>)[id];

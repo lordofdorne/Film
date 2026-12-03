@@ -30,6 +30,7 @@ export const ISSUE_CODES = [
   "OVERLAY_TEXT_COLLISION",
   "TRANSITION_NOT_ALLOWED",
   "CARRY_INVALID",
+  "FADE_OUT_TOO_LONG",
   "KEY_LINE_INVALID",
 
   // question-prompt timeline
