@@ -6,11 +6,13 @@ import { grid, gridDown, normalise } from "./toolkit.js";
  * Which of somebody's words go on screen: the lines captioned, and the few
  * lines lifted out as highlights (spec §5 and rules 7-8 of the reference).
  *
- * Chosen here by rules — short whole sentences, the words that carry the most
- * weight, the end of a thought rather than its run-up. A cheap model will
- * choose better from the same transcript (Block 5b); these rules stay as what
- * every film falls back to when it is not there or does not answer. The
- * rules read only words and their times, never a person's details.
+ * Chosen by rules — short whole sentences, the words that carry the most
+ * weight, the end of a thought rather than its run-up — unless a model has
+ * already chosen from the transcript (Block 5b). Its lines arrive as quotes;
+ * `findQuote` places them in the captions, and they go first in each picker,
+ * held to the same limits as the rules' own. Whatever does not fit falls
+ * back to the rules. The rules read only words and their times, never a
+ * person's details.
  */
 
 /** A range of a speech segment's captions, inclusive. */
@@ -60,6 +62,21 @@ const weightOf = (text: string): number => {
   const w = normalise(text);
   if (WEIGHTY.has(w)) return 3;
   return isContent(text) ? 1 : 0;
+};
+
+/**
+ * Where a quoted line is in the captions, or nothing. Matched word by word,
+ * ignoring case and punctuation, so a model's tidy quote still finds
+ * whisper's words. The first place it is said wins.
+ */
+export const findQuote = (captions: readonly WordCaption[], quote: string): WordRange | undefined => {
+  const want = quote.split(/\s+/).map(normalise).filter((w) => w.length > 0);
+  if (want.length === 0) return undefined;
+  const have = captions.map((c) => normalise(c.text));
+  for (let i = 0; i + want.length <= have.length; i += 1) {
+    if (want.every((w, k) => have[i + k] === w)) return { startWord: i, endWord: i + want.length - 1 };
+  }
+  return undefined;
 };
 
 /** The captions' sentences, as word ranges; a last unfinished one counts too. */
@@ -121,19 +138,27 @@ export const pickKeyLines = (
   captions: readonly WordCaption[],
   share: number,
   avoid: readonly WordRange[] = [],
+  preferred: readonly WordRange[] = [],
 ): WordRange[] => {
   if (captions.length === 0 || share <= 0) return [];
   const speechMs = spanMs(captions, { startWord: 0, endWord: captions.length - 1 });
   const target = speechMs * share;
-  const candidates = linesOf(captions, 14)
+  // A model's lines first, in its order; then the rules' best. A line too
+  // short to read as a caption, or too long to hold one, is not taken.
+  const chosen = preferred
+    .filter((r) => r.endWord - r.startWord + 1 >= 2 && r.endWord - r.startWord + 1 <= 20 && !overlapsAny(r, avoid))
+    .map((r) => ({ r }));
+  const ruled = linesOf(captions, 14)
     .filter((r) => r.endWord - r.startWord + 1 >= 3 && !overlapsAny(r, avoid))
     .map((r) => ({ r, score: lineScore(captions, r, 8) }))
     .sort((a, b) => b.score - a.score || a.r.startWord - b.r.startWord);
+  const candidates = [...chosen, ...ruled];
 
   const picked: WordRange[] = [];
   let covered = 0;
   for (const { r } of candidates) {
     if (covered >= target) break;
+    if (overlapsAny(r, picked)) continue;
     // Not far past the share: a line that would overshoot it is skipped for a
     // shorter one, unless it is the only line this stretch would get.
     const ms = spanMs(captions, r);
@@ -154,6 +179,9 @@ const SHAPE: Record<HighlightTreatment, { min: number; max: number; ideal: numbe
   sideBarLetters: { min: 1, max: 3, ideal: 2, maxChars: 30 },
   capsBand: { min: 2, max: 6, ideal: 4, maxChars: 32 },
 };
+
+/** What a model's line scores: above any line the rules score, less its rank. */
+const CHOSEN_SCORE = 50;
 
 /** How long a highlight stays after its last word is said, so it can be read. */
 const TAIL_MS = 600;
@@ -176,8 +204,53 @@ export const pickHighlight = (
   segmentMs: number,
   treatment: HighlightTreatment,
   avoid: readonly WordRange[] = [],
+  preferred: readonly WordRange[] = [],
 ): PickedHighlight | undefined => {
   const shape = SHAPE[treatment];
+
+  /** The window for one range, if it fits the treatment and the segment. */
+  const fit = (r: WordRange): Omit<PickedHighlight, "score"> | undefined => {
+    if (r.startWord < 0 || r.endWord >= captions.length || r.endWord < r.startWord) return undefined;
+    if (overlapsAny(r, avoid)) return undefined;
+    const words = captions.slice(r.startWord, r.endWord + 1);
+    const first = words[0];
+    const last = words.at(-1);
+    if (first === undefined || last === undefined) return undefined;
+    if (words.length < shape.min || words.length > shape.max) return undefined;
+    if (words.map((w) => w.text).join(" ").length > shape.maxChars) return undefined;
+    // A highlight should not end on a word that leans on the next one.
+    if (treatment !== "word" && !isContent(last.text)) return undefined;
+    if (treatment === "word" && !isContent(first.text)) return undefined;
+
+    const startMs = gridDown(first.startMs);
+    const end = Math.min(gridDown(segmentMs), grid(Math.max(last.endMs + TAIL_MS, startMs + MIN_UP_MS)));
+    const durationMs = Math.min(end - startMs, MAX_UP_MS);
+    if (durationMs < 800) return undefined;
+    // The reveal treatments must reach their last word while still up.
+    if ((treatment === "build" || treatment === "sideBarLetters") && last.startMs >= startMs + durationMs) return undefined;
+    if (last.endMs - first.startMs > MAX_UP_MS) return undefined;
+    return { treatment, startWord: r.startWord, endWord: r.endWord, startMs, durationMs };
+  };
+
+  /**
+   * A model's lines first, in its order. A line longer than the treatment
+   * carries is cut to its end — where the thought lands — or failing that
+   * its start. The first that fits wins, scored above anything the rules
+   * would score, so a chosen line beats a ruled one in another stretch.
+   */
+  for (const [rank, p] of preferred.entries()) {
+    const length = p.endWord - p.startWord + 1;
+    const tries: WordRange[] = [p];
+    for (let n = Math.min(shape.max, length - 1); n >= shape.min; n -= 1) {
+      tries.push({ startWord: p.endWord - n + 1, endWord: p.endWord });
+      tries.push({ startWord: p.startWord, endWord: p.startWord + n - 1 });
+    }
+    for (const r of tries) {
+      const h = fit(r);
+      if (h !== undefined) return { ...h, score: CHOSEN_SCORE - rank };
+    }
+  }
+
   const ranges: WordRange[] = [];
   if (treatment === "word") {
     captions.forEach((c, i) => {
@@ -195,30 +268,17 @@ export const pickHighlight = (
 
   let best: PickedHighlight | undefined;
   for (const r of ranges) {
-    if (overlapsAny(r, avoid)) continue;
+    const h = fit(r);
+    if (h === undefined) continue;
     const words = captions.slice(r.startWord, r.endWord + 1);
     const first = words[0];
     const last = words.at(-1);
     if (first === undefined || last === undefined) continue;
-    if (words.map((w) => w.text).join(" ").length > shape.maxChars) continue;
-    // A highlight should not end on a word that leans on the next one.
-    if (treatment !== "word" && !isContent(last.text)) continue;
-
-    const startMs = gridDown(first.startMs);
-    const end = Math.min(gridDown(segmentMs), grid(Math.max(last.endMs + TAIL_MS, startMs + MIN_UP_MS)));
-    const durationMs = Math.min(end - startMs, MAX_UP_MS);
-    if (durationMs < 800) continue;
-    // The reveal treatments must reach their last word while still up.
-    if ((treatment === "build" || treatment === "sideBarLetters") && last.startMs >= startMs + durationMs) continue;
-    if (last.endMs - first.startMs > MAX_UP_MS) continue;
-
     const score =
       treatment === "word"
         ? weightOf(first.text) * 2 + Math.min(normalise(first.text).length, 9) * 0.2
         : lineScore(captions, r, shape.ideal) + (ENDS_SENTENCE.test(last.text) ? 1 : 0);
-    if (best === undefined || score > best.score) {
-      best = { treatment, startWord: r.startWord, endWord: r.endWord, startMs, durationMs, score };
-    }
+    if (best === undefined || score > best.score) best = { ...h, score };
   }
   return best;
 };

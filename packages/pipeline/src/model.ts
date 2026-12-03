@@ -96,6 +96,20 @@ export const AssetSelectionSchema = z
       })
       .strict()
       .optional(),
+    /**
+     * The lines a model chose to put on screen, quoted from `spoken` —
+     * written by transcribe since Block 5b, beside the words they come from.
+     * Absent when no model answered; the editor then chooses by rules.
+     */
+    lines: z
+      .object({
+        highlights: z.array(z.string().min(1)),
+        word: z.string().min(1).optional(),
+        keyLines: z.array(z.string().min(1)),
+        model: z.string().min(1),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

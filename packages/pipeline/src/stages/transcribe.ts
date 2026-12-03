@@ -2,13 +2,15 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { eq } from "drizzle-orm";
-import { assets, hashInputs, type StageIdentity } from "@film/db";
+import { assets, hashInputs, projects, type StageIdentity } from "@film/db";
+import { getTemplate } from "@film/templates";
 import { objectKey } from "@film/storage";
 
 import { extractSpeechAudio, transcribeAudio, type Transcript } from "../media/whisper.js";
 import { permanent } from "../runtime/errors.js";
 import type { StageContext } from "../runtime/runStage.js";
 import { AssetSelectionSchema, type AssetRow } from "../model.js";
+import { chooseLines, choosesLines, LINES_MODEL, type ChosenLines } from "../select/chooseLines.js";
 
 /**
  * The recipe's version, in the input hash.
@@ -130,6 +132,8 @@ export const runTranscribe = async (ctx: StageContext): Promise<string | null> =
     contentType: "application/json",
   });
 
+  const lines = await pickLines(ctx, row.projectId, row.questionId, transcript.text);
+
   await ctx.db
     .update(assets)
     .set({
@@ -138,6 +142,7 @@ export const runTranscribe = async (ctx: StageContext): Promise<string | null> =
         spoken: transcript.text,
         // Only when every word has one: a partial list would mismatch `spoken`.
         ...(transcript.words.length > 0 ? { words: transcript.words } : {}),
+        ...(lines === undefined ? {} : { lines: { ...lines, model: LINES_MODEL } }),
       },
     })
     .where(eq(assets.id, row.id));
@@ -149,4 +154,44 @@ export const runTranscribe = async (ctx: StageContext): Promise<string | null> =
   );
 
   return hashInputs({ text: transcript.text });
+};
+
+/**
+ * Which of the words go on screen, chosen by a cheap model (Block 5b) — only
+ * for a template whose editor puts lines on screen, and never at the cost of
+ * the transcript: whatever goes wrong is logged and the editor's rules choose.
+ * Not in this stage's input hash on purpose: picks are a nicety, and a film
+ * must not re-transcribe because a model was swapped.
+ */
+const pickLines = async (
+  ctx: StageContext,
+  projectId: string,
+  questionId: string | null,
+  spoken: string,
+): Promise<ChosenLines | undefined> => {
+  if (!choosesLines() || questionId === null) return undefined;
+  const found = await ctx.db
+    .select({ templateId: projects.templateId, templateVersion: projects.templateVersion })
+    .from(projects)
+    .where(eq(projects.id, projectId))
+    .limit(1);
+  const project = found[0];
+  if (project === undefined) return undefined;
+  const template = getTemplate(project.templateId, project.templateVersion);
+  if (template.styling.captionPolicy !== "key-lines") return undefined;
+  const spec = template.questions.find((q) => q.id === questionId)?.text;
+  if (spec === undefined) return undefined;
+  const question = typeof spec === "string" ? spec : spec.default;
+
+  const result = await chooseLines({ question, spoken }, { signal: ctx.signal });
+  if (!result.ok) {
+    await ctx.log.warn(`no lines chosen (${result.reason}); the editor's rules will choose`);
+    return undefined;
+  }
+  await ctx.log.info(
+    `${LINES_MODEL} chose ${String(result.lines.highlights.length)} highlight line(s), ` +
+      `${String(result.lines.keyLines.length)} caption line(s)` +
+      (result.dropped > 0 ? `; ${String(result.dropped)} not found in the words and dropped` : ""),
+  );
+  return result.lines;
 };
