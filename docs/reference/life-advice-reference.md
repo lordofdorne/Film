@@ -276,13 +276,15 @@ guessed. Only what they *said* is chosen.
 | Text that carries from black over a fade-up | **built (Block 2):** `carryMs` on a title or black card keeps its text up over what follows; never over another card |
 | Words spread across a measure; last word delayed | **built (Block 2):** the template's `spread` lays a line across a measure that grows with its words; the `finalWord` reveal and exit; `cut` for hard-on cards |
 | Highlight A (build in time with speech), B (one word), C (side bar), D (caps band, widening tracking) | **built (Block 3):** `highlights` on a speech segment (`build`, `word`, `sideBar`, `sideBarLetters`, `capsBand`), timed from the words; on-black ones draw their own black, captions step aside; at most 6 of 0.8–5 s. The editor places them, on the tightest framing, in Blocks 4–5 |
-| Photo flicker-in, glow vignette, punch-in cut | **flicker and glow built (Block 1)** in the renderer and the EDL; the editor starts using them, and the punch-in cut, in Block 5 |
+| Photo flicker-in, glow vignette, punch-in cut | **built (Block 1, used Block 5):** life-advice@2's early photograph flickers in over the identity take with its glow; the punch-in is the cover planner's reframing (Block 4) |
 | Trims hidden by cover first, then a framing change (§12) | **built (Block 4):** `planCoverage` lays an answer's b-roll or photo over its trims, reframes the rest (1.0 and a tighter crop moved sideways: 1.08 at 1080p, 1.25 at 4K), allows one jump cut only on a sentence end, breaks holds over 8 s; the tightest step (1.15 / 1.5) is kept for emphasis, moved away from a side bar. Validator warns past 1.15× enlargement |
 | Question dip (picture darkened under text) | **built (Block 2):** `dim` on a question prompt |
 | Interviewer audio from the same take | **built in the editor (Block 4):** with `interviewer: "asking"` the ask is found at the start of the take by its wording (`findAsk`) and heard over the subject listening; otherwise the question goes on screen. Capture asks the question in Block 6 |
 | Candid open and keepsake with their own sound | **built (Block 4):** `sound` on a b-roll segment, never over a voice (CLIP_SOUND_OVER_SPEECH); the music ducks under it. The editor gives it to the candid open and a keepsake clip, each on a cut |
-| Captions on key lines only | **drawn (Block 2):** `keyLines` on speech and the `key-lines` policy; the editor marks lines in Block 5 |
-| Choosing highlight and caption lines | nothing chooses (the `select` decision) |
+| Captions on key lines only | **built (Blocks 2, 5):** `keyLines` on speech and the `key-lines` policy; life-advice@2 marks about a third of each answer (`captionShare`) |
+| Choosing highlight and caption lines | **rules built (Block 5):** `pickHighlight` and `pickKeyLines` (packages/editors/src/lines.ts) choose short whole lines with weighty words, never the question's moment, never two highlights crowding one moment. Claude Haiku 5.5 choosing from the transcript, with these rules as its fallback, is Block 5b |
+| The end sequence (rules 11–12) | **built (Block 5):** a photo shown whole and small on black (`onBlack`) for the callback, a segment fading out on its own (`fadeOutMs`) for the callback and the dedication, the bonus card and the ask over black, 4 s of black before the dedication; a prompt can be heard over a card that shows its words (`hideText`) |
+| Rules 1–12 in one editor | **built (Block 5):** the `life-advice-2` editor cuts life-advice@2 (a draft, offered once Block 6 builds its capture). Many short b-roll excerpts cut from one gathering and spread through each answer by the planner |
 
 ---
 
