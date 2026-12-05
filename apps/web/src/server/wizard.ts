@@ -6,7 +6,7 @@ import {
   type WizardStop,
 } from "@film/templates";
 
-import type { ChapterSegment } from "../ui/index.js";
+import type { ChapterSegment } from "../ui/index";
 
 /**
  * The wizard's map, for the screens: hrefs, progress and time left, worked out

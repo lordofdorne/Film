@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { submitDetail } from "../../../../../../src/server/captureActions.js";
-import type { StepView } from "../../../../../../src/server/capture.js";
-import { usePrefetchNext } from "../../usePrefetchNext.js";
-import { Button, Chip, Icon, Tip } from "../../../../../../src/ui/index.js";
-import { startNavigation, stopNavigation, useNavigate } from "../../../../../NavProgress.js";
+import { submitDetail } from "../../../../../../src/server/captureActions";
+import type { StepView } from "../../../../../../src/server/capture";
+import { usePrefetchNext } from "../../usePrefetchNext";
+import { Button, Chip, Icon, Tip } from "../../../../../../src/ui/index";
+import { startNavigation, stopNavigation, useNavigate } from "../../../../../NavProgress";
 
 /**
  * A typed answer, dressed exactly like a capture: the ask, the coaching, one

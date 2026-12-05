@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { authConfigured, sessionClaims } from "../../../src/server/auth.js";
-import { AuthShell } from "../../AuthShell.js";
-import { NewPasswordForm } from "./NewPasswordForm.js";
+import { authConfigured, sessionClaims } from "../../../src/server/auth";
+import { AuthShell } from "../../AuthShell";
+import { NewPasswordForm } from "./NewPasswordForm";
 
 /**
  * Choosing a password, for somebody who already has an address here.

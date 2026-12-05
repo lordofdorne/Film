@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { PRODUCT_LINE, PRODUCT_NAME } from "../src/product.js";
-import { Logo } from "../src/ui/index.js";
+import { PRODUCT_LINE, PRODUCT_NAME } from "../src/product";
+import { Logo } from "../src/ui/index";
 
 /** Quiet, and the same everywhere outside the wizard. */
 export const SiteFooter = () => (

@@ -4,11 +4,11 @@ import type { FilmProps } from "@film/render/composition";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
-import { approveEdlVersion } from "../../../src/server/actions.js";
-import type { AssetWarning, ProjectSummary } from "../../../src/server/project.js";
-import { Button, Chip, Icon, Notice, Skeleton } from "../../../src/ui/index.js";
-import { DeleteFilmButton } from "./DeleteFilmButton.js";
-import { FittedAnswers } from "./FittedAnswers.js";
+import { approveEdlVersion } from "../../../src/server/actions";
+import type { AssetWarning, ProjectSummary } from "../../../src/server/project";
+import { Button, Chip, Icon, Notice, Skeleton } from "../../../src/ui/index";
+import { DeleteFilmButton } from "./DeleteFilmButton";
+import { FittedAnswers } from "./FittedAnswers";
 
 /**
  * The player, fetched only when there is a film to play.
@@ -22,7 +22,7 @@ import { FittedAnswers } from "./FittedAnswers.js";
  * `ssr: false` because the player measures its container and starts a
  * timeline: there is nothing useful to render on the server.
  */
-const FilmPlayer = dynamic(() => import("./FilmPlayer.js").then((m) => m.FilmPlayer), {
+const FilmPlayer = dynamic(() => import("./FilmPlayer").then((m) => m.FilmPlayer), {
   ssr: false,
   loading: () => <Skeleton height="100%" className="player-frame__placeholder" />,
 });

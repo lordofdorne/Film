@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { authConfigured, supabase } from "./auth.js";
+import { authConfigured, supabase } from "./auth";
 
 /**
  * Signing out. Signing in and making an account are in passwordActions — an

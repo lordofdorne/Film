@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Button, Icon } from "../src/ui/index.js";
+import { Button, Icon } from "../src/ui/index";
 
 export const metadata = { title: "Not found" };
 

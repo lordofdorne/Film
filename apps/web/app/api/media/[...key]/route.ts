@@ -2,8 +2,8 @@ import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { LocalObjectStore } from "@film/storage";
-import { accessToProject } from "../../../../src/server/auth.js";
-import { store } from "../../../../src/server/project.js";
+import { accessToProject } from "../../../../src/server/auth";
+import { store } from "../../../../src/server/project";
 
 /**
  * Development-only media route.

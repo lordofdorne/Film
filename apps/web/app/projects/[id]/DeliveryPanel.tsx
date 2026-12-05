@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import type { DeliveryState } from "../../../src/server/project.js";
-import { Button, Icon, Notice, Working } from "../../../src/ui/index.js";
+import type { DeliveryState } from "../../../src/server/project";
+import { Button, Icon, Notice, Working } from "../../../src/ui/index";
 
 /** A render takes minutes; this is often enough to feel immediate. */
 const POLL_MS = 6_000;

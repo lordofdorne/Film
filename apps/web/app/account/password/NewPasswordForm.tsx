@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { chooseNewPassword } from "../../../src/server/passwordActions.js";
-import { Button, Notice, TextField } from "../../../src/ui/index.js";
+import { chooseNewPassword } from "../../../src/server/passwordActions";
+import { Button, Notice, TextField } from "../../../src/ui/index";
 
 /**
  * One field, because the second one — "confirm your password" — catches typos

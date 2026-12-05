@@ -1,7 +1,7 @@
 import { memo } from "react";
 
-import type { FittedNote } from "../../../src/server/project.js";
-import { Disclosure } from "../../../src/ui/index.js";
+import type { FittedNote } from "../../../src/server/project";
+import { Disclosure } from "../../../src/ui/index";
 
 /**
  * How the answers were fitted, beside the preview: which ones lost words to

@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 
-import { guardedWalkthrough } from "../../../../src/server/capture.js";
-import { frameMapOf } from "../../../../src/server/wizard.js";
-import { WizardFrame } from "../WizardFrame.js";
+import { guardedWalkthrough } from "../../../../src/server/capture";
+import { frameMapOf } from "../../../../src/server/wizard";
+import { WizardFrame } from "../WizardFrame";
 
 /**
  * The wizard's frame, held still while its screens change.

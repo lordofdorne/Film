@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { PRODUCT_NAME } from "../src/product.js";
-import { authConfigured, sessionClaims } from "../src/server/auth.js";
-import { Avatar, Button, Logo } from "../src/ui/index.js";
+import { PRODUCT_NAME } from "../src/product";
+import { authConfigured, sessionClaims } from "../src/server/auth";
+import { Avatar, Button, Logo } from "../src/ui/index";
 
 /**
  * The same header on every page outside the wizard: the name, going home, and

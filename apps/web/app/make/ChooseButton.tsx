@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 
-import { startNavigation, stopNavigation } from "../NavProgress.js";
-import { chooseFilm, type StartResult } from "../../src/server/captureActions.js";
-import { Button, Icon, Notice } from "../../src/ui/index.js";
+import { startNavigation, stopNavigation } from "../NavProgress";
+import { chooseFilm, type StartResult } from "../../src/server/captureActions";
+import { Button, Icon, Notice } from "../../src/ui/index";
 
 /**
  * One press creates the project and lands on its hub. A client component only

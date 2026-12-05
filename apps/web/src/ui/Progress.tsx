@@ -1,4 +1,4 @@
-import { cx } from "./cx.js";
+import { cx } from "./cx";
 
 /**
  * Progress drawn as the walk-through's chapters, each segment as wide as its

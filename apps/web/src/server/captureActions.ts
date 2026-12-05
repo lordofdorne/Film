@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { accessToProject, authConfigured, currentUser, ensureUser } from "./auth.js";
-import { retryFilm } from "./project.js";
-import { nextHref } from "./wizard.js";
+import { accessToProject, authConfigured, currentUser, ensureUser } from "./auth";
+import { retryFilm } from "./project";
+import { nextHref } from "./wizard";
 import {
   completeUpload,
   createProjectFor,
@@ -16,7 +16,7 @@ import {
   saveDetailFor,
   startTheFilmFor,
   type Mint,
-} from "./capture.js";
+} from "./capture";
 
 /**
  * The walk-through's server actions.

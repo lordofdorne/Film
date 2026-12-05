@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 
-import { discardStep } from "../../../../../../src/server/captureActions.js";
+import { discardStep } from "../../../../../../src/server/captureActions";
 import {
   clock,
   reviewTake,
@@ -15,11 +15,11 @@ import {
   type TakeLength,
 } from "@film/templates/take";
 
-import type { StepView } from "../../../../../../src/server/capture.js";
-import { useCamera, useUpload, useUploads, type UploadState } from "../../../CaptureProvider.js";
-import { useMeters } from "../../../useMeters.js";
-import { usePrefetchNext } from "../../usePrefetchNext.js";
-import { Button, Chip, Icon, Tip } from "../../../../../../src/ui/index.js";
+import type { StepView } from "../../../../../../src/server/capture";
+import { useCamera, useUpload, useUploads, type UploadState } from "../../../CaptureProvider";
+import { useMeters } from "../../../useMeters";
+import { usePrefetchNext } from "../../usePrefetchNext";
+import { Button, Chip, Icon, Tip } from "../../../../../../src/ui/index";
 
 /**
  * One capture, one screen of the wizard: record it, look at it, do it again,

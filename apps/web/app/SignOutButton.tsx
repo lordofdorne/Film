@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 
-import { signOut } from "../src/server/authActions.js";
-import { Button } from "../src/ui/index.js";
+import { signOut } from "../src/server/authActions";
+import { Button } from "../src/ui/index";
 
 export const SignOutButton = ({ block = false }: { readonly block?: boolean }) => {
   const [pending, startTransition] = useTransition();

@@ -1,4 +1,4 @@
-import { Logo } from "../src/ui/index.js";
+import { Logo } from "../src/ui/index";
 
 /**
  * The frame every account screen shares: one centred column, the mark, a

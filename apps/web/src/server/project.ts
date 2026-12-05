@@ -29,7 +29,7 @@ import { AssetSelectionSchema, buildManifest, isMusicBed, qcOf } from "@film/pip
 import { storeFromEnv, usingLocalStore, type ObjectStore } from "@film/storage";
 import { getTemplate, resolveCaptureSteps, type SubjectData } from "@film/templates";
 
-import { wordedWarning } from "./capture.js";
+import { wordedWarning } from "./capture";
 // From "./props", not "./composition".
 //
 // The composition entry pulls in React and Remotion, and importing it for a
@@ -38,7 +38,7 @@ import { wordedWarning } from "./capture.js";
 // on a missing createContext. The props builder needs none of that.
 import { buildProjectProps } from "@film/render/props";
 import type { FilmProps } from "@film/render/composition";
-import { webDb } from "./db.js";
+import { webDb } from "./db";
 
 /**
  * The browser never talks to Postgres.

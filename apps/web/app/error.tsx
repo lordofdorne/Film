@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { Button, Icon } from "../src/ui/index.js";
+import { Button, Icon } from "../src/ui/index";
 
 /**
  * Something broke while drawing a page. Said plainly, with the one thing that

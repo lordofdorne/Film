@@ -1,10 +1,10 @@
 import Link from "next/link";
 
-import { FAQ, HOW_IT_WORKS, PRODUCT_BLURB, PRODUCT_SUB } from "../../src/product.js";
-import { authConfigured, currentUser, sessionClaims } from "../../src/server/auth.js";
-import { loadWalkthroughView, thumbnailUrl } from "../../src/server/capture.js";
-import { listProjects, type FilmListing } from "../../src/server/project.js";
-import { progressOf } from "../../src/server/wizard.js";
+import { FAQ, HOW_IT_WORKS, PRODUCT_BLURB, PRODUCT_SUB } from "../../src/product";
+import { authConfigured, currentUser, sessionClaims } from "../../src/server/auth";
+import { loadWalkthroughView, thumbnailUrl } from "../../src/server/capture";
+import { listProjects, type FilmListing } from "../../src/server/project";
+import { progressOf } from "../../src/server/wizard";
 import {
   Button,
   Card,
@@ -14,7 +14,7 @@ import {
   Icon,
   Notice,
   type IconName,
-} from "../../src/ui/index.js";
+} from "../../src/ui/index";
 
 /**
  * Films first when there are films; what this is, for anybody who might still

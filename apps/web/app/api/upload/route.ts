@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { store } from "../../../src/server/project.js";
-import { verifyLocalUpload } from "../../../src/server/capture.js";
+import { store } from "../../../src/server/project";
+import { verifyLocalUpload } from "../../../src/server/capture";
 
 /**
  * Development-only upload route — the mirror of /api/media.

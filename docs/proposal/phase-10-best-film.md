@@ -46,6 +46,22 @@ product's.
 - Try Turbopack for `pnpm web`. It was blocked in October by the repo's `.js`
   import spelling. Worth one more attempt with `turbopack.resolveExtensions`;
   if it works, the dev server gets several times faster too.
+  **Done (Block 7):** `resolveExtensions` cannot map `.js` onto `.ts`, so the
+  web app's own relative imports dropped the extension (it is only ever run by
+  Next; the packages keep theirs). Measured cold on 2026-12-04, first-visit
+  compiles over the `pnpm perf` walk:
+
+  | Page | webpack | Turbopack |
+  |---|---|---|
+  | middleware | 584 ms | 202 ms |
+  | /make | 3.9 s | 1.97 s |
+  | chapter intro | 874 ms | 378 ms |
+  | step | 365 ms | 302 ms |
+  | overview | 1,114 ms | 944 ms |
+  | home | 354 ms | 264 ms |
+
+  Warm, the two are the same: ~15 ms to feedback, 65–415 ms to the next
+  heading. Production builds stay on webpack.
 - Not yet measured: a real phone over Wi-Fi, covering camera start, the first
   take and upload. The next round of speed work comes from that measurement,
   not from guessing.
@@ -229,8 +245,8 @@ it against the spec's numbers.*
 | 4 | *(merged #48)* **One-phone coverage and sound:** trims placed under cover (b-roll, photo, highlight) first, then a framing change (≈1.15× at 1080p), jump cuts only on sentence boundaries; the tightest framing kept for highlights; candid open and keepsake with their own sound; the ask heard when someone asks, on screen when they film alone; bed ~10 dB under, in at the title, out with the dedication | §7, §12 | medium |
 | 5 | *(merged #49)* **The editor:** rules 1–12, end sequence included (callback, lingering last word, bonus ask over black, the black pause before the dedication). life-advice@2 as a draft template with its own editor; highlights and key lines chosen by rules | §8 | medium |
 | 5b | *(merged #50)* **`select` with Claude Haiku 5.5:** chooses the highlight and key caption lines from the transcript, once per take right after transcription, stored with the words; the editor places the quotes and the Block 5 rules fill in wherever a pick is missing or does not fit | §9 | small |
-| 6 | *(built: PR on block6/capture)* **life-advice@2 capture:** the asks in §10, follow-ups, the instant post-take review, a setup check that teaches the look, clip countdown, honest length. life-advice@2 is no longer a draft: the chooser offers it | §10 | medium |
-| 7 | Speed: Turbopack attempt, staging deploy, real-phone measurement | — | small → medium |
+| 6 | *(merged #51)* **life-advice@2 capture:** the asks in §10, follow-ups, the instant post-take review, a setup check that teaches the look, clip countdown, honest length. life-advice@2 is no longer a draft: the chooser offers it | §10 | medium |
+| 7 | Speed: Turbopack attempt, staging deploy, real-phone measurement. *(Turbopack built: PR on block7/speed. `pnpm web` runs on it; first visits compile in about half the time, 4.3 s against 8.8 s over the wizard walk; warm taps unchanged at ~15 ms feedback. Staging and the phone measurement wait on a hosting decision.)* | — | small → medium |
 
 Each block ends with a render measured by the harness, set beside v6 and
 beside the reference.

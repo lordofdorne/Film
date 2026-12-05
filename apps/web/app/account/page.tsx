@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { authConfigured, currentUser, sessionClaims } from "../../src/server/auth.js";
-import { listProjects } from "../../src/server/project.js";
-import { Avatar, Button, Icon } from "../../src/ui/index.js";
-import { AuthShell } from "../AuthShell.js";
-import { SignOutButton } from "../SignOutButton.js";
+import { authConfigured, currentUser, sessionClaims } from "../../src/server/auth";
+import { listProjects } from "../../src/server/project";
+import { Avatar, Button, Icon } from "../../src/ui/index";
+import { AuthShell } from "../AuthShell";
+import { SignOutButton } from "../SignOutButton";
 
 export const metadata = { title: "Your account" };
 

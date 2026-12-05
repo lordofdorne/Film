@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { SetupCheck as SetupCheckData } from "@film/templates";
 
-import { Button, Icon } from "../../../../../../src/ui/index.js";
-import { useCamera } from "../../../CaptureProvider.js";
-import { useMeters, type LightVerdict } from "../../../useMeters.js";
+import { Button, Icon } from "../../../../../../src/ui/index";
+import { useCamera } from "../../../CaptureProvider";
+import { useMeters, type LightVerdict } from "../../../useMeters";
 
 /**
  * Two minutes before the first question: the camera on, with the outline

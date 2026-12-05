@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { tryAgain } from "../../../src/server/captureActions.js";
-import { Button, Notice } from "../../../src/ui/index.js";
+import { tryAgain } from "../../../src/server/captureActions";
+import { Button, Notice } from "../../../src/ui/index";
 
 /**
  * The one thing a person could not do about a film that would not finish.

@@ -1,4 +1,4 @@
-import { Skeleton } from "../../src/ui/index.js";
+import { Skeleton } from "../../src/ui/index";
 
 /**
  * Home, on its way: the shape of the film list, so a tap on the logo or on

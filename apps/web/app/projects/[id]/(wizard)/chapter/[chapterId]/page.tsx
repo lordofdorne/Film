@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { guardedWalkthrough } from "../../../../../../src/server/capture.js";
+import { guardedWalkthrough } from "../../../../../../src/server/capture";
 import {
   beginHref,
   chaptersOf,
   durationOf,
   isDone,
   skipChapterHref,
-} from "../../../../../../src/server/wizard.js";
-import { Button, Chip, Icon } from "../../../../../../src/ui/index.js";
-import { SetupCheck } from "./SetupCheck.js";
+} from "../../../../../../src/server/wizard";
+import { Button, Chip, Icon } from "../../../../../../src/ui/index";
+import { SetupCheck } from "./SetupCheck";
 
 /**
  * A chapter's front door: what is coming, how long it takes, and what to set

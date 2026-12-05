@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 
-import { authConfigured, sessionClaims } from "../../src/server/auth.js";
-import { safeNext } from "../../src/server/origin.js";
-import { AuthShell } from "../AuthShell.js";
-import { LinkTrouble } from "./LinkTrouble.js";
-import { AccountForm } from "../AccountForm.js";
+import { authConfigured, sessionClaims } from "../../src/server/auth";
+import { safeNext } from "../../src/server/origin";
+import { AuthShell } from "../AuthShell";
+import { LinkTrouble } from "./LinkTrouble";
+import { AccountForm } from "../AccountForm";
 
 /** Only a password-reset link can bring anybody here with an error now. */
 const MESSAGES: Readonly<Record<string, string>> = {

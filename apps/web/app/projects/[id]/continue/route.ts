@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
-import { accessToProject } from "../../../../src/server/auth.js";
-import { loadWalkthroughView } from "../../../../src/server/capture.js";
-import { nextHref } from "../../../../src/server/wizard.js";
+import { accessToProject } from "../../../../src/server/auth";
+import { loadWalkthroughView } from "../../../../src/server/capture";
+import { nextHref } from "../../../../src/server/wizard";
 
 /**
  * "Continue": wherever this film is up to.

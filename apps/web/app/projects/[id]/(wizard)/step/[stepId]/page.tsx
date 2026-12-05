@@ -1,9 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 
-import { guardedWalkthrough, stepWithMedia } from "../../../../../../src/server/capture.js";
-import { nextHref } from "../../../../../../src/server/wizard.js";
-import { DetailStepClient } from "./DetailStepClient.js";
-import { StepClient } from "./StepClient.js";
+import { guardedWalkthrough, stepWithMedia } from "../../../../../../src/server/capture";
+import { nextHref } from "../../../../../../src/server/wizard";
+import { DetailStepClient } from "./DetailStepClient";
+import { StepClient } from "./StepClient";
 
 /**
  * One step of the wizard: the ask, the coaching, the camera or the input, and

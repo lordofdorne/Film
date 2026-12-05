@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 
-import { createAccount, sendPasswordReset, signInWithPassword } from "../src/server/passwordActions.js";
-import { Button, Icon, Notice, TextField } from "../src/ui/index.js";
+import { createAccount, sendPasswordReset, signInWithPassword } from "../src/server/passwordActions";
+import { Button, Icon, Notice, TextField } from "../src/ui/index";
 
 /**
  * Create an account, or sign in to one: an email and a password, nothing else.
