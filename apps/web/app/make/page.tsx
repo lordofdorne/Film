@@ -1,4 +1,10 @@
-import { TEMPLATE_REGISTRY, offeredTemplate, resolveCaptureSteps, type Template } from "@film/templates";
+import {
+  TEMPLATE_REGISTRY,
+  fullFilmSeconds,
+  offeredTemplate,
+  resolveCaptureSteps,
+  type Template,
+} from "@film/templates";
 
 import { Chip, Icon } from "../../src/ui/index.js";
 import { ChooseButton } from "./ChooseButton.js";
@@ -43,7 +49,7 @@ export default function MakePage() {
               <div className="row">
                 <Chip>
                   <Icon name="play" size={14} />
-                  A {filmMinutes(t)}-minute film
+                  {filmMinutes(t)}
                 </Chip>
                 <Chip>
                   <Icon name="clock" size={14} />
@@ -86,10 +92,17 @@ export default function MakePage() {
   );
 }
 
+/**
+ * How long the film runs. Honest where the template can say: a film's length
+ * follows how much is said, so it is "up to" the longest it can be rather than
+ * a promise. Otherwise the template's target.
+ */
 const filmMinutes = (t: Template): string => {
+  const full = fullFilmSeconds(t);
+  if (full !== undefined) return `A film of up to ${String(Math.round(full / 60))} minutes`;
   const min = Math.round(t.targetDurationMs.min / 60_000);
   const max = Math.round(t.targetDurationMs.max / 60_000);
-  return min === max ? String(min) : `${String(min)} to ${String(max)}`;
+  return `A ${min === max ? String(min) : `${String(min)} to ${String(max)}`}-minute film`;
 };
 
 /** Honest, and from the same numbers the wizard will count down from. */

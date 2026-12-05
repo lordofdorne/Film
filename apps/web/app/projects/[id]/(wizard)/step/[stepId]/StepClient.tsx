@@ -5,10 +5,19 @@ import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 
 import { discardStep } from "../../../../../../src/server/captureActions.js";
-import { clock, spokenRange, takeZone, type TakeLength } from "@film/templates/take";
+import {
+  clock,
+  reviewTake,
+  shortOfMinimum,
+  spokenRange,
+  takeZone,
+  type TakeIssue,
+  type TakeLength,
+} from "@film/templates/take";
 
 import type { StepView } from "../../../../../../src/server/capture.js";
 import { useCamera, useUpload, useUploads, type UploadState } from "../../../CaptureProvider.js";
+import { useMeters } from "../../../useMeters.js";
 import { usePrefetchNext } from "../../usePrefetchNext.js";
 import { Button, Chip, Icon, Tip } from "../../../../../../src/ui/index.js";
 
@@ -88,11 +97,19 @@ export const StepClient = ({
   const startedAtRef = useRef(0);
   /** The take just recorded, for what is said about its length. */
   const [lastTake, setLastTake] = useState<{ seconds: number; atMax: boolean } | null>(null);
+  /** What the review straight after the take found; empty when it was fine. */
+  const [issues, setIssues] = useState<readonly TakeIssue[]>([]);
+  /** "Keep it": they heard the review and chose this take anyway. */
+  const [kept, setKept] = useState(false);
+  /** The follow-up on screen, by index; -1 before the first pause. */
+  const [followUp, setFollowUp] = useState(-1);
   const [cameraError, setCameraError] = useState<string | null>(null);
 
   const liveRef = useRef<HTMLVideoElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const meters = useMeters(camera.stream, liveRef, recording);
+  const { reset: resetMeters, measures } = meters;
 
   const takesVideo = step.accepts.includes("video");
   const takesPhoto = step.accepts.includes("photo");
@@ -215,17 +232,24 @@ export const StepClient = ({
     startedAtRef.current = Date.now();
     setSeconds(0);
     setLastTake(null);
+    setIssues([]);
+    setKept(false);
+    setFollowUp(-1);
+    resetMeters();
     setPhase("recording");
     recorder.start(CHUNK_MS);
-  }, [acquire, enqueue, letGo, step.id]);
+  }, [acquire, enqueue, letGo, resetMeters, step.id]);
 
   const stopRecording = useCallback((atMax = false) => {
-    setLastTake({ seconds: (Date.now() - startedAtRef.current) / 1000, atMax });
+    const took = (Date.now() - startedAtRef.current) / 1000;
+    setLastTake({ seconds: took, atMax });
+    // The review, in the browser, before the take has even finished saving.
+    setIssues(reviewTake(measures(took), step.take, step.kind === "question" ? "answer" : "clip"));
     const recorder = recorderRef.current;
     recorderRef.current = null;
     if (recorder !== null && recorder.state !== "inactive") recorder.stop();
     else setPhase("idle");
-  }, []);
+  }, [measures, step.kind, step.take]);
 
   // Recording when the camera goes (the tab was hidden): keep what there is.
   useEffect(() => {
@@ -244,6 +268,26 @@ export const StepClient = ({
   useEffect(() => {
     if (recording && take !== undefined && seconds >= take.max) stopRecording(true);
   }, [recording, take, seconds, stopRecording]);
+
+  /**
+   * The next follow-up, when the answer stalls.
+   *
+   * A pause of a couple of seconds, once they have got going, brings up the
+   * next prompt for whoever is asking — "Who taught you that?" — so a short
+   * answer becomes a story without anybody needing to be an interviewer. Each
+   * new pause moves on to the next one; the last stays.
+   */
+  const followUps = step.followUps ?? [];
+  const stalled = recording && meters.reading.paused && seconds >= 5;
+  const followUpCount = followUps.length;
+  useEffect(() => {
+    // Only on the edge into a pause: not again every tick of the same one.
+    if (stalled && followUpCount > 0) setFollowUp((i) => Math.min(i + 1, followUpCount - 1));
+  }, [stalled, followUpCount]);
+
+  /** A clip below the template's floor cannot be kept: it would be a flash. */
+  const tooShortToKeep =
+    take?.atLeast !== undefined && lastTake !== null && !shownIsPhoto && lastTake.seconds < take.atLeast;
 
   /**
    * A photograph, taken here.
@@ -288,6 +332,8 @@ export const StepClient = ({
         if (blob === null) return;
         // The back camera goes off as soon as it has done its job.
         stopCamera();
+        setLastTake(null);
+        setIssues([]);
         setPhase("idle");
         enqueue(step.id, blob, "image/jpeg", true);
       },
@@ -310,6 +356,7 @@ export const StepClient = ({
       if (file === undefined) return;
       setCameraError(null);
       setLastTake(null);
+      setIssues([]);
       setPhase("idle");
       letGo();
       enqueue(step.id, file, file.type, file.type.startsWith("image/"));
@@ -359,6 +406,17 @@ export const StepClient = ({
               {/* autoPlay as well as the effect: whichever wins, the person
                   sees themselves rather than a black rectangle. */}
               <video ref={liveRef} autoPlay muted playsInline className="vf__media vf__media--live" />
+              {step.framing && (
+                <span className="vf__outline" aria-hidden>
+                  <span className="vf__eyeline" />
+                </span>
+              )}
+              {recording && followUp >= 0 && followUps[followUp] !== undefined && (
+                <p className="vf__followup" aria-live="polite">
+                  <span>Ask next</span>
+                  {followUps[followUp]}
+                </p>
+              )}
               {recording &&
                 (take === undefined ? (
                   <span className="vf__badge" aria-live="off">
@@ -418,8 +476,29 @@ export const StepClient = ({
           )}
         </section>
 
-        {captured && lastTake !== null && upload !== undefined && !upload.isPhoto && take !== undefined && (
-          <TakeNote seconds={lastTake.seconds} atMax={lastTake.atMax} take={take} />
+        {/* `lastTake` is only ever this screen's own recording: a photo, a file
+            or Again clears it. Not tied to the upload, which is forgotten
+            once it is saved. */}
+        {captured && lastTake !== null && !shownIsPhoto && take !== undefined && (
+          tooShortToKeep ? (
+            <p className="note note--warn" role="status">
+              That was {clock(lastTake.seconds)}. The film needs at least {String(take.atLeast)} seconds of
+              this to use it — press Again and keep filming a little longer.
+            </p>
+          ) : lastTake.atMax ? (
+            <p className="note note--quiet" role="status">
+              We stopped at {clock(take.max)}, the most this can use. Everything up to there is kept.
+            </p>
+          ) : (
+            !kept &&
+            issues.length > 0 && (
+              <TakeReview
+                issues={issues}
+                onAgain={() => { void openPreview(); }}
+                onKeep={() => { setKept(true); }}
+              />
+            )
+          )
         )}
         {captured && (
           <Reassurance
@@ -488,14 +567,27 @@ export const StepClient = ({
                   Remove
                 </Button>
               )}
+              {/* Never trapped: a clip too short to keep still lets them on. */}
+              {tooShortToKeep && step.required && (
+                <Button variant="quiet" asChild>
+                  <Link href={nextHref}>Skip for now</Link>
+                </Button>
+              )}
             </div>
             {/* A link, like Skip: the tap is seen the moment it lands. */}
-            <Button size="lg" block asChild>
-              <Link href={nextHref}>
-                Keep and continue
-                <Icon name="forward" size={18} />
-              </Link>
-            </Button>
+            {tooShortToKeep ? (
+              <Button size="lg" block onClick={() => { void openPreview(); }}>
+                <Icon name="rotate" size={18} />
+                Film it again
+              </Button>
+            ) : (
+              <Button size="lg" block asChild>
+                <Link href={nextHref}>
+                  Keep and continue
+                  <Icon name="forward" size={18} />
+                </Link>
+              </Button>
+            )}
           </div>
         ) : (
           <div className="wz-foot__row wz-foot__row--stack">
@@ -601,8 +693,11 @@ const Reassurance = memo(function Reassurance({
 const TakeTimer = ({ seconds, take }: { readonly seconds: number; readonly take: TakeLength }) => {
   const zone = takeZone(seconds, take);
   const at = (s: number): string => `${String((Math.min(s, take.max) / take.max) * 100)}%`;
+  const toGo = shortOfMinimum(seconds, take);
   const said =
-    zone === "short"
+    toGo > 0
+      ? `Keep going… ${String(toGo)}`
+      : zone === "short"
       ? `Aim for ${spokenRange(take)}`
       : zone === "good"
         ? "Good length · stop when ready"
@@ -631,40 +726,39 @@ const TakeTimer = ({ seconds, take }: { readonly seconds: number; readonly take:
 };
 
 /**
- * What is said about a take once it is recorded — only when there is
- * something worth saying.
+ * The review straight after a take, worked out in the browser in the moment
+ * it stops: one sentence for each thing worth fixing, and two answers.
  *
- * Short is advice, never a wall: Keep still works, because somebody whose
- * grandmother said exactly what she meant in twelve seconds should not be
- * argued with. It says the length that works and leaves "Again" where the
- * thumb is.
+ * Kind, never marking homework. "Keep it" is as big as "Again", because
+ * somebody whose grandmother said exactly what she meant in twelve seconds,
+ * in a dim room, should not be argued with — the film is made either way.
  */
-const TakeNote = ({
-  seconds,
-  atMax,
-  take,
+const TakeReview = ({
+  issues,
+  onAgain,
+  onKeep,
 }: {
-  readonly seconds: number;
-  readonly atMax: boolean;
-  readonly take: TakeLength;
-}) => {
-  if (atMax) {
-    return (
-      <p className="note note--quiet" role="status">
-        We stopped at {clock(take.max)}, the most this answer can use. Everything up to there is
-        kept.
-      </p>
-    );
-  }
-  if (takeZone(seconds, take) !== "short") return null;
-  return (
-    <p className="note note--warn" role="status">
-      {seconds < 1 ? "That was barely a second." : `That was ${clock(seconds)}.`} About{" "}
-      {spokenRange(take)} gives the film the most to work with —
-      if there is more to say, press Again. Otherwise keep it; it is theirs.
-    </p>
-  );
-};
+  readonly issues: readonly TakeIssue[];
+  readonly onAgain: () => void;
+  readonly onKeep: () => void;
+}) => (
+  <div className="note note--warn wz-review" role="status">
+    <ul className="list">
+      {issues.map((issue) => (
+        <li key={issue.code}>{issue.said}</li>
+      ))}
+    </ul>
+    <div className="wz-review__actions">
+      <Button variant="secondary" onClick={onAgain}>
+        <Icon name="rotate" size={18} />
+        Again
+      </Button>
+      <Button variant="ghost" onClick={onKeep}>
+        Keep it
+      </Button>
+    </div>
+  </div>
+);
 
 const acceptAttribute = (step: StepView): string => {
   const parts: string[] = [];

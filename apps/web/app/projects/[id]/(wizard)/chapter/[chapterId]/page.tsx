@@ -10,6 +10,7 @@ import {
   skipChapterHref,
 } from "../../../../../../src/server/wizard.js";
 import { Button, Chip, Icon } from "../../../../../../src/ui/index.js";
+import { SetupCheck } from "./SetupCheck.js";
 
 /**
  * A chapter's front door: what is coming, how long it takes, and what to set
@@ -35,6 +36,7 @@ export default async function ChapterPage({
   const chapter = chapters.find((c) => c.id === chapterId);
   if (chapter === undefined) notFound();
 
+  const setup = view.steps.find((step) => step.chapterId === chapter.id)?.chapterSetup;
   const remaining = chapter.steps.filter((step) => !isDone(step)).length;
   const started = remaining < chapter.steps.length;
 
@@ -74,6 +76,8 @@ export default async function ChapterPage({
             </ul>
           </section>
         )}
+
+        {setup !== undefined && <SetupCheck setup={setup} />}
       </main>
 
       <footer className="wz-foot">

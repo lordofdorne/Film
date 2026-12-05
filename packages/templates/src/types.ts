@@ -70,6 +70,14 @@ export type Question = {
    * is left exactly as it was said. Absent: never shaped.
    */
   readonly shareSeconds?: number;
+  /**
+   * What to ask next when the answer stalls: two or three short, warm
+   * prompts ("Who taught you that?"). The recording screen shows the next one
+   * when the speaker pauses, or while the take is still short of
+   * `take.goodFrom`, so a fifteen-second answer becomes a minute without the
+   * interviewer needing any skill.
+   */
+  readonly followUps?: readonly string[];
 };
 
 export type MediaSlot = {
@@ -95,14 +103,23 @@ export type MediaSlot = {
  * changing.
  */
 export type DetailField = {
-  /** For `target: "subject"`, a SubjectData key; it is written verbatim. */
+  /**
+   * For `target: "subject"`, a SubjectData key; for `target: "project"`, a
+   * key of the project's edit config. Written verbatim.
+   */
   readonly id: string;
-  readonly kind: "text" | "number" | "email";
+  readonly kind: "text" | "number" | "email" | "choice";
+  /** For kind "choice": the answers, as buttons. `value` is what is stored. */
+  readonly options?: readonly { readonly value: string; readonly label: string; readonly hint?: string }[];
   readonly required: boolean;
   /** `ask` is mandatory here — a typed field has no question wording to lean on. */
   readonly guidance: Guidance & { readonly ask: string };
-  /** Where the answer lands: the subject record, or the project's owner. */
-  readonly target: "subject" | "owner";
+  /**
+   * Where the answer lands: the subject record, the project's owner, or the
+   * project's edit config (a decision about how the film is cut, like whether
+   * somebody asks the questions out loud).
+   */
+  readonly target: "subject" | "owner" | "project";
   /** For kind "number": the plausible range, inclusive. Content, not code —
    *  an age and a year need different bounds and the template knows which. */
   readonly min?: number;
@@ -141,7 +158,22 @@ export type CaptureChapter = {
    * Optional: a chapter with nothing to set up simply shows none.
    */
   readonly prepare?: readonly string[];
+  /**
+   * A setup check on the chapter's intro, before its first recording: the
+   * live camera with a framing outline, a light check, a sound meter and a
+   * test sentence played back, and how the film wants the room set up. The
+   * outline then stays on every recording in the chapter, so the framing
+   * matches from answer to answer.
+   */
+  readonly setup?: SetupCheck;
   readonly steps: readonly CaptureStepRef[];
+};
+
+export type SetupCheck = {
+  /** How to set the room up, a line each: the look the film is cut for. */
+  readonly look: readonly string[];
+  /** A sentence for them to say, recorded and played back as the sound check. */
+  readonly testLine: string;
 };
 
 /** Where a structural beat gets its content. */
@@ -208,6 +240,14 @@ export type Template = {
    */
   readonly draft?: boolean;
   readonly pitch?: TemplatePitch;
+  /**
+   * How long a film comes out, from what has been recorded: `fixedSeconds`
+   * for everything that is not an answer (titles, the open, photographs, the
+   * ending), plus each answer's speech up to its `shareSeconds`. Lets the
+   * capture screens say honestly how long the film is shaping up to be,
+   * rather than promise a number. Absent: no prediction is shown.
+   */
+  readonly filmLength?: { readonly fixedSeconds: number };
   readonly formatIds: readonly string[];
   readonly defaultFormatId: string;
   readonly targetDurationMs: { readonly min: number; readonly max: number };

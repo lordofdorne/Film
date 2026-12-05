@@ -5,13 +5,14 @@ import { assets, projects, users, isProjectId, type Db } from "@film/db";
 import { objectKey, projectPrefix, type ObjectStore } from "@film/storage";
 import {
   getTemplate,
+  predictFilmSeconds,
   resolveCaptureSteps,
   type DetailField,
   type PartialSubject,
   type ResolvedCaptureStep,
 } from "@film/templates";
 
-import { MUSIC_BED_SLOT } from "./model.js";
+import { MUSIC_BED_SLOT, ProjectConfigSchema } from "./model.js";
 
 /**
  * The rules of the walk-through, kept out of the web app so they can be tested.
@@ -66,6 +67,12 @@ export type Walkthrough = {
   readonly steps: readonly StepState[];
   /** Required steps still empty. Empty means the film can be started. */
   readonly missing: readonly string[];
+  /**
+   * How long the film is shaping up to be, in seconds, from the speech ingest
+   * has measured so far (`predictFilmSeconds`). Undefined where the template
+   * makes no prediction.
+   */
+  readonly predictedFilmSeconds?: number;
 };
 
 export type Failure = { readonly ok: false; readonly error: string };
@@ -253,7 +260,9 @@ export const loadWalkthrough = async (
       const value =
         field.target === "owner"
           ? project.deliverTo
-          : ((subject as Record<string, string | number | undefined>)[field.id] ?? null);
+          : field.target === "project"
+            ? configValue(project.config, field.id)
+            : ((subject as Record<string, string | number | undefined>)[field.id] ?? null);
       return { ...step, asset: null, value };
     }
 
@@ -282,6 +291,14 @@ export const loadWalkthrough = async (
     };
   });
 
+  const spokenByQuestion: Record<string, number> = {};
+  for (const step of steps) {
+    if (step.questionId !== undefined && step.asset?.speechSeconds !== undefined && step.asset.speechSeconds !== null) {
+      spokenByQuestion[step.questionId] = step.asset.speechSeconds;
+    }
+  }
+  const predicted = predictFilmSeconds(template, spokenByQuestion);
+
   return {
     projectId,
     subject,
@@ -290,7 +307,14 @@ export const loadWalkthrough = async (
     missing: steps
       .filter((s) => s.required && s.asset === null && (s.value === null || s.value === ""))
       .map((s) => s.id),
+    ...(predicted === undefined ? {} : { predictedFilmSeconds: predicted }),
   };
+};
+
+/** One key of the project's edit config, as a step's value. */
+const configValue = (config: unknown, key: string): string | null => {
+  const value = (config as Record<string, unknown> | null)?.[key];
+  return typeof value === "string" ? value : null;
 };
 
 /** Total speech ingest heard, from the runs it measured on the original. */
@@ -313,8 +337,8 @@ const speechSecondsOf = (qcMetrics: unknown): number | null => {
  */
 export type SavedDetail = {
   readonly ok: true;
-  /** What kind of thing was saved: about the subject, or the owner's own. */
-  readonly target: "subject" | "owner";
+  /** What kind of thing was saved: about the subject, the owner's own, or how the film is cut. */
+  readonly target: "subject" | "owner" | "project";
   /** The canonical stored value, post-trim and lower-casing. */
   readonly value: string | number | null;
   /**
@@ -351,7 +375,13 @@ export const saveDetail = async (
   if (raw.length > 200) return { ok: false, error: "that is too long" };
 
   let value: string | number;
-  if (field.kind === "number") {
+  if (field.kind === "choice") {
+    // Only one of the buttons: a value that came over the wire is a claim.
+    if (!(field.options ?? []).some((o) => o.value === raw)) {
+      return { ok: false, error: "that is not one of the choices" };
+    }
+    value = raw;
+  } else if (field.kind === "number") {
     const parsed = Number(raw);
     if (!Number.isInteger(parsed)) return { ok: false, error: "that needs to be a whole number" };
     if (parsed < (field.min ?? 1) || parsed > (field.max ?? Number.MAX_SAFE_INTEGER)) {
@@ -374,6 +404,21 @@ export const saveDetail = async (
       .set({ deliverTo: value as string, updatedAt: new Date() })
       .where(eq(projects.id, input.projectId));
     return { ok: true, target: "owner", value, changed };
+  }
+
+  if (field.target === "project") {
+    const rows = await deps.db.select().from(projects).where(eq(projects.id, input.projectId)).limit(1);
+    const config = { ...((rows[0]?.config ?? {}) as Record<string, unknown>), [field.id]: value };
+    // The edit reads this config strictly; a template key it does not know is
+    // refused here, while somebody is still on the page, not at compose.
+    if (!ProjectConfigSchema.safeParse(config).success) {
+      return { ok: false, error: `"${field.id}" is not something this film can be told` };
+    }
+    await deps.db
+      .update(projects)
+      .set({ config, updatedAt: new Date() })
+      .where(eq(projects.id, input.projectId));
+    return { ok: true, target: "project", value, changed: step.value !== value };
   }
 
   const subject: Record<string, string | number> = {
@@ -408,6 +453,12 @@ const clearDetail = async (
   }
   const rows = await deps.db.select().from(projects).where(eq(projects.id, projectId)).limit(1);
   const project = rows[0];
+  if (project !== undefined && field.target === "project") {
+    const config = { ...(project.config as Record<string, unknown>) };
+    delete config[field.id];
+    await deps.db.update(projects).set({ config, updatedAt: new Date() }).where(eq(projects.id, projectId));
+    return { ok: true, target: "project", value: null, changed: false };
+  }
   if (project !== undefined) {
     const subject = { ...(project.subjectData as Record<string, unknown>) };
     delete subject[field.id];

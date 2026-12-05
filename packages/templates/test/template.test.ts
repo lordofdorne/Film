@@ -40,7 +40,7 @@ describe("template registry", () => {
     expect(issues.filter((i) => i.severity === "error")).toEqual([]);
   });
 
-  it("has a v2 that is internally consistent, in the reference's shape, and not offered yet", () => {
+  it("has a v2 that is internally consistent, in the reference's shape, and offered", () => {
     expect(validateTemplate(LIFE_ADVICE_V2).filter((i) => i.severity === "error")).toEqual([]);
     expect(LIFE_ADVICE_V2.questions.filter((q) => q.required).map((q) => q.id)).toEqual([
       "identity",
@@ -49,7 +49,7 @@ describe("template registry", () => {
       "advice_for_young_people",
       "meaning_of_group",
     ]);
-    expect(offeredTemplate(TEMPLATE_REGISTRY["life-advice"])).toBe(LIFE_ADVICE_V1);
+    expect(offeredTemplate(TEMPLATE_REGISTRY["life-advice"])).toBe(LIFE_ADVICE_V2);
   });
 
   it("reports the three uncommissioned tracks as pending, not as errors", () => {

@@ -41,9 +41,11 @@ export const DetailStepClient = ({
   const autoComplete = step.field?.kind === "email" ? "email" : "off";
   const empty = value.trim() === "";
 
-  const save = () => {
+  const save = (chosen?: string) => {
+    const answer = chosen ?? value;
+    if (chosen !== undefined) setValue(chosen);
     // Unchanged is not a save: go on without a round trip.
-    if (value === initial && !empty) {
+    if (answer === initial && answer.trim() !== "") {
       go(nextHref);
       return;
     }
@@ -51,7 +53,7 @@ export const DetailStepClient = ({
     startNavigation();
     startTransition(async () => {
       // Saved and nothing to say: the action sends us on (see submitDetail).
-      const result = await submitDetail(projectId, step.id, value, nextHref);
+      const result = await submitDetail(projectId, step.id, answer, nextHref);
       if (!result.ok) {
         stopNavigation();
         setError(result.error);
@@ -62,6 +64,8 @@ export const DetailStepClient = ({
   };
 
   const inputId = `detail-${step.id}`;
+  /** A choice is its buttons: one tap answers and goes on. */
+  const options = step.field?.kind === "choice" ? (step.field.options ?? []) : null;
 
   return (
     <>
@@ -69,8 +73,8 @@ export const DetailStepClient = ({
         <p className="eyebrow wz-eyebrow">{step.chapterTitle}</p>
         {/* The page's heading and the field's label at once: a screen reader
             lands on the question, and the input is named by it. */}
-        <h1 className="wz-ask">
-          <label htmlFor={inputId}>{step.ask}</label>
+        <h1 className="wz-ask" id={`${inputId}-ask`}>
+          {options === null ? <label htmlFor={inputId}>{step.ask}</label> : step.ask}
         </h1>
         {step.coaching !== undefined && <Tip>{step.coaching}</Tip>}
         {step.examples !== undefined && step.examples.length > 0 && (
@@ -81,6 +85,24 @@ export const DetailStepClient = ({
           </div>
         )}
 
+        {options !== null ? (
+          <div className="wz-choices" role="radiogroup" aria-labelledby={`${inputId}-ask`}>
+            {options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={value === option.value}
+                className="wz-choice"
+                disabled={pending || leaving}
+                onClick={() => { save(option.value); }}
+              >
+                <span className="wz-choice__label">{option.label}</span>
+                {option.hint !== undefined && <span className="wz-choice__hint">{option.hint}</span>}
+              </button>
+            ))}
+          </div>
+        ) : (
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -101,6 +123,7 @@ export const DetailStepClient = ({
             className="ui-input ui-input--xl"
           />
         </form>
+        )}
         {!step.required && <p className="muted">Optional — leave it empty if you like.</p>}
         {error !== null && (
           <p className="note note--error" role="alert">
@@ -114,10 +137,12 @@ export const DetailStepClient = ({
           <Button variant="quiet" asChild>
             <Link href={nextHref}>Skip for now</Link>
           </Button>
-          <Button size="lg" onClick={save} pending={pending || leaving} disabled={step.required && empty}>
-            {pending ? "Saving…" : "Continue"}
-            {!pending && !leaving && <Icon name="forward" size={18} />}
-          </Button>
+          {options === null && (
+            <Button size="lg" onClick={() => { save(); }} pending={pending || leaving} disabled={step.required && empty}>
+              {pending ? "Saving…" : "Continue"}
+              {!pending && !leaving && <Icon name="forward" size={18} />}
+            </Button>
+          )}
         </div>
       </footer>
     </>

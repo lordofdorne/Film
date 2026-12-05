@@ -11,9 +11,12 @@ import { LIFE_ADVICE_V1 } from "./v1.js";
  * ending is the keepsake handed over, the group photo, the keepsake on black,
  * the end title, a bonus question and a dedication after a black pause.
  *
- * DRAFT until Block 6 writes its capture: the chooser keeps offering v1, so
- * nobody records against coaching copy that is not finished. Projects on v1
- * are untouched; a version used by a project is never changed.
+ * Its capture (Block 6) holds the person's hand the way an interviewer would:
+ * a setup check that teaches the look before the first question, follow-ups
+ * on screen when an answer stalls, a review straight after each take, clips
+ * that are long enough to cut, and a film length predicted from what was
+ * actually said. Projects on v1 are untouched; a version used by a project is
+ * never changed.
  */
 const v1 = LIFE_ADVICE_V1;
 const question = (id: string) => {
@@ -25,13 +28,19 @@ const question = (id: string) => {
 const config: Template = {
   ...v1,
   version: 2,
-  draft: true,
   editor: "life-advice-2",
+  /**
+   * Everything that is not an answer: the candid open, the titles, the
+   * photographs, the keepsake and the ending, and the question cards. Measured
+   * on the conformance film: 203 s with 148 s of shaped speech.
+   */
+  filmLength: { fixedSeconds: 55 },
   pitch: {
     summary:
       "Someone you love answers four questions about what life has taught them. " +
       "We cut their answers together with a family gathering, a photograph from " +
-      "their youth and the moment you hand them a keepsake, into a four-minute film.",
+      "their youth and the moment you hand them a keepsake. The more they say, " +
+      "the longer it runs, up to about four minutes.",
     bestFor: "A grandparent, a parent, a mentor — anyone whose voice you want to keep",
     youWillNeed: [
       "The person, and about half an hour together",
@@ -94,10 +103,38 @@ const config: Template = {
           "was born in 1931.\" Any nickname or other name too.",
       },
     },
-    { ...question("longevity"), order: 2, take: { goodFrom: 20, goodTo: 60, max: 150 }, shareSeconds: 24 },
-    { ...question("greatest_lesson"), order: 3, take: { goodFrom: 20, goodTo: 60, max: 150 }, shareSeconds: 24 },
-    { ...question("advice_for_young_people"), order: 4, take: { goodFrom: 20, goodTo: 60, max: 150 }, shareSeconds: 30 },
-    { ...question("meaning_of_group"), order: 5, take: { goodFrom: 30, goodTo: 90, max: 180 }, shareSeconds: 58 },
+    {
+      ...question("longevity"),
+      order: 2,
+      take: { goodFrom: 20, goodTo: 60, max: 150 },
+      shareSeconds: 24,
+      followUps: ["What does a good day look like for you?", "Who taught you that?", "What would you tell yourself at forty?"],
+    },
+    {
+      ...question("greatest_lesson"),
+      order: 3,
+      take: { goodFrom: 20, goodTo: 60, max: 150 },
+      shareSeconds: 24,
+      followUps: ["When did you learn that?", "Can you tell me about that time?", "Was it hard to learn?"],
+    },
+    {
+      ...question("advice_for_young_people"),
+      order: 4,
+      take: { goodFrom: 20, goodTo: 60, max: 150 },
+      shareSeconds: 30,
+      followUps: ["What do you wish someone had told you?", "What should they stop worrying about?", "What matters more than they think?"],
+    },
+    {
+      ...question("meaning_of_group"),
+      order: 5,
+      take: { goodFrom: 30, goodTo: 90, max: 180 },
+      shareSeconds: 58,
+      followUps: [
+        "What's your favourite memory of all of us together?",
+        "What do you hope we carry on?",
+        "Is there anything you want to say to us?",
+      ],
+    },
     { ...question("bonus_interviewer"), order: 6, take: { goodFrom: 3, goodTo: 20, max: 60 }, shareSeconds: 6 },
   ],
 
@@ -109,7 +146,7 @@ const config: Template = {
       label: "Settling in",
       required: true,
       estimatedSeconds: 60,
-      take: { goodFrom: 10, goodTo: 30, max: 45 },
+      take: { goodFrom: 10, goodTo: 30, max: 45, atLeast: 6 },
       guidance: {
         ask: "Film them sitting down, before the first question",
         coaching:
@@ -122,7 +159,7 @@ const config: Template = {
       label: "A family gathering",
       required: true,
       estimatedSeconds: 180,
-      take: { goodFrom: 30, goodTo: 90, max: 180 },
+      take: { goodFrom: 30, goodTo: 90, max: 180, atLeast: 10 },
       guidance: {
         ask: "Film them with their family",
         coaching:
@@ -135,7 +172,7 @@ const config: Template = {
       label: "Another family moment",
       required: false,
       estimatedSeconds: 120,
-      take: { goodFrom: 20, goodTo: 60, max: 120 },
+      take: { goodFrom: 20, goodTo: 60, max: 120, atLeast: 6 },
       guidance: {
         ask: "Film another moment with family, another day if you like",
         coaching: "More moments give the film more to choose from.",
@@ -149,7 +186,7 @@ const config: Template = {
       label: "Giving them a keepsake",
       required: false,
       estimatedSeconds: 60,
-      take: { goodFrom: 8, goodTo: 30, max: 45 },
+      take: { goodFrom: 8, goodTo: 30, max: 45, atLeast: 4 },
       accepts: ["photo", "video"],
       guidance: {
         ask: "Film the keepsake being handed to them",
@@ -160,19 +197,57 @@ const config: Template = {
     },
   ],
 
+  /**
+   * v1's details, and one more: whether somebody asks the questions out loud.
+   * The film hears the ask when they do (rule 6) and puts the question on
+   * screen when the person films alone, so it is asked before the first take.
+   */
+  details: [
+    ...v1.details,
+    {
+      id: "interviewer",
+      kind: "choice",
+      target: "project",
+      required: true,
+      estimatedSeconds: 10,
+      options: [
+        {
+          value: "asking",
+          label: "Someone asks them, out loud",
+          hint: "Best: your voice asking is part of the film",
+        },
+        { value: "alone", label: "They answer on their own", hint: "The questions go on screen instead" },
+      ],
+      guidance: {
+        ask: "Will someone ask the questions?",
+        coaching:
+          "Sit just beside the phone and ask each question out loud, as you would " +
+          "over tea. They look at you, not into the lens, and the film keeps your " +
+          "voice asking.",
+      },
+    },
+  ],
+
   capture: {
     chapters: [
       v1.capture.chapters[0] ?? { id: "details", title: "The film", prepare: [], blurb: "", steps: [] },
       {
         id: "story",
         title: "Their story",
-        prepare: [
-          "A lamplit room, sitting down",
-          "The phone on a stand, sideways, wide enough to see the chair",
-          "Time to talk, without rushing",
-        ],
+        prepare: ["Time to talk, without rushing", "Earbuds out, and the same seat for every question"],
         blurb: "Settling in, then one identity take and four questions, and a bonus.",
+        setup: {
+          look: [
+            "Lamps on, and the room's own light: no window behind them",
+            "The phone propped or on a stand, sideways, never held",
+            "Wide enough to see the chair and a little of the room",
+            "Their eyes on the outline's line, a little space above their head",
+            "They look at whoever is asking, just beside the lens",
+          ],
+          testLine: "Say your name and what you had for breakfast.",
+        },
         steps: [
+          { kind: "detail", fieldId: "interviewer" },
           { kind: "slot", slotId: "video_candid" },
           { kind: "question", questionId: "identity" },
           { kind: "question", questionId: "longevity" },
