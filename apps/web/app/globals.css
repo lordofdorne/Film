@@ -1388,3 +1388,21 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   transition: width 90ms linear;
 }
 .setup__playback { width: 100%; max-height: 240px; border-radius: var(--radius); background: #000; }
+
+/* Switch camera, top right of a live picture. */
+.vf__flip {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+.vf__flip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

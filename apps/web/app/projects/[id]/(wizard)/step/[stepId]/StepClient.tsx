@@ -77,7 +77,7 @@ export const StepClient = ({
    * life of the film, so the handlers below are built once per step rather
    * than again whenever the stream changes.
    */
-  const { acquire, letGo, stop: stopCamera } = camera;
+  const { acquire, letGo, stop: stopCamera, flip } = camera;
   const { enqueue, retry, cancel } = useUploads();
   // This step's take only: another step's progress does not re-render this one.
   const upload = useUpload(step.id);
@@ -230,6 +230,11 @@ export const StepClient = ({
 
     recorderRef.current = recorder;
     startedAtRef.current = Date.now();
+    /*
+      MP4 in one piece. Safari (and Chrome, recording MP4) writes a take
+      started with a timeslice as fragments, and an iPhone shows the stitched
+      file back as a black rectangle. WebM is happy in pieces.
+    */
     setSeconds(0);
     setLastTake(null);
     setIssues([]);
@@ -237,7 +242,8 @@ export const StepClient = ({
     setFollowUp(-1);
     resetMeters();
     setPhase("recording");
-    recorder.start(CHUNK_MS);
+    if (mimeType.startsWith("video/mp4")) recorder.start();
+    else recorder.start(CHUNK_MS);
   }, [acquire, enqueue, letGo, resetMeters, step.id]);
 
   const stopRecording = useCallback((atMax = false) => {
@@ -406,6 +412,16 @@ export const StepClient = ({
               {/* autoPlay as well as the effect: whichever wins, the person
                   sees themselves rather than a black rectangle. */}
               <video ref={liveRef} autoPlay muted playsInline className="vf__media vf__media--live" />
+              {phase === "preview" && camera.canFlip && (
+                <button
+                  type="button"
+                  className="vf__flip"
+                  aria-label={camera.facing === "user" ? "Use the back camera" : "Use the front camera"}
+                  onClick={() => { void flip().catch(() => { setCameraError("That camera would not open. Try the other one, or use Upload."); }); }}
+                >
+                  <Icon name="flip" size={22} />
+                </button>
+              )}
               {step.framing && (
                 <span className="vf__outline" aria-hidden>
                   <span className="vf__eyeline" />
@@ -445,7 +461,9 @@ export const StepClient = ({
                   memory, so it needs neither.
                 */
                 <video
-                  src={shownUrl}
+                  /* An iPhone draws nothing for a local copy until it is
+                     asked for a frame: #t nudges it to show the first. */
+                  src={upload === undefined ? shownUrl : `${shownUrl}#t=0.001`}
                   controls
                   playsInline
                   className="vf__media"

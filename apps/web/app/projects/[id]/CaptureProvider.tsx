@@ -47,11 +47,18 @@ import { finishUpload, mintUploadFor } from "../../../src/server/captureActions"
 
 export type CameraMode = "video" | "photo";
 
-/** What a recording asks of the camera: the person, framed, with sound. */
-const VIDEO_CONSTRAINTS: MediaStreamConstraints = {
-  video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+/** Which way the camera looks: at the screen's side, or away from it. */
+export type Facing = "user" | "environment";
+
+/**
+ * What a recording asks of the camera: the person, framed, with sound, from
+ * whichever side was chosen. A phone opens the front camera unless asked, and
+ * somebody filming their grandmother across the room wants the back one.
+ */
+const videoConstraints = (facing: Facing): MediaStreamConstraints => ({
+  video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 }, facingMode: { ideal: facing } },
   audio: true,
-};
+});
 
 /**
  * What a photograph asks: the back camera on a phone, as many pixels as it
@@ -68,6 +75,8 @@ const RELEASE_AFTER_MS = 1_500;
 
 /** Remembered for the tab, so the next screen can start the camera unasked. */
 const ALLOWED_KEY = "porch.camera-allowed";
+/** Remembered for the tab too: the camera chosen on one step stays chosen. */
+const FACING_KEY = "porch.camera-facing";
 
 type Camera = {
   readonly stream: MediaStream | null;
@@ -80,6 +89,20 @@ type Camera = {
   readonly letGo: () => void;
   /** Off now, whatever anyone wanted. */
   readonly stop: () => void;
+  /** Which camera a recording uses. */
+  readonly facing: Facing;
+  /** More than one camera to choose from; known once permission is given. */
+  readonly canFlip: boolean;
+  /** The other camera, now: reopens a live recording camera on that side. */
+  readonly flip: () => Promise<void>;
+};
+
+const otherSide = (facing: Facing): Facing => (facing === "user" ? "environment" : "user");
+
+/** The side a live stream's camera faces, where the browser says. */
+const facingOf = (stream: MediaStream): Facing | undefined => {
+  const said = stream.getVideoTracks()[0]?.getSettings().facingMode;
+  return said === "user" || said === "environment" ? said : undefined;
 };
 
 /* ── uploads ────────────────────────────────────────────────────────── */
@@ -231,6 +254,9 @@ export const CaptureProvider = ({
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [mode, setMode] = useState<CameraMode | null>(null);
   const [allowed, setAllowed] = useState(false);
+  const [facing, setFacing] = useState<Facing>("user");
+  const [canFlip, setCanFlip] = useState(false);
+  const facingRef = useRef<Facing>("user");
   const streamRef = useRef<MediaStream | null>(null);
   const modeRef = useRef<CameraMode | null>(null);
   const releaseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -239,6 +265,11 @@ export const CaptureProvider = ({
   useEffect(() => {
     try {
       setAllowed(sessionStorage.getItem(ALLOWED_KEY) === "1");
+      const kept = sessionStorage.getItem(FACING_KEY);
+      if (kept === "user" || kept === "environment") {
+        facingRef.current = kept;
+        setFacing(kept);
+      }
     } catch {
       // Private mode, or storage blocked: the camera just asks first.
     }
@@ -258,7 +289,12 @@ export const CaptureProvider = ({
     async (wanted: CameraMode): Promise<MediaStream> => {
       clearTimeout(releaseTimer.current);
       const live = streamRef.current;
-      if (live !== null && modeRef.current === wanted && live.getTracks().every((t) => t.readyState === "live")) {
+      if (
+        live !== null &&
+        modeRef.current === wanted &&
+        (wanted === "photo" || facingOf(live) !== otherSide(facingRef.current)) &&
+        live.getTracks().every((t) => t.readyState === "live")
+      ) {
         return live;
       }
       // Two screens asking at once (a fast Back) share one request.
@@ -268,7 +304,7 @@ export const CaptureProvider = ({
       // front one is still held.
       if (live !== null) stop();
       const promise = navigator.mediaDevices
-        .getUserMedia(wanted === "video" ? VIDEO_CONSTRAINTS : PHOTO_CONSTRAINTS)
+        .getUserMedia(wanted === "video" ? videoConstraints(facingRef.current) : PHOTO_CONSTRAINTS)
         .then((next) => {
           streamRef.current = next;
           modeRef.current = wanted;
@@ -281,6 +317,11 @@ export const CaptureProvider = ({
           } catch {
             // As above.
           }
+          // Device names and counts are only told once permission is given.
+          void navigator.mediaDevices
+            .enumerateDevices()
+            .then((devices) => { setCanFlip(devices.filter((d) => d.kind === "videoinput").length > 1); })
+            .catch(() => undefined);
           return next;
         })
         .catch((error: unknown) => {
@@ -292,6 +333,32 @@ export const CaptureProvider = ({
     },
     [stop],
   );
+
+  const flip = useCallback(async (): Promise<void> => {
+    const next = otherSide(facingRef.current);
+    facingRef.current = next;
+    setFacing(next);
+    try {
+      sessionStorage.setItem(FACING_KEY, next);
+    } catch {
+      // As above.
+    }
+    /*
+      A recording camera already on is reopened on the other side, and the
+      screen's preview follows the new stream. Swapped without passing through
+      "no camera": the screens read a null stream as the camera going away
+      (the tab was hidden) and drop back out of their preview. The old tracks
+      stop first, because a phone will not open one camera while holding the
+      other.
+    */
+    const live = streamRef.current;
+    if (modeRef.current === "video" && live !== null) {
+      live.getTracks().forEach((t) => { t.stop(); });
+      streamRef.current = null;
+      modeRef.current = null;
+      await acquire("video");
+    }
+  }, [acquire]);
 
   const letGo = useCallback(() => {
     clearTimeout(releaseTimer.current);
@@ -482,8 +549,8 @@ export const CaptureProvider = ({
   }, [unsaved]);
 
   const camera = useMemo<Camera>(
-    () => ({ stream, mode, allowed, acquire, letGo, stop }),
-    [stream, mode, allowed, acquire, letGo, stop],
+    () => ({ stream, mode, allowed, acquire, letGo, stop, facing, canFlip, flip }),
+    [stream, mode, allowed, acquire, letGo, stop, facing, canFlip, flip],
   );
   const uploads = useMemo(
     () => ({ enqueue: enqueueKeeping, retry, cancel, store }),

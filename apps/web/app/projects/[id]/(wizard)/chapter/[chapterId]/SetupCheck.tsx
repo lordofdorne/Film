@@ -28,7 +28,7 @@ const LIGHT_SAID: Readonly<Record<Exclude<LightVerdict, null>, string>> = {
 };
 
 export const SetupCheck = ({ setup }: { readonly setup: SetupCheckData }) => {
-  const { acquire, letGo, stream } = useCamera();
+  const { acquire, letGo, stream, canFlip, flip, facing } = useCamera();
   const [on, setOn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
@@ -98,6 +98,16 @@ export const SetupCheck = ({ setup }: { readonly setup: SetupCheckData }) => {
         <>
           <div className="vf vf--filled">
             <video ref={videoRef} autoPlay muted playsInline className="vf__media vf__media--live" />
+            {canFlip && (
+              <button
+                type="button"
+                className="vf__flip"
+                aria-label={facing === "user" ? "Use the back camera" : "Use the front camera"}
+                onClick={() => { void flip().catch(() => { setError("That camera would not open."); }); }}
+              >
+                <Icon name="flip" size={22} />
+              </button>
+            )}
             <span className="vf__outline" aria-hidden>
               <span className="vf__eyeline" />
             </span>
