@@ -4,7 +4,7 @@ import { questionTextKey } from "@film/templates";
 import type { ComposeInput, ComposeResult, IngestedAnswer, SpeechRun } from "../material.js";
 import { findAsk, type Ask } from "../ask.js";
 import { framingLadder, planCoverage, type CoverInsert, type EmphasisWindow } from "../coverage.js";
-import { pickHighlight, pickKeyLines, type PickedHighlight, type WordRange } from "../lines.js";
+import { findQuote, pickHighlight, pickKeyLines, type PickedHighlight, type WordRange } from "../lines.js";
 import { fitMusic } from "../music.js";
 import { shapeAnswer, sharesFor } from "../shaping.js";
 import { alignToRuns, captionsWithin, timedWordsOf } from "../words.js";
@@ -408,6 +408,13 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
       placed.push({ segment, captions, offset: speechStartMs - beatStart, taken: [] });
     });
 
+    /** A model's picks for this answer, placed in one stretch's words (Block 5b). */
+    const quoted = (at: Placed, quotes: readonly string[] | undefined): WordRange[] =>
+      (quotes ?? []).flatMap((q) => {
+        const r = findQuote(at.captions, q);
+        return r === undefined ? [] : [r];
+      });
+
     /**
      * Highlights: for each treatment this answer carries, the best line in
      * any of its stretches, preferring a stretch not already used so two
@@ -422,7 +429,8 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
           .map((c, k) => ({ c, k }))
           .filter(({ c }) => at.offset + c.startMs < shownMs + 3_000 * (question.kind === "card" ? 1 : 0))
           .map(({ k }) => ({ startWord: k, endWord: k }));
-        const h = pickHighlight(at.captions, at.segment.durationMs, treatment, [...at.taken, ...clearOfQuestion]);
+        const preferred = quoted(at, treatment === "word" ? (a.lines?.word === undefined ? [] : [a.lines.word]) : a.lines?.highlights);
+        const h = pickHighlight(at.captions, at.segment.durationMs, treatment, [...at.taken, ...clearOfQuestion], preferred);
         if (h === undefined) continue;
         const crowded = emphasis.some(
           (e) => at.offset + h.startMs < e.endMs + 4_000 && e.startMs < at.offset + h.startMs + h.durationMs + 4_000,
@@ -459,7 +467,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
       if (hs !== undefined) at.segment.highlights = hs.sort((x, y) => x.startMs - y.startMs);
       if (options.keyLines === true && speechLeftMs > 0) {
         const share = clamp((captionShare * answerSpeechMs - captionedMs) / speechLeftMs, 0, 1);
-        const lines = pickKeyLines(at.captions, share, at.taken);
+        const lines = pickKeyLines(at.captions, share, at.taken, quoted(at, a.lines?.keyLines));
         if (lines.length > 0) at.segment.keyLines = lines;
         captionedMs += lines.reduce(
           (t, l) => t + ((at.captions[l.endWord]?.endMs ?? 0) - (at.captions[l.startWord]?.startMs ?? 0)),

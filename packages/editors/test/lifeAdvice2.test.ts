@@ -197,6 +197,22 @@ describe("life-advice@2", () => {
   });
 });
 
+/**
+ * The same film with a model's picks on every answer: lines quoted from the
+ * test talk, one that was never said, and one too long for any treatment.
+ */
+const picked = (input: ComposeInput): ComposeInput => ({
+  ...input,
+  answers: input.answers.map((a) => ({
+    ...a,
+    lines: {
+      highlights: ["Nobody ever left that kitchen hungry.", "words nobody ever said", "be kind while you do"],
+      word: "kettle",
+      keyLines: ["I missed the river more than I can say.", "Every job I ever had, I gave it everything."],
+    },
+  })),
+});
+
 const FILMS: Record<string, ComposeInput> = {
   everything: film(),
   "keepsake-photo": film({ keepsake: "photo" }),
@@ -204,6 +220,7 @@ const FILMS: Record<string, ComposeInput> = {
   "one-family-clip": film({ moreFamily: false }),
   "talks-at-once": film({ quietMs: 600 }),
   asking: asked(film({ quietMs: 2_500 })),
+  "lines-picked": picked(film()),
 };
 
 describe("every life-advice@2 film", () => {
@@ -234,6 +251,21 @@ describe("every life-advice@2 film", () => {
     ]);
     expect(live.find((p) => p.questionId === "greatest_lesson")?.hideText).toBe(true);
     expect(live.find((p) => p.questionId === "meaning_of_group")?.dim).toBe(true);
+  });
+
+  it("puts a model's picks on screen, and the rules fill in where they do not fit", () => {
+    const { edl } = cut(FILMS["lines-picked"] as ComposeInput);
+    const text = (s: (typeof edl.speechSegments)[number], r: { startWord: number; endWord: number }) =>
+      s.captions.slice(r.startWord, r.endWord + 1).map((c) => c.text).join(" ");
+    const highlights = edl.speechSegments.flatMap((s) => (s.highlights ?? []).map((h) => ({ t: h.treatment, text: text(s, h) })));
+    expect(highlights.find((h) => h.t === "word")?.text).toBe("kettle");
+    expect(highlights.some((h) => h.text.includes("hungry"))).toBe(true);
+    expect(highlights.some((h) => h.text.includes("nobody ever said"))).toBe(false);
+    const keyLines = edl.speechSegments.flatMap((s) => (s.keyLines ?? []).map((l) => text(s, l)));
+    expect(keyLines).toContain("I missed the river more than I can say.");
+    // Still 4-6 highlights, each a different treatment.
+    expect(highlights.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(highlights.map((h) => h.t)).size).toBe(highlights.length);
   });
 
   it.each(Object.keys(FILMS))("%s is cut as before", async (name) => {

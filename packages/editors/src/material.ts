@@ -36,6 +36,23 @@ export type IngestedAnswer = {
   /** Present on the answer that also supplies the cold open. */
   readonly coldOpen?: string;
   readonly emphasis?: { readonly phrase: string; readonly tone: "funny" | "meaningful" | "surprising" };
+  /**
+   * The lines a model chose to put on screen, quoted from `spoken` (Block 5b).
+   * Absent when no model was asked or none answered; editors then choose by
+   * rules. A quote that cannot be found in the words, or does not fit, is
+   * passed over for the rules' choice — never trusted blindly.
+   */
+  readonly lines?: ChosenLines;
+};
+
+/** What a model picked from one answer, best first, every line quoted word for word. */
+export type ChosenLines = {
+  /** Short lines worth lifting out as a highlight. */
+  readonly highlights: readonly string[];
+  /** The one word that carries the answer, for a one-word highlight. */
+  readonly word?: string;
+  /** Lines worth captioning, about a third of what was said. */
+  readonly keyLines: readonly string[];
 };
 
 export type StillAsset = { readonly assetId: string; readonly slotId: string };

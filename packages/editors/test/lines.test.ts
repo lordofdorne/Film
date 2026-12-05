@@ -1,7 +1,7 @@
 import type { WordCaption } from "@film/edl";
 import { describe, expect, it } from "vitest";
 
-import { pickHighlight, pickKeyLines, sentencesOf } from "../src/lines.js";
+import { findQuote, pickHighlight, pickKeyLines, sentencesOf } from "../src/lines.js";
 
 /** Words 300 ms apart, each 250 ms long, as a transcript would time them. */
 const timed = (text: string): WordCaption[] =>
@@ -84,5 +84,47 @@ describe("pickHighlight", () => {
       expect(h.startWord).toBeGreaterThan(ANSWER.length - 4);
       expect(h.startMs + h.durationMs).toBeLessThanOrEqual(segmentMs);
     }
+  });
+});
+
+describe("a model's picks (Block 5b)", () => {
+  const words = (r: { startWord: number; endWord: number } | undefined) =>
+    r === undefined ? "" : ANSWER.slice(r.startWord, r.endWord + 1).map((w) => w.text).join(" ");
+
+  it("finds a quote whatever its case and punctuation", () => {
+    expect(words(findQuote(ANSWER, "be patient with people"))).toBe("Be patient with people.");
+    expect(words(findQuote(ANSWER, "Family is everything!"))).toBe("Family is everything.");
+    expect(findQuote(ANSWER, "words nobody said")).toBeUndefined();
+    expect(findQuote(ANSWER, "")).toBeUndefined();
+  });
+
+  it("takes a chosen line over the rules' own", () => {
+    const chosen = findQuote(ANSWER, "Be patient with people.");
+    if (chosen === undefined) throw new Error("not found");
+    const h = pickHighlight(ANSWER, 20_000, "build", [], [chosen]);
+    expect(words(h)).toBe("Be patient with people.");
+  });
+
+  it("cuts a chosen line too long for the treatment to where it lands", () => {
+    const chosen = findQuote(ANSWER, "We used to go down to the river on Sundays");
+    if (chosen === undefined) throw new Error("not found");
+    const h = pickHighlight(ANSWER, 20_000, "sideBar", [], [chosen]);
+    expect(words(h)).toBe("to the river on Sundays,");
+  });
+
+  it("falls back to the rules when no chosen line fits", () => {
+    const chosen = findQuote(ANSWER, "Be patient with people.");
+    if (chosen === undefined) throw new Error("not found");
+    // The chosen words are already taken by another highlight.
+    const h = pickHighlight(ANSWER, 20_000, "build", [chosen], [chosen]);
+    expect(h).toBeDefined();
+    expect(words(h)).not.toContain("patient");
+  });
+
+  it("captions the chosen lines first, within the share", () => {
+    const chosen = findQuote(ANSWER, "Work hard and be kind.");
+    if (chosen === undefined) throw new Error("not found");
+    const lines = pickKeyLines(ANSWER, 0.33, [], [chosen]);
+    expect(lines).toContainEqual(chosen);
   });
 });

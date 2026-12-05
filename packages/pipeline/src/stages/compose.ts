@@ -139,6 +139,15 @@ export const runCompose = async (ctx: StageContext): Promise<string | null> => {
         ...(selection.data.words === undefined ? {} : { words: selection.data.words }),
         ...(selection.data.coldOpen === undefined ? {} : { coldOpen: selection.data.coldOpen }),
         ...(selection.data.emphasis === undefined ? {} : { emphasis: selection.data.emphasis }),
+        ...(selection.data.lines === undefined
+          ? {}
+          : {
+              lines: {
+                highlights: selection.data.lines.highlights,
+                keyLines: selection.data.lines.keyLines,
+                ...(selection.data.lines.word === undefined ? {} : { word: selection.data.lines.word }),
+              },
+            }),
       });
     } else if (row.kind === "photo") {
       stills.push({ assetId: row.id, slotId: row.slotId ?? row.id });

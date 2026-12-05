@@ -42,6 +42,12 @@ the time somebody presses "Make my film" the words are already in the database.
 `transcribe` needs `whisper-cpp` on the machine and a `WHISPER_MODEL` pointing
 at a ggml file; without both, nothing gets any words.
 
+For a template that captions key lines (life-advice@2), transcribe also asks
+Claude Haiku 5.5 which lines go on screen, sending only the question and the
+transcript text. It needs Anthropic credentials (`ANTHROPIC_API_KEY`, or an
+`ant auth login` profile); without them, or with `CHOOSE_LINES=0`, the
+editor's rules choose and the film is made all the same.
+
 Intake uploads the originals and writes the rows. The worker's dispatcher reads
 the database, works out what each project needs next, and queues it. Compose
 leaves the project in `awaiting_approval`; approving in the browser requests a

@@ -25,6 +25,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@film/db": "workspace:*",
     "@film/editors": "workspace:*",
     "@film/edl": "workspace:*",
