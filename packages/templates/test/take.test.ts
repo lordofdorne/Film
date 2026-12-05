@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveCaptureSteps, TEMPLATE_REGISTRY, type SubjectData, type Template } from "../src/index.js";
-import { clock, spokenRange, takeZone, validTakeLength, type TakeLength } from "../src/take.js";
+import { clock, reviewTake, shortOfMinimum, spokenRange, takeZone, validTakeLength, type TakeLength } from "../src/take.js";
 
 const SUBJECT: SubjectData = {
   subjectName: "Ada Lovelace",
@@ -64,4 +64,49 @@ describe("every template", () => {
       }
     },
   );
+});
+
+describe("a clip's minimum (Block 6)", () => {
+  const clip: TakeLength = { goodFrom: 10, goodTo: 30, max: 45, atLeast: 6 };
+
+  it("counts down to it, then stops counting", () => {
+    expect(shortOfMinimum(0, clip)).toBe(6);
+    expect(shortOfMinimum(2.4, clip)).toBe(4);
+    expect(shortOfMinimum(6, clip)).toBe(0);
+    expect(shortOfMinimum(1, { goodFrom: 10, goodTo: 30, max: 45 })).toBe(0);
+  });
+
+  it("must sit at or under the good range", () => {
+    expect(validTakeLength(clip)).toBe(true);
+    expect(validTakeLength({ ...clip, atLeast: 12 })).toBe(false);
+    expect(validTakeLength({ ...clip, atLeast: 0 })).toBe(false);
+  });
+});
+
+describe("reviewTake (Block 6)", () => {
+  const answer: TakeLength = { goodFrom: 20, goodTo: 60, max: 150 };
+  const fine = { seconds: 45, loudRms: 0.1, clippedShare: 0, meanLuma: 110, edgeOverCentre: 5, portrait: false, faceShare: 0.9 };
+
+  it("says nothing about a good take", () => {
+    expect(reviewTake(fine, answer, "answer")).toEqual([]);
+  });
+
+  it("says what to fix, most useful first, two at most", () => {
+    const codes = reviewTake({ ...fine, seconds: 8, portrait: true, loudRms: 0.005, meanLuma: 30 }, answer, "answer").map((i) => i.code);
+    expect(codes).toEqual(["upright", "quiet"]);
+    expect(reviewTake({ ...fine, seconds: 8 }, answer, "answer")[0]?.said).toMatch(/0:08/);
+  });
+
+  it("tells backlit from dark", () => {
+    expect(reviewTake({ ...fine, edgeOverCentre: 70 }, answer, "answer").map((i) => i.code)).toEqual(["backlit"]);
+    expect(reviewTake({ ...fine, meanLuma: 30 }, answer, "answer").map((i) => i.code)).toEqual(["dark"]);
+  });
+
+  it("judges a clip by its picture, not its voice, face or length", () => {
+    expect(reviewTake({ ...fine, seconds: 3, loudRms: 0, faceShare: 0 }, answer, "clip")).toEqual([]);
+  });
+
+  it("says nothing about what it could not measure", () => {
+    expect(reviewTake({ seconds: 45 }, answer, "answer")).toEqual([]);
+  });
 });

@@ -94,6 +94,34 @@ export const validateTemplate = (t: Template): TemplateIssue[] => {
     }
   }
 
+  // A follow-up list is a few prompts to reach for, not a script.
+  for (const q of t.questions) {
+    if (q.followUps !== undefined && (q.followUps.length === 0 || q.followUps.length > 4)) {
+      issues.push({ severity: "error", message: `"${q.id}" has ${String(q.followUps.length)} follow-ups; give one to four` });
+    }
+  }
+
+  // A choice is buttons: it needs at least two, each with a distinct value.
+  // A project-config answer is always a choice, so nothing free-typed reaches
+  // the edit.
+  for (const f of t.details) {
+    if (f.kind === "choice") {
+      const values = (f.options ?? []).map((o) => o.value);
+      if (values.length < 2 || new Set(values).size !== values.length) {
+        issues.push({ severity: "error", message: `choice "${f.id}" needs two or more distinct options` });
+      }
+    } else if (f.options !== undefined) {
+      issues.push({ severity: "error", message: `"${f.id}" has options but is not a choice` });
+    }
+    if (f.target === "project" && f.kind !== "choice") {
+      issues.push({ severity: "error", message: `"${f.id}" sets the project's config, so it must be a choice` });
+    }
+  }
+
+  if (t.filmLength !== undefined && !(t.filmLength.fixedSeconds > 0)) {
+    issues.push({ severity: "error", message: "filmLength.fixedSeconds must be positive" });
+  }
+
   for (const q of t.questions) {
     if (q.shareSeconds !== undefined && !(q.shareSeconds > 0)) {
       issues.push({ severity: "error", message: `"${q.id}" has a share of the film that is not positive` });

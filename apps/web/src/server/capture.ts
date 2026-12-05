@@ -108,6 +108,12 @@ type Walkthrough<S> = {
    * wrong on the preview screen is worse than no number at all.
    */
   readonly spokenSecondsSoFar: number;
+  /**
+   * How long the film is shaping up to be, where the template says how its
+   * films are built: its fixed parts plus each answer up to its share. The
+   * owner asked for this in place of a promised "four-minute film".
+   */
+  readonly predictedFilmSeconds?: number;
 };
 
 /** Rows, keys, and no credentials. What every page loads first. */

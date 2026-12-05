@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   LIFE_ADVICE_V1,
+  LIFE_ADVICE_V2,
   chapterStart,
+  fullFilmSeconds,
+  predictFilmSeconds,
   nextStop,
   previousStep,
   resolveCaptureSteps,
@@ -286,5 +289,56 @@ describe("nextStop", () => {
     }
     expect(done.size).toBe(steps.length);
     expect(intros).toEqual(LIFE_ADVICE_V1.capture.chapters.map((c) => c.id));
+  });
+});
+
+describe("life-advice@2 capture (Block 6)", () => {
+  const steps = resolveCaptureSteps(LIFE_ADVICE_V2, {});
+  const story = steps.filter((s) => s.chapterId === "story");
+
+  it("asks who is asking before the first take, as a choice the edit reads", () => {
+    const first = story[0];
+    expect(first?.id).toBe("interviewer");
+    expect(first?.field?.kind).toBe("choice");
+    expect(first?.field?.target).toBe("project");
+    expect(first?.field?.options?.map((o) => o.value)).toEqual(["asking", "alone"]);
+  });
+
+  it("checks the setup on the story's intro and keeps the outline on its takes", () => {
+    expect(story[0]?.chapterSetup?.look.length).toBeGreaterThanOrEqual(4);
+    expect(story.every((s) => s.framing)).toBe(true);
+    expect(steps.filter((s) => s.chapterId === "photographs").some((s) => s.framing)).toBe(false);
+  });
+
+  it("carries follow-ups on the four questions", () => {
+    const withFollowUps = story.filter((s) => (s.followUps?.length ?? 0) > 0).map((s) => s.id);
+    expect(withFollowUps).toEqual(["longevity", "greatest_lesson", "advice_for_young_people", "meaning_of_group"]);
+  });
+
+  it("asks clips to be long enough to cut", () => {
+    for (const id of ["video_candid", "video_family", "keepsake"]) {
+      expect(steps.find((s) => s.id === id)?.take?.atLeast).toBeGreaterThanOrEqual(4);
+    }
+  });
+});
+
+describe("predictFilmSeconds", () => {
+  it("adds each answer up to its share to the fixed parts", () => {
+    expect(predictFilmSeconds(LIFE_ADVICE_V2, {})).toBe(55);
+    // 40 s on a 24 s share counts 24; 10 s counts 10.
+    expect(predictFilmSeconds(LIFE_ADVICE_V2, { longevity: 40, greatest_lesson: 10 })).toBe(55 + 24 + 10);
+    expect(fullFilmSeconds(LIFE_ADVICE_V2)).toBe(55 + 15 + 24 + 24 + 30 + 58 + 6);
+  });
+
+  it("says nothing for a template that has not said how its films are built", () => {
+    expect(predictFilmSeconds(LIFE_ADVICE_V1, { longevity: 40 })).toBeUndefined();
+  });
+
+  it("refuses a project-config answer that is typed rather than chosen", () => {
+    const broken = {
+      ...LIFE_ADVICE_V2,
+      details: LIFE_ADVICE_V2.details.map((f) => (f.id === "interviewer" ? { ...f, kind: "text" as const } : f)),
+    };
+    expect(validateTemplate(broken).map((i) => i.message).join("\n")).toMatch(/must be a choice/);
   });
 });

@@ -29,7 +29,7 @@ export const FittedAnswers = memo(function FittedAnswers({
           How we fitted the answers
         </h2>
         <p className="muted">
-          Each answer has a share of the film, so the whole of it stays about four minutes. Where
+          Each answer has a share of the film, so the whole of it keeps its shape. Where
           more was said, we kept the strongest whole sentences, in the order they were said — never
           part of one. Every recording is still kept in full.
         </p>

@@ -265,6 +265,17 @@ guessed. Only what they *said* is chosen.
 - **Photo:** a group photo of the family.
 - **Video:** a bonus question, ideally about the person filming.
 
+**How capture gets it (Block 6, life-advice@2):** the story chapter's intro is a
+setup check (live camera with a framing outline, a light check, a sound meter, a
+test sentence played back, and the look in five lines); then "Will someone ask
+the questions?"; then the candid clip and the answers. While an answer is
+recorded, a pause brings up the question's next follow-up. Straight after each
+take the browser reviews it (upright phone, no face, too quiet, distorting,
+backlit or dark, short) in a sentence or two, with *Again* and *Keep it*.
+Clips count down to their minimum (`take.atLeast`) and cannot be kept below
+it. The overview predicts the film's length from the speech recorded so far
+(`filmLength`, `predictFilmSeconds`).
+
 ---
 
 ## 11. What the engine cannot do yet
@@ -279,12 +290,12 @@ guessed. Only what they *said* is chosen.
 | Photo flicker-in, glow vignette, punch-in cut | **built (Block 1, used Block 5):** life-advice@2's early photograph flickers in over the identity take with its glow; the punch-in is the cover planner's reframing (Block 4) |
 | Trims hidden by cover first, then a framing change (§12) | **built (Block 4):** `planCoverage` lays an answer's b-roll or photo over its trims, reframes the rest (1.0 and a tighter crop moved sideways: 1.08 at 1080p, 1.25 at 4K), allows one jump cut only on a sentence end, breaks holds over 8 s; the tightest step (1.15 / 1.5) is kept for emphasis, moved away from a side bar. Validator warns past 1.15× enlargement |
 | Question dip (picture darkened under text) | **built (Block 2):** `dim` on a question prompt |
-| Interviewer audio from the same take | **built in the editor (Block 4):** with `interviewer: "asking"` the ask is found at the start of the take by its wording (`findAsk`) and heard over the subject listening; otherwise the question goes on screen. Capture asks the question in Block 6 |
+| Interviewer audio from the same take | **built in the editor (Block 4):** with `interviewer: "asking"` the ask is found at the start of the take by its wording (`findAsk`) and heard over the subject listening; otherwise the question goes on screen. **Capture asks (Block 6):** a choice step before the first take ("Will someone ask the questions?") writes `config.interviewer` |
 | Candid open and keepsake with their own sound | **built (Block 4):** `sound` on a b-roll segment, never over a voice (CLIP_SOUND_OVER_SPEECH); the music ducks under it. The editor gives it to the candid open and a keepsake clip, each on a cut |
 | Captions on key lines only | **built (Blocks 2, 5):** `keyLines` on speech and the `key-lines` policy; life-advice@2 marks about a third of each answer (`captionShare`) |
 | Choosing highlight and caption lines | **rules built (Block 5):** `pickHighlight` and `pickKeyLines` (packages/editors/src/lines.ts) choose short whole lines with weighty words, never the question's moment, never two highlights crowding one moment. **model built (Block 5b):** Claude Haiku 5.5 picks highlight lines, one word and caption lines from each take's transcript right after transcription (packages/pipeline/src/select/chooseLines.ts), stored as `selection.lines`; the editor finds each quote in the captions (`findQuote`) and tries it first, under the same limits, and the rules choose wherever a pick is missing or does not fit |
 | The end sequence (rules 11–12) | **built (Block 5):** a photo shown whole and small on black (`onBlack`) for the callback, a segment fading out on its own (`fadeOutMs`) for the callback and the dedication, the bonus card and the ask over black, 4 s of black before the dedication; a prompt can be heard over a card that shows its words (`hideText`) |
-| Rules 1–12 in one editor | **built (Block 5):** the `life-advice-2` editor cuts life-advice@2 (a draft, offered once Block 6 builds its capture). Many short b-roll excerpts cut from one gathering and spread through each answer by the planner |
+| Rules 1–12 in one editor | **built (Block 5):** the `life-advice-2` editor cuts life-advice@2, offered on the chooser since Block 6 built its capture. Many short b-roll excerpts cut from one gathering and spread through each answer by the planner |
 
 ---
 

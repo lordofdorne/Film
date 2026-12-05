@@ -273,6 +273,42 @@ describe("details", () => {
   });
 });
 
+describe("a choice that tells the edit how to cut (Block 6)", () => {
+  const onV2 = async (): Promise<string> => {
+    const ownerId = await ensureOwner(db, EMAIL);
+    const started = await startCapture(deps, { ownerId, templateId: "life-advice", templateVersion: 2 });
+    if (!started.ok) throw new Error(started.error);
+    return started.projectId;
+  };
+
+  it("stores who is asking in the project's config, and only one of the choices", async () => {
+    needsDb();
+    const id = await onV2();
+    expect((await loadWalkthrough(deps, id))?.missing).toContain("interviewer");
+
+    expect((await saveDetail(deps, { projectId: id, fieldId: "interviewer", value: "shouting" })).ok).toBe(false);
+    const saved = await saveDetail(deps, { projectId: id, fieldId: "interviewer", value: "asking" });
+    expect(saved).toMatchObject({ ok: true, target: "project", value: "asking", changed: true });
+
+    const row = (await db.select().from(projects).where(eq(projects.id, id)))[0];
+    expect(row?.config).toEqual({ interviewer: "asking" });
+    const walkthrough = await loadWalkthrough(deps, id);
+    expect(walkthrough?.missing).not.toContain("interviewer");
+    expect(walkthrough?.steps.find((s) => s.id === "interviewer")?.value).toBe("asking");
+
+    await saveDetail(deps, { projectId: id, fieldId: "interviewer", value: "" });
+    expect((await db.select().from(projects).where(eq(projects.id, id)))[0]?.config).toEqual({});
+  });
+
+  it("predicts the film's length from nothing said yet: the fixed parts", async () => {
+    needsDb();
+    const id = await onV2();
+    expect((await loadWalkthrough(deps, id))?.predictedFilmSeconds).toBe(55);
+    // v1 makes no prediction.
+    expect((await loadWalkthrough(deps, projectId))?.predictedFilmSeconds).toBeUndefined();
+  });
+});
+
 describe("what a step will take", () => {
   it("refuses a photo where a spoken answer belongs", async () => {
     needsDb();

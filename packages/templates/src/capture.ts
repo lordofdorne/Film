@@ -1,7 +1,7 @@
 import type { TakeLength } from "./take.js";
 import type { PartialSubject } from "./interpolate.js";
 import { resolveQuestionText } from "./interpolate.js";
-import type { CaptureChapter, DetailField, Guidance, MediaSlot, Template } from "./types.js";
+import type { CaptureChapter, DetailField, Guidance, MediaSlot, SetupCheck, Template } from "./types.js";
 
 /**
  * The walk-through, resolved for one subject.
@@ -34,6 +34,35 @@ export const speechAppetite = (
   return { leanMs: lean, richMs: rich };
 };
 
+/**
+ * How long the film is shaping up to be, in seconds, from the speech recorded
+ * so far: the template's fixed parts plus each answer up to its share.
+ *
+ * An honest prediction rather than a promise. Answers longer than their share
+ * are shaped down to it, so saying more past that point does not lengthen the
+ * film; saying less shortens it, and this is where that shows while there is
+ * still time to add to it. Undefined for a template that has not said how its
+ * films are built (`filmLength`).
+ */
+export const predictFilmSeconds = (
+  template: Template,
+  spokenSecondsByQuestion: Readonly<Record<string, number>>,
+): number | undefined => {
+  if (template.filmLength === undefined) return undefined;
+  const answers = template.questions.reduce((sum, q) => {
+    const spoken = spokenSecondsByQuestion[q.id] ?? 0;
+    return sum + (q.shareSeconds === undefined ? spoken : Math.min(spoken, q.shareSeconds));
+  }, 0);
+  return Math.round(template.filmLength.fixedSeconds + answers);
+};
+
+/** The longest a film of this template can come out: every answer at its share. */
+export const fullFilmSeconds = (template: Template): number | undefined =>
+  predictFilmSeconds(
+    template,
+    Object.fromEntries(template.questions.map((q) => [q.id, q.shareSeconds ?? 0])),
+  );
+
 export type ResolvedCaptureStep = {
   /** The id in the URL. A question, slot or field id; unique across the flow. */
   readonly id: string;
@@ -56,6 +85,15 @@ export type ResolvedCaptureStep = {
   readonly chapterTitle: string;
   readonly chapterBlurb: string;
   readonly chapterPrepare: readonly string[];
+  /** The chapter's setup check, drawn on its intro; absent when it has none. */
+  readonly chapterSetup?: SetupCheck;
+  /**
+   * Whether the recording screen draws the framing outline: every recording
+   * in a chapter with a setup check, so the framing matches across answers.
+   */
+  readonly framing: boolean;
+  /** For a question: what to ask next when the answer stalls. */
+  readonly followUps?: readonly string[];
   /** 1-based, across the whole walk-through rather than within the chapter. */
   readonly number: number;
   /** The template's honest guess, summed by the hub into time remaining. */
@@ -106,6 +144,8 @@ export const resolveCaptureSteps = (
         chapterTitle: chapter.title,
         chapterBlurb: chapter.blurb,
         chapterPrepare: chapter.prepare ?? [],
+        ...(chapter.setup === undefined ? {} : { chapterSetup: chapter.setup }),
+        framing: chapter.setup !== undefined,
         number: steps.length + 1,
       };
 
@@ -157,6 +197,7 @@ export const resolveCaptureSteps = (
           ...chapterFields,
           estimatedSeconds: question.estimatedSeconds,
           take: question.take,
+          ...(question.followUps === undefined ? {} : { followUps: question.followUps }),
         });
         continue;
       }

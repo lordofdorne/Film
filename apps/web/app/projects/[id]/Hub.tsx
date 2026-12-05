@@ -63,11 +63,20 @@ export const Hub = ({
             nothing; this is what makes five of them visible while there is
             still time to add to it.
           */}
-          {walkthrough.spokenSecondsSoFar > 0 && (
+          {walkthrough.predictedFilmSeconds !== undefined && walkthrough.spokenSecondsSoFar > 0 ? (
+            /* Honest length: a prediction from what was actually said, so a
+               short answer shows here while there is time to add to it. */
             <>
               <span aria-hidden>·</span>
-              <span>{spokenSoFar(walkthrough.spokenSecondsSoFar)} of answers</span>
+              <span>About a {filmLength(walkthrough.predictedFilmSeconds)} film so far</span>
             </>
+          ) : (
+            walkthrough.spokenSecondsSoFar > 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <span>{spokenSoFar(walkthrough.spokenSecondsSoFar)} of answers</span>
+              </>
+            )
           )}
         </p>
         <UploadStatus />
@@ -137,6 +146,13 @@ export const Hub = ({
  * Rounding forty seconds up to "a minute" would overstate what is there on
  * the one screen whose job is to be honest about how the film is going.
  */
+/** "2½-minute", "3-minute": to the nearest half minute, as said aloud. */
+const filmLength = (seconds: number): string => {
+  const halves = Math.max(1, Math.round(seconds / 30));
+  const whole = Math.floor(halves / 2);
+  return `${whole === 0 ? "" : String(whole)}${halves % 2 === 1 ? "½" : ""}-minute`;
+};
+
 const spokenSoFar = (seconds: number): string => {
   if (seconds < 90) return `${String(Math.round(seconds))} seconds`;
   const minutes = seconds / 60;
