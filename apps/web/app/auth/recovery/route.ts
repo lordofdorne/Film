@@ -6,7 +6,7 @@ import {
   carryFilmsOver,
   currentUser,
   supabase,
-} from "../../../src/server/auth.js";
+} from "../../../src/server/auth";
 
 /**
  * Where a password-reset link lands — the one email this product sends.

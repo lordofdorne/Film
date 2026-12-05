@@ -14,9 +14,9 @@ import {
   ownsFilm,
   sessionClaims,
   supabase,
-} from "./auth.js";
-import { startTheFilmFor } from "./capture.js";
-import { origin, safeNext } from "./origin.js";
+} from "./auth";
+import { startTheFilmFor } from "./capture";
+import { origin, safeNext } from "./origin";
 
 /**
  * Accounts: an email and a password, and nothing to click in an inbox.

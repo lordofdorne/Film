@@ -22,8 +22,8 @@ import {
 } from "@film/pipeline/capture";
 import { storeFromEnv, usingLocalStore } from "@film/storage";
 import type { PartialSubject } from "@film/templates";
-import { guardProject } from "./auth.js";
-import { webDb } from "./db.js";
+import { guardProject } from "./auth";
+import { webDb } from "./db";
 
 /**
  * The web app's side of capture: URLs, and nothing else.

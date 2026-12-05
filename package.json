@@ -43,7 +43,7 @@
     "site": "pnpm build:packages && NEXT_DIST_DIR=.next-site pnpm --filter @film/web exec next build && NEXT_DIST_DIR=.next-site pnpm --filter @film/web exec next start --port 3300"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1106.0",
+    "@aws-sdk/client-s3": "^3.1114.0",
     "@aws-sdk/s3-request-presigner": "^3.1106.0",
     "@film/db": "workspace:*",
     "@film/editors": "workspace:*",

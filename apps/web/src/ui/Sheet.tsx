@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import type { ReactNode } from "react";
 
-import { Icon } from "./Icon.js";
+import { Icon } from "./Icon";
 
 /**
  * A sheet: slides up from the bottom on a phone, in from the right on a wide

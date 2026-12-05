@@ -5,11 +5,11 @@ import "./styles/accounts.css";
 
 import { Plus_Jakarta_Sans } from "next/font/google";
 
-import { PRODUCT_NAME, PRODUCT_SUB } from "../src/product.js";
-import { NavProgress } from "./NavProgress.js";
-import { OutsideTheWizard } from "./OutsideTheWizard.js";
-import { SiteFooter } from "./SiteFooter.js";
-import { SiteHeader } from "./SiteHeader.js";
+import { PRODUCT_NAME, PRODUCT_SUB } from "../src/product";
+import { NavProgress } from "./NavProgress";
+import { OutsideTheWizard } from "./OutsideTheWizard";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
 
 /**
  * Porch's one typeface, self-hosted by Next at build time: no request to a

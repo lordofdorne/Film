@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Notice } from "../../../src/ui/index.js";
+import { Notice } from "../../../src/ui/index";
 
 /**
  * Lost signal, said before it costs anything.

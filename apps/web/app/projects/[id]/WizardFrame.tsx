@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { memo, useEffect, useMemo, useRef } from "react";
 
-import type { FrameMap, OutlineChapter, Progress } from "../../../src/server/wizard.js";
-import { OfflineNotice } from "./OfflineNotice.js";
-import { UploadStatus } from "./UploadStatus.js";
+import type { FrameMap, OutlineChapter, Progress } from "../../../src/server/wizard";
+import { OfflineNotice } from "./OfflineNotice";
+import { UploadStatus } from "./UploadStatus";
 import {
   Button,
   ChapterProgress,
@@ -15,7 +15,7 @@ import {
   Sheet,
   SheetClose,
   StatusMark,
-} from "../../../src/ui/index.js";
+} from "../../../src/ui/index";
 
 /**
  * The frame around every wizard screen: one moment at a time, never a corridor.

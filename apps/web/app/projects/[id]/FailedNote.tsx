@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { Button, Icon, Notice } from "../../../src/ui/index.js";
-import { DeleteFilmButton } from "./DeleteFilmButton.js";
-import { TryAgainButton } from "./TryAgainButton.js";
+import { Button, Icon, Notice } from "../../../src/ui/index";
+import { DeleteFilmButton } from "./DeleteFilmButton";
+import { TryAgainButton } from "./TryAgainButton";
 
 /**
  * The film could not be made, and saying so is the whole job.

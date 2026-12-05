@@ -3,9 +3,9 @@ import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { deliverableFilm, filmFilename, subjectNameOf } from "@film/db";
 import { LocalObjectStore, contentDisposition } from "@film/storage";
-import { accessToProject, signedInToAccount } from "../../../../src/server/auth.js";
-import { store } from "../../../../src/server/project.js";
-import { webDb } from "../../../../src/server/db.js";
+import { accessToProject, signedInToAccount } from "../../../../src/server/auth";
+import { store } from "../../../../src/server/project";
+import { webDb } from "../../../../src/server/db";
 
 const db = webDb;
 

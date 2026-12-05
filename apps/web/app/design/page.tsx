@@ -11,9 +11,9 @@ import {
   TextField,
   Tip,
   type IconName,
-} from "../../src/ui/index.js";
-import { PRODUCT_LINE, PRODUCT_NAME } from "../../src/product.js";
-import { FittedAnswers } from "../projects/[id]/FittedAnswers.js";
+} from "../../src/ui/index";
+import { PRODUCT_LINE, PRODUCT_NAME } from "../../src/product";
+import { FittedAnswers } from "../projects/[id]/FittedAnswers";
 
 /**
  * The living style guide: every token and every component, rendered by the

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-import { Button, Icon, Working } from "../../../src/ui/index.js";
+import { Button, Icon, Working } from "../../../src/ui/index";
 
 /**
  * Between capture and preview: the film is handed over and compose has not

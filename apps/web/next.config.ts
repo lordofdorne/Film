@@ -41,12 +41,25 @@ const config: NextConfig = {
   ],
   // pg and drizzle must stay on the Node side, never bundled for the browser.
   serverExternalPackages: ["pg", "drizzle-orm"],
+  /**
+   * `pnpm web` runs on Turbopack (Block 7): pages compile in a fraction of
+   * webpack's time, which is most of what made the dev server feel slow.
+   *
+   * It does not map an import's ".js" onto a ".ts" file the way webpack's
+   * extensionAlias does, which is what blocked it in October. So this app —
+   * and only this app, which nothing but Next ever runs — writes its relative
+   * imports without an extension (tsconfig: moduleResolution "Bundler"). The
+   * packages keep ".js", and Next reads their compiled dist either way. The
+   * .woff2 that @film/render imports is an asset to Turbopack already.
+   */
+  turbopack: {},
+  /** Production builds (`next build`, `pnpm site`) still use webpack. */
   webpack: (cfg) => {
     /**
-     * The repo writes explicit ".js" extensions on relative imports because
-     * that is the one spelling Node, tsx and Vitest all resolve identically.
-     * Next's webpack is the fifth runtime here and, like Remotion's, needs
-     * telling — see scripts/webpack-override.ts for the same fix.
+     * The packages write explicit ".js" extensions on relative imports
+     * because that is the one spelling Node, tsx and Vitest all resolve
+     * identically. Next's webpack, like Remotion's, needs telling — see
+     * scripts/webpack-override.ts for the same fix.
      */
     cfg.resolve.extensionAlias = {
       ...cfg.resolve.extensionAlias,

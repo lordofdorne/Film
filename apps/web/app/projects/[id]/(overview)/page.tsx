@@ -1,12 +1,12 @@
 import { notFound, redirect } from "next/navigation";
-import { signedInToAccount } from "../../../../src/server/auth.js";
-import { guardedWalkthrough, withThumbnails } from "../../../../src/server/capture.js";
-import { loadDelivery, loadProjectForPreview } from "../../../../src/server/project.js";
-import { DeliveryPanel } from "../DeliveryPanel.js";
-import { FailedNote } from "../FailedNote.js";
-import { Hub } from "../Hub.js";
-import { PreviewClient } from "../PreviewClient.js";
-import { WorkingNote } from "../WorkingNote.js";
+import { signedInToAccount } from "../../../../src/server/auth";
+import { guardedWalkthrough, withThumbnails } from "../../../../src/server/capture";
+import { loadDelivery, loadProjectForPreview } from "../../../../src/server/project";
+import { DeliveryPanel } from "../DeliveryPanel";
+import { FailedNote } from "../FailedNote";
+import { Hub } from "../Hub";
+import { PreviewClient } from "../PreviewClient";
+import { WorkingNote } from "../WorkingNote";
 
 /**
  * One URL for a film, whatever state it is in.

@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { startTheFilm } from "../../../src/server/captureActions.js";
-import { Sheet } from "../../../src/ui/index.js";
-import { AccountForm } from "../../AccountForm.js";
-import { useUploadSummary } from "./CaptureProvider.js";
+import { startTheFilm } from "../../../src/server/captureActions";
+import { Sheet } from "../../../src/ui/index";
+import { AccountForm } from "../../AccountForm";
+import { useUploadSummary } from "./CaptureProvider";
 
 /**
  * The bottom of the hub. Enabled by the same readiness that drew the cards —

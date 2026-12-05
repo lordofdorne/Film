@@ -1,4 +1,4 @@
-import { Skeleton } from "../../../../src/ui/index.js";
+import { Skeleton } from "../../../../src/ui/index";
 
 /**
  * A film's page, on its way: heading, progress, and a chapter of steps.

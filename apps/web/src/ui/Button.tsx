@@ -1,7 +1,7 @@
 import { Slot } from "@radix-ui/react-slot";
 import type { ButtonHTMLAttributes } from "react";
 
-import { cx } from "./cx.js";
+import { cx } from "./cx";
 
 /**
  * The button. Four kinds, and a screen gets ONE primary:

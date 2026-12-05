@@ -12,7 +12,7 @@ import {
   type AppUser,
   type Db,
 } from "@film/db";
-import { webDb } from "./db.js";
+import { webDb } from "./db";
 
 /**
  * Who is asking, and may they.

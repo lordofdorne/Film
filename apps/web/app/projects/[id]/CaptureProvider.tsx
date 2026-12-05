@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { finishUpload, mintUploadFor } from "../../../src/server/captureActions.js";
+import { finishUpload, mintUploadFor } from "../../../src/server/captureActions";
 
 /**
  * The camera and the uploads, for the whole film — not for one screen.

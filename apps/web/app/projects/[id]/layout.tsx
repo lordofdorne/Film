@@ -1,4 +1,4 @@
-import { CaptureProvider } from "./CaptureProvider.js";
+import { CaptureProvider } from "./CaptureProvider";
 
 /**
  * Everything about one film, inside one provider that outlives the screens.

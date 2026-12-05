@@ -6,8 +6,8 @@ import { approveVersion, projects } from "@film/db";
 import { getFormat } from "@film/formats";
 import { getTemplate } from "@film/templates";
 
-import { accessToProject } from "./auth.js";
-import { webDb } from "./db.js";
+import { accessToProject } from "./auth";
+import { webDb } from "./db";
 
 const db = webDb;
 

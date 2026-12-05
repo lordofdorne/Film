@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Notice } from "../../src/ui/index.js";
+import { Notice } from "../../src/ui/index";
 
 /**
  * Say what actually happened to the link.

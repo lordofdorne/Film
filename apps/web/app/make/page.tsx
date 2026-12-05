@@ -6,8 +6,8 @@ import {
   type Template,
 } from "@film/templates";
 
-import { Chip, Icon } from "../../src/ui/index.js";
-import { ChooseButton } from "./ChooseButton.js";
+import { Chip, Icon } from "../../src/ui/index";
+import { ChooseButton } from "./ChooseButton";
 
 export const metadata = { title: "Choose a film" };
 

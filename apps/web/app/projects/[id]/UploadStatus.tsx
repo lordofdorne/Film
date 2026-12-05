@@ -1,6 +1,6 @@
 "use client";
 
-import { useUploadSummary, useUploads } from "./CaptureProvider.js";
+import { useUploadSummary, useUploads } from "./CaptureProvider";
 
 /**
  * Takes still on their way up, said once, where it stays visible: in the

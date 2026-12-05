@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { accessToProject, signedInToAccount } from "../../../../src/server/auth.js";
-import { loadDelivery } from "../../../../src/server/project.js";
+import { accessToProject, signedInToAccount } from "../../../../src/server/auth";
+import { loadDelivery } from "../../../../src/server/project";
 
 /**
  * The delivery state, for a page that is watching a render finish.

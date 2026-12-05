@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
-import { cx } from "./cx.js";
-import { Icon, type IconName } from "./Icon.js";
+import { cx } from "./cx";
+import { Icon, type IconName } from "./Icon";
 
 /** A white card on a hairline, lifted a little. `interactive` lifts more on hover. */
 export const Card = ({

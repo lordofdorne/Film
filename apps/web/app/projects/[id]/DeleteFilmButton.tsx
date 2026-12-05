@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 
-import { deleteFilmAction } from "../../../src/server/captureActions.js";
-import { Button, Notice, Sheet, SheetClose } from "../../../src/ui/index.js";
+import { deleteFilmAction } from "../../../src/server/captureActions";
+import { Button, Notice, Sheet, SheetClose } from "../../../src/ui/index";
 
 /**
  * Delete a film that is still being made, after saying exactly what goes.

@@ -1,4 +1,4 @@
-import { cx } from "./cx.js";
+import { cx } from "./cx";
 
 /**
  * The shape of something on its way, holding its place so nothing below it
