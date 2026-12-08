@@ -9,8 +9,8 @@
   "audio": {
    "musicTrackId": "temp",
    "musicStartMs": 0,
-   "musicGainDb": -6,
-   "duckDb": -12,
+   "musicGainDb": -1,
+   "duckDb": -4,
    "beatGridMs": [
     0,
     2000,

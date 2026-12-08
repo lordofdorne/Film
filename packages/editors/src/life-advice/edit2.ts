@@ -93,6 +93,15 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
   const byQuestion = new Map(input.answers.map((a) => [a.questionId, withoutAsk(a)]));
   const answer = (id: string): IngestedAnswer | undefined => byQuestion.get(id);
 
+  /**
+   * Whether this film may show a question's words: compose lists the ones
+   * whose wording resolves for this person (and any the project config
+   * picked). The bonus asks after the interviewer by name, and a film with no
+   * name has no words for it — the render cannot draw a key that was never
+   * resolved.
+   */
+  const shows = (questionId: string): boolean => input.promptQuestionIds.includes(questionId);
+
   const questionReadMs = (questionId: string): number => {
     const words = questionTextOf(template, questionId).split(/\s+/).filter((w) => w.length > 0).length;
     const { min, max } = template.questionPrompt.cardMs;
@@ -254,6 +263,8 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
 
     /* The question. */
     let question = options.question;
+    // Nothing heard and no words to show: no question at all.
+    if (ask === undefined && question.kind !== "none" && !shows(questionId)) question = { kind: "none" };
     /** Where a heard ask over the picture sits in the take. */
     let askOver: { readonly sourceIn: number; readonly sourceOut: number } | undefined;
     /** Shown on screen over the picture: how long, from the answer's start. */
@@ -322,10 +333,10 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
         kind: "black",
         durationMs: onBlackMs + CARD_FADE_UP.durationMs,
         transitionIn: CUT,
-        textKey: questionTextKey(questionId),
-        textStyle: "question",
-        reveal: "cut",
-        carryMs: 3_000,
+        // Heard but with no words to show: the ask on plain black.
+        ...(shows(questionId)
+          ? { textKey: questionTextKey(questionId), textStyle: "question" as const, reveal: "cut" as const, carryMs: 3_000 }
+          : {}),
       });
       if (heard) {
         const askIn = gridDown(ask.words[0]?.startMs ?? ask.endMs);
@@ -821,7 +832,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
         sourceOutMs: askIn + askMs,
         captions: askCaptions(ask, askIn, askMs),
       });
-    } else {
+    } else if (shows("bonus_interviewer")) {
       visual.push({
         id: "v_bonus_ask",
         kind: "black",

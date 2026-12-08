@@ -160,6 +160,11 @@ const spokenSoFar = (seconds: number): string => {
   return `${rounded % 1 === 0 ? String(rounded) : rounded.toFixed(1)} minutes`;
 };
 
+/** A typed answer as typed; a choice as the words on its button, never the
+ *  stored value. */
+const shownValue = (step: HubStep): string =>
+  step.field?.options?.find((o) => o.value === step.value)?.label ?? String(step.value);
+
 const StepCard = ({
   projectId,
   step,
@@ -179,7 +184,7 @@ const StepCard = ({
           step.qcNote !== undefined ? (
             <span className="step-card__note">
               {!step.required && !done && "Optional"}
-              {done && step.value !== null && step.value !== "" && String(step.value)}
+              {done && step.value !== null && step.value !== "" && shownValue(step)}
               {step.qcNote !== undefined && (done && step.value !== null ? ` · ${step.qcNote}` : step.qcNote)}
             </span>
           ) : null}
