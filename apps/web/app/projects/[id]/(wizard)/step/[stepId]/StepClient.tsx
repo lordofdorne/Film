@@ -405,7 +405,11 @@ export const StepClient = ({
             <div className="vf vf--filled">
               {/* autoPlay as well as the effect: whichever wins, the person
                   sees themselves rather than a black rectangle. */}
-              <video ref={liveRef} autoPlay muted playsInline className="vf__media vf__media--live" />
+              {/* Keyed apart from the take below: the same element reused
+                  kept the stopped camera as its srcObject, which outranks
+                  src, and the take could not be played until the page was
+                  left and opened again. */}
+              <video key="live" ref={liveRef} autoPlay muted playsInline className="vf__media vf__media--live" />
               {step.framing && (
                 <span className="vf__outline" aria-hidden>
                   <span className="vf__eyeline" />
@@ -445,6 +449,7 @@ export const StepClient = ({
                   memory, so it needs neither.
                 */
                 <video
+                  key={shownUrl}
                   src={shownUrl}
                   controls
                   playsInline
