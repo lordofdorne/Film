@@ -45,6 +45,11 @@ export async function PUT(request: Request): Promise<Response> {
   if (body.byteLength > MAX_UPLOAD_BYTES) {
     return NextResponse.json({ error: "that file is too large" }, { status: 413 });
   }
+  // Less than the browser sent is a cut-off take, not a take: refuse it, so
+  // the queue retries and says so, rather than keeping the first part.
+  if (declared > 0 && body.byteLength !== declared) {
+    return NextResponse.json({ error: "the upload arrived incomplete" }, { status: 400 });
+  }
 
   const contentType = request.headers.get("content-type");
   const stored = await store().put(key, new Uint8Array(body), {

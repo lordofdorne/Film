@@ -50,7 +50,13 @@ export const config = {
      * `api/media` is excluded deliberately: it streams video, a page can pull
      * dozens of ranges from it, and refreshing a token on every byte range is
      * work for nothing. It does its own ownership check.
+     *
+     * `api/upload` is excluded because Next hands middleware a copy of the
+     * request body and keeps only the first 10 MB of it
+     * (middlewareClientMaxBodySize), silently. Every take over about 17
+     * seconds arrived cut off at exactly 10 MiB. The route checks its own
+     * signed URL and needs nothing from here.
      */
-    "/((?!_next/static|_next/image|favicon.ico|api/media).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/media|api/upload).*)",
   ],
 };
