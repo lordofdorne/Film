@@ -198,9 +198,9 @@ describe("life-advice@2", () => {
     }
   });
 
-  it("brings the early photo in on a flicker with its glow, under the name and age", () => {
+  it("cuts the early photo in with its glow, no flicker, under the name and age", () => {
     const photo = edl.visualSegments.find((v) => v.kind === "photo" && v.slotId === "photo_early");
-    expect(photo?.transitionIn.type).toBe("flicker");
+    expect(photo?.transitionIn.type).toBe("cut");
     expect(photo?.kind === "photo" && photo.glow).toBe(true);
     const overlays = edl.visualSegments.map((v) => v.overlayTextKey).filter((k) => k !== undefined);
     expect(overlays).toEqual(["opening", "identityName", "identityAge"]);

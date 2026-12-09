@@ -26,7 +26,7 @@ import {
  *
  *   candid open, with its sound          the opening line over it
  *   the title, on black                  carried over the fade-up
- *   identity                             name and age over it; the early photo flickers in
+ *   identity                             name and age over it; the early photo cuts in
  *   four questions                       over picture, a card, over picture, a dip
  *                                        b-roll from one gathering, highlights, key-line captions
  *   the keepsake handed over, sound on   then the group photo, then the keepsake on black
@@ -207,7 +207,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
     | { readonly kind: "card" };
 
   type Insert =
-    | { readonly kind: "photo"; readonly slotId: string; readonly flicker: boolean }
+    | { readonly kind: "photo"; readonly slotId: string; readonly flicker: boolean; readonly glow?: boolean }
     | { readonly kind: "broll"; readonly excerpt: Excerpt };
 
   type AnswerOptions = {
@@ -588,7 +588,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
           motion: "in",
           intensity: 0.3,
           entry: "cut",
-          ...(ins.flicker ? { glow: true } : {}),
+          ...(ins.glow === true ? { glow: true } : {}),
         });
       } else {
         const e = ins.excerpt;
@@ -678,11 +678,14 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
     carryMs: 3_200,
   });
 
-  /* ── 3. identity: name and age over it, the early photo flickers in ── */
+  /* ── 3. identity: name and age over it, the early photo cuts in ───── */
+  // The reference flickers it in. The owner watched it in a real film and
+  // asked for it gone (2026-12-09): the flash read as a glitch, and the
+  // photograph with its glow, straight after, is what works.
   addAnswer("identity", {
     question: { kind: "none" },
     transitionIn: LONG_FADE_UP,
-    inserts: [{ kind: "photo", slotId: "photo_early", flicker: true }],
+    inserts: [{ kind: "photo", slotId: "photo_early", flicker: false, glow: true }],
     overlays: ["identityName", "identityAge"],
   });
 
