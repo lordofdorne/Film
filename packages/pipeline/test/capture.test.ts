@@ -230,6 +230,16 @@ describe("details", () => {
     expect(walkthrough?.subject.displayName).toBe("Nana");
   });
 
+  it("clearing what the name prefilled goes back to the name, never to nothing", async () => {
+    needsDb();
+    await saveDetail(deps, { projectId, fieldId: "subjectName", value: "Ada Lovelace" });
+    await saveDetail(deps, { projectId, fieldId: "displayName", value: "Nana" });
+    await saveDetail(deps, { projectId, fieldId: "displayName", value: "  " });
+    const walkthrough = await loadWalkthrough(deps, projectId);
+    expect(walkthrough?.subject.displayName).toBe("Ada Lovelace");
+    expect(walkthrough?.missing).not.toContain("displayName");
+  });
+
   it("refuses what the field's own rules refuse", async () => {
     needsDb();
     for (const [fieldId, value] of [

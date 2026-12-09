@@ -22,12 +22,20 @@ export const DetailStepClient = ({
   projectId,
   step,
   nextHref,
+  filledBy,
 }: {
   readonly projectId: string;
   readonly step: StepView;
   readonly nextHref: string;
+  /**
+   * What an earlier answer filled this one with. While it still says that,
+   * the box opens empty with it as the hint: an answer the customer did not
+   * type here must not look as if it had been typed into the wrong question.
+   */
+  readonly filledBy?: string;
 }) => {
-  const initial = step.value === null ? "" : String(step.value);
+  const stored = step.value === null ? "" : String(step.value);
+  const initial = filledBy !== undefined && stored === filledBy ? "" : stored;
   const [value, setValue] = useState(initial);
   const [pending, startTransition] = useTransition();
   const { leaving, go } = useNavigate();
@@ -44,8 +52,9 @@ export const DetailStepClient = ({
   const save = (chosen?: string) => {
     const answer = chosen ?? value;
     if (chosen !== undefined) setValue(chosen);
-    // Unchanged is not a save: go on without a round trip.
-    if (answer === initial && answer.trim() !== "") {
+    // Unchanged is not a save: go on without a round trip. Nor is leaving
+    // the hint as it is: the earlier answer already stands.
+    if (answer === initial && (answer.trim() !== "" || filledBy !== undefined)) {
       go(nextHref);
       return;
     }
@@ -116,6 +125,7 @@ export const DetailStepClient = ({
             autoComplete={autoComplete}
             enterKeyHint="next"
             value={value}
+            placeholder={filledBy}
             autoFocus
             onChange={(event) => {
               setValue(event.target.value);
