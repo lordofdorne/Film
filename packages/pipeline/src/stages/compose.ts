@@ -1,5 +1,6 @@
+import { isDeepStrictEqual } from "node:util";
 import { desc, eq } from "drizzle-orm";
-import { editorFor, type IngestedAnswer, type StillAsset } from "@film/editors";
+import { editorFor, type SpeechRun, type IngestedAnswer, type StillAsset } from "@film/editors";
 import { edlVersions, hashInputs, projects, type Db, type StageIdentity } from "@film/db";
 import { validateEdl, type MusicTrackInfo } from "@film/edl";
 import { getFormat } from "@film/formats";
@@ -76,7 +77,11 @@ export const composeIdentity = (
      */
     assets: [...rows]
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-      .map((r) => [r.id, ingestHashes.get(r.id) ?? "", r.selection] as const),
+      .map((r) => {
+        const scores = qcOf(r).footageScores;
+        // Legacy clips have no measurements. Preserve their existing hash.
+        return [r.id, ingestHashes.get(r.id) ?? "", r.selection, ...(scores ? [scores] : [])];
+      }),
     templateId: project.templateId,
     templateVersion: project.templateVersion,
     subject: project.subjectData,
@@ -95,6 +100,43 @@ export const composeIdentity = (
 export const runCompose = async (ctx: StageContext): Promise<string | null> => {
   const project = await loadProject(ctx.db, ctx.projectId);
   const rows = await loadAssets(ctx.db, ctx.projectId);
+  const { doc, notes, warnings } = composeCut(project, rows);
+  for (const note of notes) await ctx.log.info(`note: ${note}`);
+  for (const w of warnings) await ctx.log.warn(`${w.code} at ${w.path} — ${w.message}`);
+  const version = await ctx.db.transaction(async (tx) => {
+    // Recheck after taking the same lock as revision and approval. A queued
+    // worker retry must not replace a customer's edit or reopen delivery.
+    const [current] = await tx.select({ status: projects.status }).from(projects)
+      .where(eq(projects.id, project.id)).for("update");
+    if (!current || !["processing", "awaiting_approval"].includes(current.status)) return null;
+    const saved = await appendVersion(tx, project.id, doc);
+    if (saved === null) return null;
+    await tx.update(projects).set({ status: "awaiting_approval", updatedAt: new Date() })
+      .where(eq(projects.id, project.id));
+    return saved;
+  });
+  if (version === null) {
+    await ctx.log.info("Kept the existing customer edit or approval.");
+    return null;
+  }
+
+  const mins = Math.floor(doc.totalDurationMs / 60000);
+  const secs = Math.round((doc.totalDurationMs % 60000) / 1000);
+  await ctx.log.info(
+    `v${String(version)}: ${String(doc.visualSegments.length)} visual, ` +
+      `${String(doc.speechSegments.length)} speech, ` +
+      `${String(doc.promptSegments.length)} prompt — ` +
+      `${String(mins)}:${String(secs).padStart(2, "0")}`,
+  );
+  return hashInputs({ doc: JSON.stringify(doc) });
+};
+
+/** Shared by the worker and an owner-requested recut of already ingested footage. */
+export const composeCut = (
+  project: ProjectRow,
+  rows: readonly AssetRow[],
+  keep: ReadonlyMap<string, readonly SpeechRun[]> = new Map(),
+) => {
   if (rows.length === 0) throw permanent("the project has no assets");
 
   const template = getTemplate(project.templateId, project.templateVersion);
@@ -136,6 +178,7 @@ export const runCompose = async (ctx: StageContext): Promise<string | null> => {
         durationMs: qc.durationMs ?? 0,
         runs: qc.speechRuns ?? [],
         spoken: selection.data.spoken,
+        keep: keep.get(row.id) ?? [],
         ...(selection.data.words === undefined ? {} : { words: selection.data.words }),
         ...(selection.data.coldOpen === undefined ? {} : { coldOpen: selection.data.coldOpen }),
         ...(selection.data.emphasis === undefined ? {} : { emphasis: selection.data.emphasis }),
@@ -170,6 +213,10 @@ export const runCompose = async (ctx: StageContext): Promise<string | null> => {
     answers,
     stills,
     brollAssetIds,
+    footageScores: Object.fromEntries(rows.flatMap((r) => {
+      const scores = qcOf(r).footageScores;
+      return scores ? [[r.id, scores] as const] : [];
+    })),
     assetDurationMs: Object.fromEntries(
       filmAssets(rows).flatMap((r) => {
         const ms = qcOf(r).durationMs;
@@ -201,8 +248,6 @@ export const runCompose = async (ctx: StageContext): Promise<string | null> => {
     frame: { width: format.width, height: format.height },
     ...(config.interviewer !== undefined ? { interviewer: config.interviewer } : {}),
   });
-  for (const note of notes) await ctx.log.info(`note: ${note}`);
-
   const resolvedTrack = track;
   const result = validateEdl(edl, {
     manifest: buildManifest(rows),
@@ -212,9 +257,6 @@ export const runCompose = async (ctx: StageContext): Promise<string | null> => {
     allowPlaceholderMusic: allowsPlaceholderMusic(),
   });
 
-  // Warnings never block — they are notes the customer gets to weigh — but
-  // they must be visible, or "it validated" quietly comes to mean nothing.
-  for (const w of result.warnings) await ctx.log.warn(`${w.code} at ${w.path} — ${w.message}`);
   if (!result.ok) {
     throw permanent(
       `the composed edit is not valid: ${result.errors
@@ -224,24 +266,7 @@ export const runCompose = async (ctx: StageContext): Promise<string | null> => {
     );
   }
 
-  const doc = result.edl;
-  const version = await appendVersion(ctx.db, project.id, doc);
-
-  await ctx.db
-    .update(projects)
-    .set({ status: "awaiting_approval", updatedAt: new Date() })
-    .where(eq(projects.id, project.id));
-
-  const mins = Math.floor(doc.totalDurationMs / 60000);
-  const secs = Math.round((doc.totalDurationMs % 60000) / 1000);
-  await ctx.log.info(
-    `v${String(version)}: ${String(doc.visualSegments.length)} visual, ` +
-      `${String(doc.speechSegments.length)} speech, ` +
-      `${String(doc.promptSegments.length)} prompt — ` +
-      `${String(mins)}:${String(secs).padStart(2, "0")}`,
-  );
-
-  return hashInputs({ doc });
+  return { doc: result.edl, notes, warnings: result.warnings };
 };
 
 /**
@@ -252,16 +277,17 @@ export const runCompose = async (ctx: StageContext): Promise<string | null> => {
  * supersede a cut the customer is looking at — and the approval flow would
  * refuse their click as stale for no reason at all.
  */
-const appendVersion = async (db: Db, projectId: string, doc: unknown): Promise<number> => {
+const appendVersion = async (db: Db, projectId: string, doc: unknown): Promise<number | null> => {
   const latest = await db
-    .select({ version: edlVersions.version, doc: edlVersions.doc })
+    .select({ version: edlVersions.version, doc: edlVersions.doc, author: edlVersions.author })
     .from(edlVersions)
     .where(eq(edlVersions.projectId, projectId))
     .orderBy(desc(edlVersions.version))
     .limit(1);
 
   const previous = latest[0];
-  if (previous !== undefined && JSON.stringify(previous.doc) === JSON.stringify(doc)) {
+  if (previous?.author === "customer") return null;
+  if (previous !== undefined && isDeepStrictEqual(previous.doc, doc)) {
     return previous.version;
   }
 

@@ -186,6 +186,7 @@ export const shapeAnswer = (
   words: readonly TimedWord[],
   budgetMs: number,
   emphasis?: string,
+  keep: readonly SpeechRun[] = [],
 ): Shaped => {
   const first = words[0];
   const last = words[words.length - 1];
@@ -213,8 +214,14 @@ export const shapeAnswer = (
     .sort((x, y) => y.score - x.score || x.index - y.index);
   // The short list that fits in the film stays in source order. Try each
   // candidate in place so adjacent sentences still share their handles.
-  const kept: Unit[] = [];
+  // A revision restores whole thoughts. Keep every previously audible unit
+  // even when the requested passage takes the answer over its normal share.
+  const kept = units.filter((u) => keep.some((r) =>
+    r.startMs < u.endMs && r.endMs > u.startMs,
+  ));
+  const protectedUnits = new Set(kept);
   for (const { unit } of ranked) {
+    if (protectedUnits.has(unit)) continue;
     const next = kept.findIndex((other) => other.firstWord > unit.firstWord);
     const at = next === -1 ? kept.length : next;
     kept.splice(at, 0, unit);

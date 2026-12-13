@@ -4,11 +4,13 @@ import { join } from "node:path";
 
 import { eq } from "drizzle-orm";
 import { assets, hashInputs, type Db, type StageIdentity } from "@film/db";
+import { editorFor } from "@film/editors";
 import { getFormat, type Format } from "@film/formats";
 import { getTemplate } from "@film/templates";
 import { objectKey } from "@film/storage";
 
 import { detectSpeechRuns, probe, ffmpeg, type MediaInfo } from "../media/ffmpeg.js";
+import { audioRisk, sampleFootage } from "../media/footage.js";
 import { LEVELS_RECIPE, measureLevels } from "../media/levels.js";
 import { buildLoopedBed, describeTempTrack } from "../media/musicBed.js";
 import { makeThumbnail } from "../media/thumbnail.js";
@@ -111,13 +113,15 @@ export const runIngest = async (ctx: StageContext): Promise<string | null> => {
   await writeFile(source, bytes);
   await ctx.log.info(`fetched ${(bytes.byteLength / 1e6).toFixed(1)} MB from ${row.storageKey}`);
 
+  const scoreCutaways = row.kind === "video" && row.slotId !== null &&
+    editorFor(template).cutawaySlots?.includes(row.slotId) === true;
   const { qc, warnings } = isMusicBed(row)
     ? await ingestMusicBed(ctx, row, source, output)
     : row.kind === "photo"
       ? await ingestPhoto(ctx, source, output, format)
       : row.kind === "audio"
         ? await ingestPromptAudio(ctx, source, output)
-        : await ingestFootage(ctx, source, output, format);
+        : await ingestFootage(ctx, source, output, format, scoreCutaways);
 
   const key = objectKey({
     projectId: ctx.projectId,
@@ -186,14 +190,15 @@ const ingestFootage = async (
   source: string,
   output: string,
   format: Format,
+  scoreCutaways: boolean,
 ): Promise<IngestResult> => {
-  await ffmpeg(
+  const log = await ffmpeg(
     [
       "-i", source,
       "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
       "-r", String(format.fps),
       "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-      "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+      "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
       "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
       "-movflags", "+faststart",
       output,
@@ -220,6 +225,16 @@ const ingestFootage = async (
     endMs: Math.min(r.endMs, info.durationMs),
   }));
 
+  const risk = audioRisk(log, info.audioCodec !== null);
+  let scores: number[] | undefined;
+  if (scoreCutaways && info.durationMs <= 180_000) {
+    try {
+      scores = await sampleFootage(output, format.width / format.height, ctx.signal);
+    } catch (error) {
+      if (ctx.signal.aborted) throw error;
+      await ctx.log.warn("Could not sample clip quality. Using the template timing.");
+    }
+  }
   const speaking = runs.reduce((n, r) => n + (r.endMs - r.startMs), 0);
   await ctx.log.info(
     `${String(info.width)}x${String(info.height)} ${(info.durationMs / 1000).toFixed(1)}s take, ` +
@@ -234,6 +249,8 @@ const ingestFootage = async (
       height: info.height,
       durationMs: info.durationMs,
       speechRuns: runs,
+      ...(risk ? { audioRisk: risk } : {}),
+      ...(scores?.length ? { footageScores: scores } : {}),
       ...(levels === null ? {} : { levels }),
     },
     warnings: warning === null ? [] : [warning],
@@ -305,10 +322,10 @@ const ingestPromptAudio = async (
   source: string,
   output: string,
 ): Promise<IngestResult> => {
-  await ffmpeg(
+  const log = await ffmpeg(
     [
       "-i", source,
-      "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+      "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
       "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2",
       output,
     ],
@@ -316,7 +333,8 @@ const ingestPromptAudio = async (
   );
   const info = await probe(output, { signal: ctx.signal });
   if (info.durationMs === 0) throw permanent("the recording decoded to zero duration");
-  return { qc: { durationMs: info.durationMs }, warnings: [] };
+  const risk = audioRisk(log, info.audioCodec !== null);
+  return { qc: { durationMs: info.durationMs, ...(risk ? { audioRisk: risk } : {}) }, warnings: [] };
 };
 
 /**

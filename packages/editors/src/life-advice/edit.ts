@@ -5,6 +5,7 @@ import type { ComposeInput, ComposeResult, IngestedAnswer, SpeechRun, StillAsset
 import { findAsk, type Ask } from "../ask.js";
 import { framingLadder, planCoverage, type CoverInsert, type EmphasisWindow } from "../coverage.js";
 import { fitMusic } from "../music.js";
+import { bestStart } from "../footage.js";
 import { shapeAnswer, sharesFor } from "../shaping.js";
 import { alignToRuns, captionsWithin, timedWordsOf } from "../words.js";
 import { READING_BASE_MS, READING_MS_PER_WORD, questionTextOf, grid, gridDown, clamp, openingWords, distributeWords, findPhrase, VisualTimeline, unusedAssetNotes } from "../toolkit.js";
@@ -647,7 +648,9 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
         : (() => {
             const assetId = input.brollAssetIds[options.insert.slotId];
             if (assetId === undefined) return undefined;
-            return sourceWindow(assetId, 1500, wantedInsertDur, editing.brollMs.min);
+            const start = bestStart(input.footageScores?.[assetId], 1500, wantedInsertDur, 0,
+              input.assetDurationMs[assetId] ?? 0);
+            return sourceWindow(assetId, start, wantedInsertDur, editing.brollMs.min);
           })();
     /**
      * An insert whose slot is empty is not an error: `video_environment` and
@@ -792,7 +795,7 @@ export const editLifeAdvice = (input: ComposeInput): ComposeResult => {
       return middle >= first.startMs && middle <= last.endMs;
     });
     const budgetMs = options.budgetMs ?? share;
-    const shaped = shapeAnswer(words, budgetMs, a.emphasis?.phrase);
+    const shaped = shapeAnswer(words, budgetMs, a.emphasis?.phrase, a.keep);
     if (shaped.untouched || shaped.spans.length === 0) {
       placeAnswer(questionId, [runs], options);
       return;

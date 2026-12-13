@@ -38,73 +38,75 @@ export const approveVersion = async (
     readonly formatId: string;
   },
 ): Promise<ApprovalOutcome> => {
-  const versions = await db
-    .select({ id: edlVersions.id, version: edlVersions.version })
-    .from(edlVersions)
-    .where(eq(edlVersions.projectId, input.projectId))
-    .orderBy(desc(edlVersions.version));
-
-  const target = versions.find((v) => v.id === input.edlVersionId);
-  if (target === undefined) {
-    return {
-      ok: false,
-      reason: "unknown_version",
-      message: "that cut does not belong to this project",
-    };
-  }
-
-  /**
-   * Refuse to approve a superseded cut.
-   *
-   * Between the page rendering and the button being pressed, a re-compose can
-   * produce a newer version. Approving here would authorise delivery of a film
-   * the customer never watched, which is the one mistake this flow exists to
-   * make impossible.
-   */
-  const newest = versions[0];
-  if (newest !== undefined && newest.id !== input.edlVersionId) {
-    return {
-      ok: false,
-      reason: "superseded",
-      message:
-        `this cut has been superseded by version ${String(newest.version)} — ` +
-        "reload and watch that one before approving",
-    };
-  }
-
-  const existing = await db
-    .select({ id: approvals.id })
-    .from(approvals)
-    .where(
-      and(
-        eq(approvals.projectId, input.projectId),
-        eq(approvals.edlVersionId, input.edlVersionId),
-      ),
-    )
-    .limit(1);
-
-  // Approving twice is a double-click, not an error worth showing anyone.
-  const already = existing[0];
-  if (already !== undefined) {
-    return { ok: false, reason: "already_approved", message: "this cut is already approved" };
-  }
-
-  /**
-   * The approval, the status and the request to render, in one transaction.
-   *
-   * These three must not be able to diverge. An approval with no render is a
-   * customer who pressed the button and never got a film, and nothing in the
-   * system would notice; a render with no approval is a film delivered against
-   * a cut nobody authorised. Committing them together makes both impossible
-   * rather than merely unlikely.
-   *
-   * Note what is NOT here: enqueuing. The database is the source of truth and
-   * the queue is an accelerator, so approval writes a row and the worker's
-   * dispatcher turns it into a job. A queue insert in this transaction would
-   * either be outside it — and so lose-able — or inside it, and pg-boss is not
-   * ours to hold a transaction open across.
-   */
   return db.transaction(async (tx): Promise<ApprovalOutcome> => {
+    // Serialize with customer revisions, including approvals from another tab.
+    await tx.select({ id: projects.id }).from(projects).where(eq(projects.id, input.projectId)).for("update");
+    const versions = await tx
+      .select({ id: edlVersions.id, version: edlVersions.version })
+      .from(edlVersions)
+      .where(eq(edlVersions.projectId, input.projectId))
+      .orderBy(desc(edlVersions.version));
+
+    const target = versions.find((v) => v.id === input.edlVersionId);
+    if (target === undefined) {
+      return {
+        ok: false,
+        reason: "unknown_version",
+        message: "that cut does not belong to this project",
+      };
+    }
+
+    /**
+     * Refuse to approve a superseded cut.
+     *
+     * Between the page rendering and the button being pressed, a re-compose can
+     * produce a newer version. Approving here would authorise delivery of a film
+     * the customer never watched, which is the one mistake this flow exists to
+     * make impossible.
+     */
+    const newest = versions[0];
+    if (newest !== undefined && newest.id !== input.edlVersionId) {
+      return {
+        ok: false,
+        reason: "superseded",
+        message:
+          `this cut has been superseded by version ${String(newest.version)} — ` +
+          "reload and watch that one before approving",
+      };
+    }
+
+    const existing = await tx
+      .select({ id: approvals.id })
+      .from(approvals)
+      .where(
+        and(
+          eq(approvals.projectId, input.projectId),
+          eq(approvals.edlVersionId, input.edlVersionId),
+        ),
+      )
+      .limit(1);
+
+    // Approving twice is a double-click, not an error worth showing anyone.
+    const already = existing[0];
+    if (already !== undefined) {
+      return { ok: false, reason: "already_approved", message: "this cut is already approved" };
+    }
+
+    /**
+     * The approval, the status and the request to render, in one transaction.
+     *
+     * These three must not be able to diverge. An approval with no render is a
+     * customer who pressed the button and never got a film, and nothing in the
+     * system would notice; a render with no approval is a film delivered against
+     * a cut nobody authorised. Committing them together makes both impossible
+     * rather than merely unlikely.
+     *
+     * Note what is NOT here: enqueuing. The database is the source of truth and
+     * the queue is an accelerator, so approval writes a row and the worker's
+     * dispatcher turns it into a job. A queue insert in this transaction would
+     * either be outside it — and so lose-able — or inside it, and pg-boss is not
+     * ours to hold a transaction open across.
+     */
     const inserted = await tx
       .insert(approvals)
       .values({

@@ -6,6 +6,7 @@ import { findAsk, type Ask } from "../ask.js";
 import { framingLadder, planCoverage, type CoverInsert, type EmphasisWindow } from "../coverage.js";
 import { findQuote, pickHighlight, pickKeyLines, type PickedHighlight, type WordRange } from "../lines.js";
 import { fitMusic } from "../music.js";
+import { bestStart } from "../footage.js";
 import { shapeAnswer, sharesFor } from "../shaping.js";
 import { alignToRuns, captionsWithin, timedWordsOf } from "../words.js";
 import {
@@ -151,7 +152,9 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
       const n = Math.min(fits, Math.round((wantedInserts * c.durationMs) / totalMs));
       return Array.from({ length: n }, (_, k) => {
         const inMs = gridDown(((c.durationMs - insertMs) * (k + 0.5)) / n);
-        return sourceWindow(c.assetId, inMs, insertMs, editing.brollMs.min);
+        const start = bestStart(input.footageScores?.[c.assetId], inMs, insertMs,
+          gridDown(c.durationMs * k / n), gridDown(c.durationMs * (k + 1) / n));
+        return sourceWindow(c.assetId, start, insertMs, editing.brollMs.min);
       })
         .filter((w): w is { inMs: number; durationMs: number } => w !== undefined)
         .map((w) => ({ assetId: c.assetId, slotId: c.slotId, ...w }));
@@ -618,7 +621,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
       placeAnswer(questionId, [a.runs], options);
       return;
     }
-    const shaped = shapeAnswer(alignToRuns(timed, a.runs), share, undefined);
+    const shaped = shapeAnswer(alignToRuns(timed, a.runs), share, undefined, a.keep);
     if (shaped.untouched || shaped.spans.length === 0) {
       placeAnswer(questionId, [a.runs], options);
       return;
