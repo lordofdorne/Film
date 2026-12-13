@@ -24,8 +24,9 @@ import { EdlSchema, type EDL } from "@film/edl";
  * meant to see. This is what the subpath exports are for.
  */
 import { retryProject } from "@film/pipeline/retry";
-import { fittedAnswers, type IngestedAnswer } from "@film/editors";
-import { AssetSelectionSchema, buildManifest, isMusicBed, qcOf } from "@film/pipeline/model";
+import { fittedAnswers, reviewCut, type ReviewNote } from "@film/editors";
+import { previewAnswers } from "@film/pipeline/revision";
+import { buildManifest, isMusicBed, qcOf } from "@film/pipeline/model";
 import { storeFromEnv, usingLocalStore, type ObjectStore } from "@film/storage";
 import { getTemplate, resolveCaptureSteps, type SubjectData } from "@film/templates";
 
@@ -83,7 +84,9 @@ export type ProjectSummary = {
   readonly subject: SubjectData;
   readonly edlVersion: number;
   readonly edlVersionId: string;
+  readonly previousDurationMs?: number;
   readonly approved: boolean;
+  readonly review: readonly ReviewNote[];
   readonly warnings: AssetWarning[];
   /** Answers that lost words to fit their share of the film, and what went. */
   readonly fitted: readonly FittedNote[];
@@ -182,7 +185,11 @@ export const loadProjectForPreview = async (
   const [projectRows, versionRows, assetRows] = await Promise.all([
     db().select().from(projects).where(eq(projects.id, projectId)).limit(1),
     db()
-      .select()
+      .select({
+        id: edlVersions.id, version: edlVersions.version, doc: edlVersions.doc, author: edlVersions.author,
+        previousMs: sql<number | null>`lag((${edlVersions.doc}->>'totalDurationMs')::int)
+          over (order by ${edlVersions.version})`,
+      })
       .from(edlVersions)
       .where(eq(edlVersions.projectId, projectId))
       .orderBy(desc(edlVersions.version))
@@ -285,6 +292,10 @@ export const loadProjectForPreview = async (
 
   return {
     summary: {
+      review: reviewCut(edl, new Map(assetRows.flatMap((row) => {
+        const risk = qcOf(row).audioRisk;
+        return risk ? [[row.id, risk] as const] : [];
+      }))),
       fitted: fittedNotes(edl, assetRows, askOf),
       id: project.id,
       ownerId: project.ownerId,
@@ -294,6 +305,8 @@ export const loadProjectForPreview = async (
       subject,
       edlVersion: latest.version,
       edlVersionId: latest.id,
+      ...(latest.author === "customer" && latest.previousMs !== null
+        ? { previousDurationMs: latest.previousMs } : {}),
       approved: approvalRows.length > 0,
       warnings,
     },
@@ -372,22 +385,7 @@ const fittedNotes = (
   rows: readonly (typeof assets.$inferSelect)[],
   askOf: ReadonlyMap<string, string>,
 ): FittedNote[] => {
-  const answers: IngestedAnswer[] = rows.flatMap((row) => {
-    if (row.kind !== "interview") return [];
-    const selection = AssetSelectionSchema.safeParse(row.selection);
-    if (!selection.success) return [];
-    const qc = qcOf(row);
-    return [
-      {
-        questionId: row.questionId ?? row.id,
-        assetId: row.id,
-        durationMs: qc.durationMs ?? 0,
-        runs: qc.speechRuns ?? [],
-        spoken: selection.data.spoken,
-        ...(selection.data.words === undefined ? {} : { words: selection.data.words }),
-      },
-    ];
-  });
+  const answers = previewAnswers(rows);
   return fittedAnswers(edl, answers).map((f) => ({
     questionId: f.questionId,
     label: askOf.get(f.questionId) ?? "One of the answers",

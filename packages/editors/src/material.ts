@@ -26,6 +26,8 @@ export type IngestedAnswer = {
   readonly durationMs: number;
   /** Measured speech, relative to the ingested file. */
   readonly runs: readonly SpeechRun[];
+  /** Source intervals protected by a customer revision. */
+  readonly keep?: readonly SpeechRun[];
   readonly spoken: string;
   /**
    * `spoken`, word by word, with whisper's times. Absent where the words were
@@ -63,6 +65,8 @@ export type ComposeInput = {
   readonly answers: readonly IngestedAnswer[];
   readonly stills: readonly StillAsset[];
   readonly brollAssetIds: Readonly<Record<string, string>>;
+  /** Optional quarter-second samples for silent inserts, indexed by asset. */
+  readonly footageScores?: Readonly<Record<string, readonly number[]>>;
   /** assetId -> full duration, so a hold knows how much source is left. */
   readonly assetDurationMs: Readonly<Record<string, number>>;
   readonly track: {

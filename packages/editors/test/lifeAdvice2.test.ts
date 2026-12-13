@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { getTemplate } from "@film/templates";
 
-import { editorFor, type ComposeInput } from "../src/index.js";
+import { editorFor, fittedAnswers, reviewCut, type ComposeInput } from "../src/index.js";
 import type { IngestedAnswer } from "../src/material.js";
 import { talk } from "./talk.js";
 import { validate } from "./validate.js";
@@ -275,5 +275,51 @@ describe("every life-advice@2 film", () => {
     const path = new URL(`./golden/life-advice-2.${name}.json`, import.meta.url);
     if (process.env["UPDATE_GOLDEN"] === "1") await writeFile(path, text);
     expect(text).toBe(await readFile(path, "utf8"));
+  });
+});
+
+describe("preview review", () => {
+  it("does not offer to restore the interviewer's recorded questions", () => {
+    const input = asked(film());
+    const { edl } = cut(input);
+    for (const answer of fittedAnswers(edl, input.answers)) {
+      const prompt = edl.promptSegments.find((p) => p.mode === "live-interviewer" && p.assetId === answer.assetId);
+      if (prompt?.mode === "live-interviewer") {
+        expect(answer.omitted.every((r) => r.startMs >= prompt.sourceOutMs)).toBe(true);
+      }
+    }
+  });
+
+  it("flags a rapid cut, a jump and repeated framing, ignoring muted source audio", () => {
+    const { edl } = cut(film());
+    const subject = edl.visualSegments.find((s) => s.kind === "interview")!;
+    const shot = { ...subject, transitionIn: { type: "cut" as const, durationMs: 0 } };
+    const review = reviewCut({
+      ...edl,
+      visualSegments: [
+        { ...shot, startMs: 0, sourceInMs: 0, sourceOutMs: 800, durationMs: 800 },
+        { ...shot, startMs: 800, sourceInMs: 3000, sourceOutMs: 11000, durationMs: 8000 },
+      ],
+    }, new Map([["broll-family", "silent"]]));
+    expect(review.map((n) => n.code)).toEqual(["SHORT_SHOT", "FRAMING", "JUMP"]);
+    const audio = reviewCut(edl, new Map([["broll-family", "silent"], ["broll-candid", "quiet"]]));
+    expect(audio.filter((n) => n.code === "AUDIO")).toMatchObject([{ atMs: 0 }]);
+  });
+
+  it("selects different family footage without reusing frames or moving speech", () => {
+    const input = film({ moreFamily: false });
+    const scores = Array.from({ length: 280 }, (_, i) => i);
+    const { edl } = cut({ ...input, footageScores: { "broll-family": scores } });
+    const original = cut(input).edl;
+    expect(edl.speechSegments).toEqual(original.speechSegments);
+    expect(validate(input, edl).ok).toBe(true);
+    const family = (doc: typeof edl) => doc.visualSegments.flatMap((s) =>
+      s.kind === "broll" && s.assetId === "broll-family" ? [s] : []);
+    const clips = family(edl);
+    expect(clips).not.toEqual(family(original));
+    expect(clips.length).toBeGreaterThan(1);
+    for (const [i, clip] of clips.entries()) {
+      expect(clip.sourceInMs).toBeGreaterThanOrEqual(clips[i - 1]?.sourceOutMs ?? 0);
+    }
   });
 });

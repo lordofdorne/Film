@@ -11,5 +11,6 @@ export const LIFE_ADVICE_2_EDITOR: Editor = {
    * dedication. Highlights and key-line captions chosen by rules.
    */
   version: 1,
+  cutawaySlots: ["video_family", "video_family_more"],
   edit: editLifeAdvice2,
 };

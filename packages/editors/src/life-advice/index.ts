@@ -38,5 +38,6 @@ export const LIFE_ADVICE_EDITOR: Editor = {
    * changes.
    */
   version: 8,
+  cutawaySlots: ["video_group", "video_environment"],
   edit: editLifeAdvice,
 };

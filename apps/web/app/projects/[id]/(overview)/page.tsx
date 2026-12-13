@@ -82,6 +82,7 @@ export default async function ProjectPage({
 
   return (
     <PreviewClient
+      key={loaded.summary.edlVersionId}
       summary={loaded.summary}
       props={loaded.props}
       delivery={<DeliveryPanel key={delivery.kind} projectId={id} initial={delivery} />}
