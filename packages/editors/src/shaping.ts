@@ -131,7 +131,7 @@ const scoreOf = (unit: Unit, index: number, count: number, emphasis: string | un
  * never leaving a piece too short to be a shot.
  */
 const spansOf = (kept: readonly Unit[], words: readonly TimedWord[]): SpeechRun[] => {
-  const spans: { startMs: number; endMs: number; lastWord: number }[] = [];
+  const spans: { startMs: number; endMs: number; firstWord: number; lastWord: number }[] = [];
   for (const unit of kept) {
     const previous = spans[spans.length - 1];
     const adjacent = previous !== undefined && previous.lastWord + 1 === unit.firstWord;
@@ -140,7 +140,7 @@ const spansOf = (kept: readonly Unit[], words: readonly TimedWord[]): SpeechRun[
       previous.endMs = unit.endMs;
       previous.lastWord = unit.lastWord;
     } else {
-      spans.push({ startMs: unit.startMs, endMs: unit.endMs, lastWord: unit.lastWord });
+      spans.push({ startMs: unit.startMs, endMs: unit.endMs, firstWord: unit.firstWord, lastWord: unit.lastWord });
     }
   }
 
@@ -149,16 +149,18 @@ const spansOf = (kept: readonly Unit[], words: readonly TimedWord[]): SpeechRun[
   const tightened: SpeechRun[] = [];
   for (const span of spans) {
     let start = span.startMs;
-    const inside = words.filter((w) => w.startMs >= span.startMs && w.endMs <= span.endMs);
-    inside.forEach((word, i) => {
-      const next = inside[i + 1];
-      if (next === undefined) return;
+    // Units already carry indices into the aligned transcript. Only visit
+    // adjacent words in this span, even when trying many possible cuts.
+    for (let i = span.firstWord; i < span.lastWord; i++) {
+      const word = words[i];
+      const next = words[i + 1];
+      if (word === undefined || next === undefined) continue;
       const gap = next.startMs - word.endMs;
       if (gap > LONG_PAUSE_MS && word.endMs - start >= MIN_PIECE_MS && span.endMs - next.startMs >= MIN_PIECE_MS) {
         tightened.push({ startMs: start, endMs: word.endMs });
         start = next.startMs;
       }
-    });
+    }
     tightened.push({ startMs: start, endMs: span.endMs });
   }
   return tightened;
@@ -209,12 +211,15 @@ export const shapeAnswer = (
   const ranked = units
     .map((unit, index) => ({ unit, index, score: scoreOf(unit, index, units.length, emphasis) }))
     .sort((x, y) => y.score - x.score || x.index - y.index);
-  const chosen = new Set<number>();
-  for (const { index } of ranked) {
-    const trial = units.filter((_, i) => chosen.has(i) || i === index);
-    if (chosen.size === 0 || lengthOf(spansOf(trial, words)) <= budgetMs) chosen.add(index);
+  // The short list that fits in the film stays in source order. Try each
+  // candidate in place so adjacent sentences still share their handles.
+  const kept: Unit[] = [];
+  for (const { unit } of ranked) {
+    const next = kept.findIndex((other) => other.firstWord > unit.firstWord);
+    const at = next === -1 ? kept.length : next;
+    kept.splice(at, 0, unit);
+    if (kept.length > 1 && lengthOf(spansOf(kept, words)) > budgetMs) kept.splice(at, 1);
   }
-  const kept = units.filter((_, i) => chosen.has(i));
   const spans = spansOf(kept, words);
   return { ...whole, spans, untouched: false, keptMs: lengthOf(spans), keptUnits: kept.length };
 };

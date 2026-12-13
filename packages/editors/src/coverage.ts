@@ -124,24 +124,39 @@ export const planCoverage = (input: CoverageInput): CoveragePlan => {
   const minShot = input.minShotMs ?? MIN_SHOT_MS;
   const notes: string[] = [];
 
-  const emphasis = input.emphasis
+  const windows = input.emphasis
     .map((e) => ({ ...e, startMs: clamp(e.startMs, 0, D), endMs: clamp(e.endMs, 0, D) }))
     .filter((e) => e.endMs - e.startMs > 0)
     .sort((a, b) => a.startMs - b.startMs);
+
+  // Hold the same crop through a short beat between highlights. A trim
+  // inside the hold still splits the source footage below.
+  const emphasis: EmphasisWindow[] = [];
+  for (const window of windows) {
+    const last = emphasis.at(-1);
+    if (last && last.barSide === window.barSide && window.startMs - last.endMs < minShot) {
+      emphasis[emphasis.length - 1] = { ...last, endMs: Math.max(last.endMs, window.endMs) };
+    } else {
+      emphasis.push(window);
+    }
+  }
 
   // Inserts may not sit on an emphasis window, nor crowd another insert or
   // the window so close that a sliver of subject is left between them.
   const occupied: Interval[] = emphasis.map((e) => ({ startMs: e.startMs, endMs: e.endMs }));
   // Nor leave a trim showing just outside its edge: the subject between the
   // two would be a sliver.
-  const fits = (candidate: Interval): boolean =>
+  const clearsSubjectAndHighlights = (candidate: Interval): boolean =>
     candidate.startMs >= input.subjectFirstMs &&
     candidate.endMs <= D - input.subjectLastMs &&
-    occupied.every((o) => !overlapsOrCrowds(candidate, o, minShot)) &&
+    occupied.every((o) => !overlapsOrCrowds(candidate, o, minShot));
+  const fits = (candidate: Interval): boolean =>
+    clearsSubjectAndHighlights(candidate) &&
     input.joins.every(
       (j) =>
-        !(j.atMs > candidate.startMs - minShot && j.atMs <= candidate.startMs) &&
-        !(j.atMs >= candidate.endMs && j.atMs < candidate.endMs + minShot),
+        j.atMs <= candidate.startMs - minShot ||
+        j.atMs >= candidate.endMs + minShot ||
+        (j.atMs >= candidate.startMs + COVER_MARGIN_MS && j.atMs <= candidate.endMs - COVER_MARGIN_MS),
     );
 
   const placed: { id: string; startMs: number; endMs: number }[] = [];
@@ -149,6 +164,9 @@ export const planCoverage = (input: CoverageInput): CoveragePlan => {
 
   // 1. Cover the trims first.
   for (const join of [...input.joins].sort((a, b) => a.atMs - b.atMs)) {
+    // Even the smallest possible cover must clear the subject and highlights.
+    const margin = { startMs: join.atMs - COVER_MARGIN_MS, endMs: join.atMs + COVER_MARGIN_MS };
+    if (!clearsSubjectAndHighlights(margin)) continue;
     for (let k = 0; k < remaining.length; k += 1) {
       const insert = remaining[k];
       if (insert === undefined) continue;
@@ -210,12 +228,13 @@ export const planCoverage = (input: CoverageInput): CoveragePlan => {
       }
       // An emphasis edge this close to another cut would leave a sliver of a
       // shot; the cut that is already there serves as the edge instead.
-      const joinCuts = [cursor, p.startMs, ...cuts.keys()];
+      const boundaries = [cursor, p.startMs, ...cuts.keys()];
       for (const e of emphasis) {
         for (const edge of [e.startMs, e.endMs]) {
           if (edge <= cursor || edge >= p.startMs || cuts.has(edge)) continue;
-          if (joinCuts.some((c) => Math.abs(c - edge) < minShot)) continue;
+          if (boundaries.some((c) => Math.abs(c - edge) < minShot)) continue;
           cuts.set(edge, undefined);
+          boundaries.push(edge);
         }
       }
       const edges = [cursor, ...[...cuts.keys()].sort((a, b) => a - b), p.startMs];
