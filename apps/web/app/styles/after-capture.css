@@ -82,3 +82,7 @@
 .fitted__item:first-child { border-top: 0; padding-top: 0; }
 .fitted__ask { font-weight: 600; }
 .fitted__left { display: flex; flex-direction: column; gap: var(--s-2); color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; }
+
+.review-moment { display: flex; gap: var(--s-3); align-items: center; }
+.review-moment button { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.fitted__left li { display: grid; justify-items: start; gap: var(--s-2); }

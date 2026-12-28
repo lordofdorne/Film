@@ -15,5 +15,6 @@ export const LIFE_ADVICE_2_EDITOR: Editor = {
    * question with no words to show is not put on screen.
    */
   version: 2,
+  cutawaySlots: ["video_family", "video_family_more"],
   edit: editLifeAdvice2,
 };

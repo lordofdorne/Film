@@ -45,6 +45,19 @@ describe("hiding trims on one phone", () => {
     expect(plan.reframed + plan.jumpCuts).toBe(0);
   });
 
+  it("leaves cover on screen for 300ms on both sides of every trim it hides", () => {
+    const plan = planCoverage({
+      ...base,
+      joins: [{ atMs: 8_000, sentence: true }, { atMs: 9_400, sentence: false }],
+      inserts: [{ id: "photo", durationMs: 3_000, minMs: 3_000 }],
+    });
+    expectContiguous(plan.shots, base.durationMs);
+    const photo = plan.shots.find((s) => s.kind === "insert")!;
+    expect(plan.covered).toBe(2);
+    expect(photo.startMs).toBeLessThanOrEqual(7_700);
+    expect(photo.startMs + photo.durationMs).toBeGreaterThanOrEqual(9_700);
+  });
+
   it("changes framing at a trim nothing covers", () => {
     const plan = planCoverage({ ...base, joins: [{ atMs: 7_000, sentence: true }] });
     expectContiguous(plan.shots, 20_000);
@@ -123,6 +136,16 @@ describe("the tightest framing is for emphasis", () => {
     for (const s of subjects(plan.shots)) {
       expect(s.scale === 1.15).toBe(s.emphasis);
     }
+    expect(subjects(plan.shots).filter((s) => s.emphasis)).toHaveLength(1);
+  });
+
+  it("does not flash back to a wide shot between close highlights", () => {
+    const plan = planCoverage({
+      ...base,
+      emphasis: [{ startMs: 4_000, endMs: 7_000 }, { startMs: 7_200, endMs: 10_000 }],
+    });
+    expectContiguous(plan.shots, base.durationMs);
+    expect(subjects(plan.shots).every((s) => s.durationMs >= 1_500)).toBe(true);
     expect(subjects(plan.shots).filter((s) => s.emphasis)).toHaveLength(1);
   });
 

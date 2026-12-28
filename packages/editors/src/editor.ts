@@ -15,5 +15,7 @@ export type Editor = {
   readonly id: string;
   /** Bump when the cut changes for the same inputs; it is in compose's hash. */
   readonly version: number;
+  /** Silent cutaways whose source window the editor can choose freely. */
+  readonly cutawaySlots?: readonly string[];
   readonly edit: (input: ComposeInput) => ComposeResult;
 };

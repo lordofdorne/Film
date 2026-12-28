@@ -1,7 +1,8 @@
 "use client";
 
-import { Player } from "@remotion/player";
-import { memo } from "react";
+import { Player, type PlayerRef } from "@remotion/player";
+import { observePlayback } from "./playbackProfile";
+import { memo, useEffect, type RefObject } from "react";
 import { FilmComposition, msToFrame, type FilmProps } from "@film/render/composition";
 
 /**
@@ -15,9 +16,18 @@ import { FilmComposition, msToFrame, type FilmProps } from "@film/render/composi
  * and the player has nothing new to draw for either. The props come from the
  * server and keep their identity until the page is refreshed.
  */
-export const FilmPlayer = memo(function FilmPlayer({ props }: { readonly props: FilmProps }) {
+export const FilmPlayer = memo(function FilmPlayer({ props, player, onProfile }: {
+  readonly props: FilmProps;
+  readonly player: RefObject<PlayerRef | null>;
+  readonly onProfile: (summary: string) => void;
+}) {
+  useEffect(() => {
+    if (!player.current || new URLSearchParams(window.location.search).get("profile") !== "1") return;
+    return observePlayback(player.current, props.format.fps, props.edl.visualSegments.map((s) => s.startMs), onProfile);
+  }, [props, player, onProfile]);
   return (
     <Player
+      ref={player}
       component={FilmComposition}
       inputProps={props}
       durationInFrames={msToFrame(props.edl.totalDurationMs, props.format.fps)}

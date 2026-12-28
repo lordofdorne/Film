@@ -26,6 +26,8 @@ export type FittedAnswer = {
   readonly keptWords: number;
   /** The passages not in the film, in the order they were said. */
   readonly leftOut: readonly string[];
+  readonly assetId: string;
+  readonly omitted: readonly { startMs: number; endMs: number }[];
 };
 
 /**
@@ -41,13 +43,18 @@ export const fittedAnswers = (edl: EDL, answers: readonly IngestedAnswer[]): Fit
     const segments = edl.speechSegments.filter((s) => s.assetId === answer.assetId);
     if (segments.length === 0) continue;
 
-    const words = alignToRuns(timed, answer.runs);
+    // A live question plays on the prompt track. It was never omitted.
+    const words = alignToRuns(timed, answer.runs).filter((word) =>
+      !edl.promptSegments.some((prompt) => prompt.mode === "live-interviewer" &&
+        prompt.assetId === answer.assetId && (word.startMs + word.endMs) / 2 < prompt.sourceOutMs),
+    );
     const kept = words.map((w) => {
       const middle = (w.startMs + w.endMs) / 2;
       return segments.some((s) => middle >= s.sourceInMs && middle <= s.sourceOutMs);
     });
     if (kept.every(Boolean)) continue;
 
+    const omitted: { startMs: number; endMs: number }[] = [];
     const leftOut: string[] = [];
     let passage: string[] = [];
     words.forEach((w, i) => {
@@ -55,6 +62,8 @@ export const fittedAnswers = (edl: EDL, answers: readonly IngestedAnswer[]): Fit
         if (passage.length > 0) leftOut.push(passage.join(" "));
         passage = [];
       } else {
+        if (passage.length === 0) omitted.push({ startMs: w.startMs, endMs: w.endMs });
+        else omitted[omitted.length - 1]!.endMs = w.endMs;
         passage.push(w.text);
       }
     });
@@ -69,6 +78,8 @@ export const fittedAnswers = (edl: EDL, answers: readonly IngestedAnswer[]): Fit
       totalWords: words.length,
       keptWords: kept.filter(Boolean).length,
       leftOut,
+      assetId: answer.assetId,
+      omitted,
     });
   }
   return fitted;

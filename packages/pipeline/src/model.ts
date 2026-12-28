@@ -117,6 +117,8 @@ export type AssetSelection = z.infer<typeof AssetSelectionSchema>;
 
 /** What ingest measured. Written by ingest, read by compose and the web app. */
 export type AssetQcMetrics = {
+  readonly footageScores?: readonly number[];
+  readonly audioRisk?: "quiet" | "silent";
   readonly width?: number;
   readonly height?: number;
   readonly durationMs?: number;

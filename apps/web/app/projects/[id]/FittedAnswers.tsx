@@ -1,24 +1,13 @@
 import { memo } from "react";
 
 import type { FittedNote } from "../../../src/server/project";
-import { Disclosure } from "../../../src/ui/index";
+import { Button, Disclosure } from "../../../src/ui/index";
 
-/**
- * How the answers were fitted, beside the preview: which ones lost words to
- * stay inside their share of the film, how much was used, and — one tap away
- * — exactly what was left out.
- *
- * Owner's rule: shortening is never a surprise. Somebody approving their
- * grandmother's film should not discover afterwards that the story about the
- * river is not in it. So it is said here, plainly, before Approve.
- *
- * The advice at the bottom is the one lever there is today, and it is a real
- * one: shaping always keeps the opening of an answer, so saying the important
- * thing first, in a new take, keeps it. "Put it back" waits for request-a-change.
- */
 export const FittedAnswers = memo(function FittedAnswers({
-  fitted,
+  fitted, pending, onKeep,
 }: {
+  readonly pending?: boolean;
+  readonly onKeep?: (id: string, index: number) => void;
   readonly fitted: readonly FittedNote[];
 }) {
   if (fitted.length === 0) return null;
@@ -50,7 +39,12 @@ export const FittedAnswers = memo(function FittedAnswers({
             >
               <ul className="list fitted__left">
                 {f.leftOut.map((passage, i) => (
-                  <li key={i}>“{passage}”</li>
+                  <li key={i}>
+                    <p>“{passage}”</p>
+                    {onKeep && <Button variant="ghost" disabled={pending === true} onClick={() => onKeep(f.questionId, i)}>
+                      Keep this moment
+                    </Button>}
+                  </li>
                 ))}
               </ul>
             </Disclosure>
@@ -58,8 +52,8 @@ export const FittedAnswers = memo(function FittedAnswers({
         ))}
       </ul>
       <p className="tiny">
-        Something important left out? Record that answer again and say it first — the opening of
-        an answer is always kept.
+        Keeping a passage adds it back in its original place. Your film may get longer.
+        You’ll see a new preview before you approve.
       </p>
     </section>
   );

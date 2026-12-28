@@ -3,8 +3,9 @@
 import type { FilmProps } from "@film/render/composition";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
-import { approveEdlVersion } from "../../../src/server/actions";
+import type { PlayerRef } from "@remotion/player";
+import { useRef, useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
+import { approveEdlVersion, keepMoment } from "../../../src/server/actions";
 import type { AssetWarning, ProjectSummary } from "../../../src/server/project";
 import { Button, Chip, Icon, Notice, Skeleton } from "../../../src/ui/index";
 import { DeleteFilmButton } from "./DeleteFilmButton";
@@ -53,7 +54,11 @@ export const PreviewClient = ({
   readonly delivery: ReactNode;
 }) => {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const player = useRef<PlayerRef>(null);
+  const [profile, setProfile] = useState("");
+  const [approving, startTransition] = useTransition();
+  const [restoring, startRestore] = useTransition();
+  const pending = approving || restoring;
   const [error, setError] = useState<string | null>(null);
   const [approved, setApproved] = useState(summary.approved);
   const [acknowledged, setAcknowledged] = useState<Set<string>>(new Set());
@@ -81,12 +86,24 @@ export const PreviewClient = ({
     });
   }, [router, summary.edlVersionId, summary.id]);
 
+  const restore = (id: string, index: number) => {
+    setError(null);
+    startRestore(async () => {
+      const result = await keepMoment(summary.id, summary.edlVersionId, id, index);
+      if (!result.ok) setError(result.error);
+      else {
+        router.refresh();
+        window.scrollTo({ top: 0 });
+      }
+    });
+  };
+
   const name = summary.subject.displayName ?? summary.subject.subjectName;
 
   return (
     <main className="page film-page">
       <header className="film-page__head">
-        <p className="eyebrow">{approved ? "Your film" : "Your first cut"}</p>
+        <p className="eyebrow">{approved ? "Your film" : summary.edlVersion === 1 ? "Your first cut" : `Your revised cut · Version ${summary.edlVersion}`}</p>
         <h1 className="display">{name}’s film</h1>
         <div className="row">
           <Chip>
@@ -96,6 +113,13 @@ export const PreviewClient = ({
           {approved ? <Chip tone="success">Approved</Chip> : <Chip tone="accent">Waiting for you</Chip>}
         </div>
       </header>
+
+      {!approved && summary.previousDurationMs !== undefined && (
+        <Notice tone="success" title="Your moment is back">
+          The previous cut ran {formatDuration(summary.previousDurationMs)}.
+          Watch the revised {formatDuration(props.edl.totalDurationMs)} cut before approving.
+        </Notice>
+      )}
 
       {approved && !summary.approved ? (
         <Notice tone="success" title="Approved">
@@ -109,7 +133,7 @@ export const PreviewClient = ({
         className="player-frame"
         style={{ aspectRatio: `${String(props.format.width)} / ${String(props.format.height)}` }}
       >
-        <FilmPlayer props={props} />
+        <FilmPlayer props={props} player={player} onProfile={setProfile} />
       </div>
 
       {/*
@@ -123,8 +147,31 @@ export const PreviewClient = ({
         final file, so they may differ a little from what you hear here.
       </p>
 
+      {profile && <output className="tiny">Local playback profile · {profile}</output>}
       {!approved && (
         <div className="film-page__review">
+          {summary.review.length > 0 && (
+            <section className="ui-card stack-4" aria-labelledby="review-title">
+              <h2 className="heading" id="review-title">Moments to check</h2>
+              <p className="muted">Tap a time to watch from just before it. These suggestions are optional.</p>
+              <ul className="list stack-4">
+                {summary.review.map((note) => (
+                  <li key={note.code} className="review-moment">
+                    <Button variant="ghost" onClick={(event) => {
+                      const current = player.current;
+                      if (!current) return;
+                      current.seekTo(Math.floor(Math.max(0, note.atMs - 1500) * props.format.fps / 1000));
+                      current.getContainerNode()?.scrollIntoView({ block: "center" });
+                      current.play(event);
+                    }}>
+                      <Icon name="play" size={16} /> {formatDuration(note.atMs)}
+                    </Button>
+                    <span>{note.message}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {summary.warnings.length > 0 && (
             <section className="ui-card stack-4" aria-labelledby="warnings-title">
               <div>
@@ -159,7 +206,9 @@ export const PreviewClient = ({
             </section>
           )}
 
-          <FittedAnswers fitted={summary.fitted} />
+          {restoring && <p role="status">Adding your moment back into the film…</p>}
+          <FittedAnswers fitted={summary.fitted} pending={pending} onKeep={restore} />
+          {error !== null && <Notice tone="error">{error}</Notice>}
 
           <section className="ui-card film-approve" aria-labelledby="approve-title">
             <div>
@@ -169,8 +218,8 @@ export const PreviewClient = ({
                 minutes, and you can close the page while it does.
               </p>
             </div>
-            <Button size="lg" onClick={approve} pending={pending} disabled={outstanding.length > 0}>
-              {pending ? "Approving…" : "Approve and make my film"}
+            <Button size="lg" onClick={approve} pending={approving} disabled={pending || outstanding.length > 0}>
+              {approving ? "Approving…" : "Approve and make my film"}
             </Button>
             {outstanding.length > 0 && (
               <p className="tiny">
@@ -178,7 +227,6 @@ export const PreviewClient = ({
                 still to read first.
               </p>
             )}
-            {error !== null && <Notice tone="error">{error}</Notice>}
           </section>
           {/* Not happy and not going to be: until it is approved, it can go. */}
           <div className="delete-film">

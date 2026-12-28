@@ -8,6 +8,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./revision": {
+      "types": "./dist/revision.d.ts",
+      "default": "./dist/revision.js"
+    },
     "./model": {
       "types": "./dist/model.d.ts",
       "default": "./dist/model.js"

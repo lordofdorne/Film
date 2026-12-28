@@ -32,3 +32,4 @@ export const editorFor = (template: Pick<Template, "id" | "version" | "editor">)
   }
   return editor;
 };
+export { reviewCut, type ReviewNote } from "./review.js";
