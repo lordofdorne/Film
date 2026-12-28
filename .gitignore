@@ -7,6 +7,7 @@ dist/
 build/
 .next/
 .next-site/
+.next-test/
 .turbo/
 *.tsbuildinfo
 
@@ -17,6 +18,9 @@ fixtures/
 # Real media dropped in for end-to-end tests. Personal, and binary — this stays
 # on your machine and never reaches the remote.
 incoming/
+
+# Recordings pnpm film:test makes its films from. Real people: never committed.
+clips/
 
 # Render output
 out/
