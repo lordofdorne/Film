@@ -298,7 +298,7 @@ const main = async (): Promise<void> => {
       const outcome = await approveVersion(db, {
         projectId,
         edlVersionId: cut.id,
-        approvedBy: "pnpm film:test",
+        approvedBy: project.ownerId,
         formatId: getTemplate(project.templateId, project.templateVersion).defaultFormatId,
       });
       if (!outcome.ok) throw new Error(outcome.message);
