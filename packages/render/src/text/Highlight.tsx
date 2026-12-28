@@ -45,7 +45,11 @@ export const HighlightView = ({
 
   const words = captions
     .slice(highlight.startWord, highlight.endWord + 1)
-    .map((w) => ({ text: w.text, atMs: w.startMs - highlight.startMs }));
+    .map((w, i, all) => ({
+      // Lifted out of its sentence, a line should not trail off on a comma.
+      text: i === all.length - 1 ? w.text.replace(/[,;:—–-]+$/, "") : w.text,
+      atMs: w.startMs - highlight.startMs,
+    }));
   const t = theme.highlight;
   const type: CSSProperties = {
     fontFamily: theme.fontFamily,

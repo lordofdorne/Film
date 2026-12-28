@@ -87,6 +87,43 @@ describe("pickHighlight", () => {
   });
 });
 
+describe("lines on screen are whole thoughts", () => {
+  const text = (c: WordCaption[], r: { startWord: number; endWord: number }) =>
+    c.slice(r.startWord, r.endWord + 1).map((w) => w.text).join(" ");
+  /** Starts a sentence or a clause, and finishes one. */
+  const whole = (c: WordCaption[], r: { startWord: number; endWord: number }) =>
+    (r.startWord === 0 || /[.?!,]$/.test(c[r.startWord - 1]?.text ?? "")) && /[.?!,]$/.test(c[r.endWord]?.text ?? "");
+
+  const TALK = timed(
+    "Every single morning we walked the dog along the river before anybody else was awake. " +
+      "Weather comes and goes, but in the end, the garden is patient. Rain helps a little, but the sun does the work.",
+  );
+
+  it("never lifts a piece of a clause out as a highlight", () => {
+    for (const treatment of ["build", "sideBar", "sideBarLetters", "capsBand"] as const) {
+      const h = pickHighlight(TALK, 60_000, treatment);
+      if (h !== undefined) expect(whole(TALK, h), text(TALK, h)).toBe(true);
+    }
+    expect(text(TALK, pickHighlight(TALK, 60_000, "capsBand") ?? { startWord: 0, endWord: 0 })).toBe("the garden is patient.");
+  });
+
+  it("never captions a piece of a clause, and prefers a finished sentence to a hanging one", () => {
+    const lines = pickKeyLines(TALK, 0.5);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const l of lines) {
+      expect(whole(TALK, l), text(TALK, l)).toBe(true);
+      expect(text(TALK, l)).toMatch(/[.?!]$/);
+    }
+  });
+
+  it("goes by the pauses when there is no punctuation, and shows nothing rather than a chop", () => {
+    const run = timed("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen");
+    expect(pickKeyLines(run, 0.5)).toEqual([]);
+    const paused = run.map((w, i) => (i < 6 ? w : { ...w, startMs: w.startMs + 800, endMs: w.endMs + 800 }));
+    expect(pickKeyLines(paused, 0.4)).toEqual([{ startWord: 6, endWord: 15 }]);
+  });
+});
+
 describe("a model's picks (Block 5b)", () => {
   const words = (r: { startWord: number; endWord: number } | undefined) =>
     r === undefined ? "" : ANSWER.slice(r.startWord, r.endWord + 1).map((w) => w.text).join(" ");

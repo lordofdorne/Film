@@ -104,7 +104,9 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
   const shows = (questionId: string): boolean => input.promptQuestionIds.includes(questionId);
 
   const questionReadMs = (questionId: string): number => {
-    const words = questionTextOf(template, questionId).split(/\s+/).filter((w) => w.length > 0).length;
+    // Either wording may be the one shown, so there is time for the longer.
+    const plain = template.questions.find((q) => q.id === questionId)?.textWithoutDetails ?? "";
+    const words = Math.max(...[questionTextOf(template, questionId), plain].map((t) => t.split(/\s+/).filter((w) => w.length > 0).length));
     const { min, max } = template.questionPrompt.cardMs;
     return grid(clamp(READING_BASE_MS + words * READING_MS_PER_WORD, min, max));
   };
@@ -188,6 +190,9 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
     questionId,
     treatment: highlightOrder[k] ?? "build",
   }));
+  const usedTreatments = new Set<HighlightTreatment>();
+  /** Highlights an answer had no line for: a later answer with none planned may. */
+  const owed: HighlightTreatment[] = [];
   const captionShare = editing.captionShare ?? 0;
   /** Which side the bar is drawn on, so the planner moves the crop away from it. */
   const barSide = (template.styling as { highlight?: { bar?: { side?: "left" | "right" } } }).highlight?.bar?.side ?? "right";
@@ -436,7 +441,8 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
      */
     const emphasis: EmphasisWindow[] = [];
     const chosen = new Map<Placed, Highlight[]>();
-    for (const treatment of options.highlights ?? []) {
+    /** The best line for one treatment, over all of the answer's stretches. */
+    const bestLine = (treatment: HighlightTreatment, hanging: boolean): { at: Placed; h: PickedHighlight; score: number } | undefined => {
       let best: { at: Placed; h: PickedHighlight; score: number } | undefined;
       for (const at of placed) {
         const clearOfQuestion: WordRange[] = at.captions
@@ -444,7 +450,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
           .filter(({ c }) => at.offset + c.startMs < shownMs + 3_000 * (question.kind === "card" ? 1 : 0))
           .map(({ k }) => ({ startWord: k, endWord: k }));
         const preferred = quoted(at, treatment === "word" ? (a.lines?.word === undefined ? [] : [a.lines.word]) : a.lines?.highlights);
-        const h = pickHighlight(at.captions, at.segment.durationMs, treatment, [...at.taken, ...clearOfQuestion], preferred);
+        const h = pickHighlight(at.captions, at.segment.durationMs, treatment, [...at.taken, ...clearOfQuestion], preferred, hanging);
         if (h === undefined) continue;
         const crowded = emphasis.some(
           (e) => at.offset + h.startMs < e.endMs + 4_000 && e.startMs < at.offset + h.startMs + h.durationMs + 4_000,
@@ -452,10 +458,27 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
         const score = h.score - (chosen.has(at) ? 2 : 0) - (crowded ? 100 : 0);
         if (best === undefined || score > best.score) best = { at, h, score };
       }
-      if (best === undefined || best.score < -50) {
-        notes.push(`"${questionId}": no line fits a ${treatment} highlight`);
+      return best === undefined || best.score < -50 ? undefined : best;
+    };
+    for (const planned of options.highlights ?? []) {
+      // A line that does not fit the planned treatment may fit another: how
+      // it is drawn matters less than showing a whole thought.
+      // Each is still drawn its own way (rule 7), and a line left on a comma
+      // is the last resort.
+      const treatments = [
+        ...(usedTreatments.has(planned) ? [] : [planned]),
+        ...highlightOrder.filter((t) => t !== planned && t !== "word" && !usedTreatments.has(t)),
+      ];
+      const found = [false, true]
+        .flatMap((hanging) => treatments.map((treatment) => ({ treatment, best: bestLine(treatment, hanging) })))
+        .find((x) => x.best !== undefined);
+      if (found?.best === undefined) {
+        notes.push(`"${questionId}": no line fits a ${planned} highlight`);
+        owed.push(planned);
         continue;
       }
+      const { treatment, best } = found;
+      usedTreatments.add(treatment);
       const { at, h } = best;
       const list = chosen.get(at) ?? [];
       list.push({ treatment, startWord: h.startWord, endWord: h.endWord, startMs: h.startMs, durationMs: h.durationMs });
@@ -710,11 +733,12 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
     const n = brollPer[id] ?? 0;
     const inserts: Insert[] = excerpts.slice(nextExcerpt, nextExcerpt + n).map((excerpt) => ({ kind: "broll", excerpt }));
     nextExcerpt += inserts.length;
+    const planned = highlightPlan.filter((h) => h.questionId === id).map((h) => h.treatment);
     addAnswer(id, {
       question: questionOf(id),
       transitionIn: CUT,
       inserts,
-      highlights: highlightPlan.filter((h) => h.questionId === id).map((h) => h.treatment),
+      highlights: planned.length > 0 ? planned : owed.splice(0, 2),
       keyLines: true,
     });
   }
@@ -812,15 +836,18 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
   /* ── 11. the bonus: its card, the ask over black, the answer (rule 12) */
   const bonus = answer("bonus_interviewer");
   if (bonus !== undefined && bonus.runs.length > 0) {
+    const ask = asks.get("bonus_interviewer");
+    const questionFollows = ask !== undefined || shows("bonus_interviewer");
     visual.push({
       id: "v_bonus_card",
       kind: "black",
-      durationMs: 1_800,
+      // Read in full before anything replaces it: with no question after it,
+      // the answer's fade-up must not eat into the card.
+      durationMs: 2_500 + (questionFollows ? 0 : FADE_UP.durationMs),
       transitionIn: CUT,
       textKey: "bonusCard",
       reveal: "cut",
     });
-    const ask = asks.get("bonus_interviewer");
     if (ask !== undefined) {
       // Heard, its words on black.
       const askIn = gridDown(ask.words[0]?.startMs ?? ask.endMs);

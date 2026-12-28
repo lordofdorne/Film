@@ -19,7 +19,7 @@ import { chooseLines, choosesLines, LINES_MODEL, type ChosenLines } from "../sel
  * audio — a different prompt, a different post-processing rule. The model name
  * is hashed separately, so swapping models already re-transcribes on its own.
  */
-export const TRANSCRIBE_RECIPE = 2;
+export const TRANSCRIBE_RECIPE = 3;
 // 2: a second, timed pass keeps word times (`selection.words`).
 
 /** Whisper wants a few hundred megabytes of scratch for a long answer. */

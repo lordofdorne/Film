@@ -345,46 +345,45 @@
    {
     "id": "v_longevity_4",
     "kind": "interview",
-    "durationMs": 6200,
+    "durationMs": 3400,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-longevity",
     "sourceInMs": 16700,
-    "sourceOutMs": 22900,
-    "scale": 1,
+    "sourceOutMs": 20100,
+    "scale": 1.15,
     "startMs": 33800
    },
    {
     "id": "v_longevity_5",
     "kind": "interview",
-    "durationMs": 1500,
+    "durationMs": 6900,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-longevity",
-    "sourceInMs": 22900,
-    "sourceOutMs": 24400,
-    "scale": 1.15,
-    "offsetX": 0.6,
-    "startMs": 40000
+    "sourceInMs": 20100,
+    "sourceOutMs": 27000,
+    "scale": 1,
+    "startMs": 37200
    },
    {
     "id": "v_longevity_6",
     "kind": "interview",
-    "durationMs": 2600,
+    "durationMs": 3000,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-longevity",
-    "sourceInMs": 24400,
-    "sourceOutMs": 27000,
+    "sourceInMs": 29200,
+    "sourceOutMs": 32200,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 41500
+    "startMs": 44100
    },
    {
     "id": "v_longevity_7",
@@ -395,24 +394,10 @@
      "durationMs": 0
     },
     "assetId": "asset-longevity",
-    "sourceInMs": 29200,
-    "sourceOutMs": 32200,
-    "scale": 1,
-    "startMs": 44100
-   },
-   {
-    "id": "v_longevity_8",
-    "kind": "interview",
-    "durationMs": 3000,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-longevity",
     "sourceInMs": 41700,
     "sourceOutMs": 44700,
-    "scale": 1.08,
-    "offsetX": 0.25,
+    "scale": 1.15,
+    "offsetX": 0.6,
     "startMs": 47100
    },
    {
@@ -475,14 +460,14 @@
    {
     "id": "v_greatest_lesson_4",
     "kind": "interview",
-    "durationMs": 6600,
+    "durationMs": 7800,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-greatest_lesson",
     "sourceInMs": 16700,
-    "sourceOutMs": 23300,
+    "sourceOutMs": 24500,
     "scale": 1,
     "startMs": 59000
    },
@@ -498,22 +483,22 @@
     "slotId": "video_family",
     "sourceInMs": 16500,
     "sourceOutMs": 20500,
-    "startMs": 65600
+    "startMs": 66800
    },
    {
     "id": "v_greatest_lesson_6",
     "kind": "interview",
-    "durationMs": 2700,
+    "durationMs": 1500,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-greatest_lesson",
-    "sourceInMs": 29500,
+    "sourceInMs": 30700,
     "sourceOutMs": 32200,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 69600
+    "startMs": 70800
    },
    {
     "id": "v_greatest_lesson_7",
@@ -526,7 +511,8 @@
     "assetId": "asset-greatest_lesson",
     "sourceInMs": 41700,
     "sourceOutMs": 44700,
-    "scale": 1,
+    "scale": 1.15,
+    "offsetX": 0.6,
     "startMs": 72300
    },
    {
@@ -540,8 +526,7 @@
     "assetId": "asset-advice_for_young_people",
     "sourceInMs": 900,
     "sourceOutMs": 5200,
-    "scale": 1.08,
-    "offsetX": 0.25,
+    "scale": 1,
     "startMs": 75300
    },
    {
@@ -569,7 +554,8 @@
     "assetId": "asset-advice_for_young_people",
     "sourceInMs": 12300,
     "sourceOutMs": 13800,
-    "scale": 1,
+    "scale": 1.08,
+    "offsetX": 0.25,
     "startMs": 83600
    },
    {
@@ -597,8 +583,7 @@
     "assetId": "asset-advice_for_young_people",
     "sourceInMs": 20000,
     "sourceOutMs": 27000,
-    "scale": 1.08,
-    "offsetX": -0.25,
+    "scale": 1,
     "startMs": 89100
    },
    {
@@ -612,7 +597,8 @@
     "assetId": "asset-advice_for_young_people",
     "sourceInMs": 29200,
     "sourceOutMs": 36300,
-    "scale": 1,
+    "scale": 1.08,
+    "offsetX": -0.25,
     "startMs": 96100
    },
    {
@@ -626,8 +612,7 @@
     "assetId": "asset-advice_for_young_people",
     "sourceInMs": 36300,
     "sourceOutMs": 39500,
-    "scale": 1.08,
-    "offsetX": 0.25,
+    "scale": 1,
     "startMs": 103200
    },
    {
@@ -641,7 +626,8 @@
     "assetId": "asset-meaning_of_group",
     "sourceInMs": 600,
     "sourceOutMs": 5200,
-    "scale": 1,
+    "scale": 1.08,
+    "offsetX": 0.25,
     "startMs": 106400
    },
    {
@@ -669,8 +655,7 @@
     "assetId": "asset-meaning_of_group",
     "sourceInMs": 12300,
     "sourceOutMs": 13800,
-    "scale": 1.08,
-    "offsetX": 0.25,
+    "scale": 1,
     "startMs": 115000
    },
    {
@@ -698,7 +683,8 @@
     "assetId": "asset-meaning_of_group",
     "sourceInMs": 20000,
     "sourceOutMs": 22900,
-    "scale": 1,
+    "scale": 1.08,
+    "offsetX": -0.25,
     "startMs": 120500
    },
    {
@@ -718,63 +704,19 @@
    {
     "id": "v_meaning_of_group_7",
     "kind": "interview",
-    "durationMs": 2600,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-meaning_of_group",
-    "sourceInMs": 24400,
-    "sourceOutMs": 27000,
-    "scale": 1.08,
-    "offsetX": -0.25,
-    "startMs": 124900
-   },
-   {
-    "id": "v_meaning_of_group_8",
-    "kind": "interview",
-    "durationMs": 2100,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-meaning_of_group",
-    "sourceInMs": 29200,
-    "sourceOutMs": 31300,
-    "scale": 1,
-    "startMs": 127500
-   },
-   {
-    "id": "v_meaning_of_group_9",
-    "kind": "interview",
     "durationMs": 1500,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 31300,
-    "sourceOutMs": 32800,
-    "scale": 1.15,
-    "startMs": 129600
+    "sourceInMs": 24400,
+    "sourceOutMs": 25900,
+    "scale": 1,
+    "startMs": 124900
    },
    {
-    "id": "v_meaning_of_group_10",
-    "kind": "interview",
-    "durationMs": 4700,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-meaning_of_group",
-    "sourceInMs": 32800,
-    "sourceOutMs": 37500,
-    "scale": 1.08,
-    "offsetX": 0.25,
-    "startMs": 131100
-   },
-   {
-    "id": "v_meaning_of_group_11",
+    "id": "v_meaning_of_group_8",
     "kind": "broll",
     "durationMs": 4000,
     "transitionIn": {
@@ -785,24 +727,53 @@
     "slotId": "video_family_more",
     "sourceInMs": 31500,
     "sourceOutMs": 35500,
-    "startMs": 135800
+    "startMs": 126400
    },
    {
-    "id": "v_meaning_of_group_12",
+    "id": "v_meaning_of_group_9",
     "kind": "interview",
-    "durationMs": 2500,
+    "durationMs": 2800,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 43700,
-    "sourceOutMs": 46200,
-    "scale": 1,
-    "startMs": 139800
+    "sourceInMs": 32100,
+    "sourceOutMs": 34900,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 130400
    },
    {
-    "id": "v_meaning_of_group_13",
+    "id": "v_meaning_of_group_10",
+    "kind": "interview",
+    "durationMs": 1800,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 34900,
+    "sourceOutMs": 36700,
+    "scale": 1.15,
+    "startMs": 133200
+   },
+   {
+    "id": "v_meaning_of_group_11",
+    "kind": "interview",
+    "durationMs": 1500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 36700,
+    "sourceOutMs": 38200,
+    "scale": 1,
+    "startMs": 135000
+   },
+   {
+    "id": "v_meaning_of_group_12",
     "kind": "broll",
     "durationMs": 4000,
     "transitionIn": {
@@ -813,25 +784,25 @@
     "slotId": "video_family",
     "sourceInMs": 49500,
     "sourceOutMs": 53500,
-    "startMs": 142300
+    "startMs": 136500
    },
    {
-    "id": "v_meaning_of_group_14",
+    "id": "v_meaning_of_group_13",
     "kind": "interview",
-    "durationMs": 6600,
+    "durationMs": 1800,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 56200,
-    "sourceOutMs": 62800,
+    "sourceInMs": 44400,
+    "sourceOutMs": 46200,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 146300
+    "startMs": 140500
    },
    {
-    "id": "v_meaning_of_group_15",
+    "id": "v_meaning_of_group_14",
     "kind": "broll",
     "durationMs": 4000,
     "transitionIn": {
@@ -842,36 +813,65 @@
     "slotId": "video_family",
     "sourceInMs": 60500,
     "sourceOutMs": 64500,
-    "startMs": 152900
+    "startMs": 142300
+   },
+   {
+    "id": "v_meaning_of_group_15",
+    "kind": "interview",
+    "durationMs": 4500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 56200,
+    "sourceOutMs": 60700,
+    "scale": 1,
+    "startMs": 146300
    },
    {
     "id": "v_meaning_of_group_16",
     "kind": "interview",
-    "durationMs": 5100,
+    "durationMs": 4100,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 69000,
-    "sourceOutMs": 74100,
-    "scale": 1,
-    "startMs": 156900
+    "sourceInMs": 60700,
+    "sourceOutMs": 64800,
+    "scale": 1.08,
+    "offsetX": 0.25,
+    "startMs": 150800
    },
    {
     "id": "v_meaning_of_group_17",
     "kind": "interview",
-    "durationMs": 3200,
+    "durationMs": 3900,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 74100,
+    "sourceInMs": 67000,
+    "sourceOutMs": 70900,
+    "scale": 1,
+    "startMs": 154900
+   },
+   {
+    "id": "v_meaning_of_group_18",
+    "kind": "interview",
+    "durationMs": 6400,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 70900,
     "sourceOutMs": 77300,
     "scale": 1.08,
-    "offsetX": 0.25,
-    "startMs": 162000
+    "offsetX": -0.25,
+    "startMs": 158800
    },
    {
     "id": "v_group_still",
@@ -1581,18 +1581,14 @@
     ],
     "highlights": [
      {
-      "treatment": "sideBar",
-      "startWord": 16,
-      "endWord": 17,
-      "startMs": 6100,
-      "durationMs": 1300
+      "treatment": "build",
+      "startWord": 0,
+      "endWord": 5,
+      "startMs": 0,
+      "durationMs": 3300
      }
     ],
     "keyLines": [
-     {
-      "startWord": 0,
-      "endWord": 5
-     },
      {
       "startWord": 18,
       "endWord": 26
@@ -1654,13 +1650,10 @@
       "endMs": 2660
      }
     ],
-    "highlights": [
+    "keyLines": [
      {
-      "treatment": "build",
-      "startWord": 6,
-      "endWord": 8,
-      "startMs": 1700,
-      "durationMs": 1000
+      "startWord": 0,
+      "endWord": 8
      }
     ]
    },
@@ -1719,10 +1712,13 @@
       "endMs": 2660
      }
     ],
-    "keyLines": [
+    "highlights": [
      {
+      "treatment": "sideBar",
       "startWord": 0,
-      "endWord": 8
+      "endWord": 2,
+      "startMs": 0,
+      "durationMs": 1500
      }
     ]
    },
@@ -2073,15 +2069,6 @@
       "startMs": 2382,
       "endMs": 2660
      }
-    ],
-    "highlights": [
-     {
-      "treatment": "sideBarLetters",
-      "startWord": 6,
-      "endWord": 8,
-      "startMs": 1700,
-      "durationMs": 1000
-     }
     ]
    },
    {
@@ -2139,10 +2126,13 @@
       "endMs": 2660
      }
     ],
-    "keyLines": [
+    "highlights": [
      {
+      "treatment": "sideBarLetters",
       "startWord": 0,
-      "endWord": 8
+      "endWord": 2,
+      "startMs": 0,
+      "durationMs": 1500
      }
     ]
    },
@@ -2588,6 +2578,10 @@
      {
       "startWord": 0,
       "endWord": 8
+     },
+     {
+      "startWord": 14,
+      "endWord": 17
      }
     ]
    },
@@ -3037,16 +3031,20 @@
     "highlights": [
      {
       "treatment": "capsBand",
-      "startWord": 7,
-      "endWord": 8,
-      "startMs": 2000,
-      "durationMs": 1300
+      "startWord": 14,
+      "endWord": 17,
+      "startMs": 5600,
+      "durationMs": 1800
      }
     ],
     "keyLines": [
      {
-      "startWord": 9,
-      "endWord": 17
+      "startWord": 0,
+      "endWord": 8
+     },
+     {
+      "startWord": 18,
+      "endWord": 26
      }
     ]
    },
@@ -3483,6 +3481,10 @@
      {
       "startWord": 9,
       "endWord": 17
+     },
+     {
+      "startWord": 23,
+      "endWord": 26
      }
     ]
    }

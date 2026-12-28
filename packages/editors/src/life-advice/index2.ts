@@ -14,7 +14,7 @@ export const LIFE_ADVICE_2_EDITOR: Editor = {
    * its glow instead of flickering; the bed sits higher under the voice; a
    * question with no words to show is not put on screen.
    */
-  version: 2,
+  version: 4,
   cutawaySlots: ["video_family", "video_family_more"],
   edit: editLifeAdvice2,
 };

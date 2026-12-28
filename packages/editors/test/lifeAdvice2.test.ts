@@ -276,11 +276,28 @@ describe("every life-advice@2 film", () => {
     expect(unresolvedKeys(UNNAMED, asked(film({ subject: UNNAMED, quietMs: 2_500 })))).toEqual([]);
   });
 
-  it("with no interviewer's name, the bonus has its card and answer but no question on screen", () => {
-    const { edl } = cut(film({ subject: UNNAMED }));
+  /** How long a segment is alone on screen: until the next one starts to fade in over it. */
+  const aloneMs = (edl: ReturnType<typeof cut>["edl"], id: string): number => {
+    const i = edl.visualSegments.findIndex((v) => v.id === id);
+    return (edl.visualSegments[i + 1]?.startMs ?? 0) - (edl.visualSegments[i]?.startMs ?? 0);
+  };
+
+  it("shows the bonus card and its question long enough to read, with or without an interviewer's name", () => {
+    for (const subject of [NAMED, UNNAMED]) {
+      const { edl } = cut(film({ subject }));
+      expect(aloneMs(edl, "v_bonus_card")).toBeGreaterThanOrEqual(2_500);
+      expect(aloneMs(edl, "v_bonus_ask")).toBeGreaterThanOrEqual(3_000);
+    }
+    const all = resolveAllText(template, UNNAMED, getFormat(template.defaultFormatId));
+    expect(all.ok && all.text["question:bonus_interviewer"]).toBe("What do you think of the person making this film?");
+  });
+
+  it("holds the bonus card just as long when the film may not show the question", () => {
+    const input = film();
+    const { edl } = cut({ ...input, promptQuestionIds: input.promptQuestionIds.filter((q) => q !== "bonus_interviewer") });
     const ids = edl.visualSegments.map((v) => v.id);
-    expect(ids).toContain("v_bonus_card");
     expect(ids).not.toContain("v_bonus_ask");
+    expect(aloneMs(edl, "v_bonus_card")).toBeGreaterThanOrEqual(2_500);
     expect(edl.speechSegments.some((s) => s.questionId === "bonus_interviewer")).toBe(true);
     // The four questions still go on screen.
     const keys = edl.visualSegments.map((v) => ("textKey" in v ? v.textKey : undefined));

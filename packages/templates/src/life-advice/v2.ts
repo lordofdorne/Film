@@ -135,7 +135,14 @@ const config: Template = {
         "Is there anything you want to say to us?",
       ],
     },
-    { ...question("bonus_interviewer"), order: 6, take: { goodFrom: 3, goodTo: 20, max: 60 }, shareSeconds: 6 },
+    {
+      ...question("bonus_interviewer"),
+      order: 6,
+      // Capture never asks who is making the film, so this is what most films show.
+      textWithoutDetails: "What do you think of the person making this film?",
+      take: { goodFrom: 3, goodTo: 20, max: 60 },
+      shareSeconds: 6,
+    },
   ],
 
   photoSlots: v1.photoSlots.filter((s) => s.id === "photo_early" || s.id === "photo_group"),
