@@ -325,6 +325,16 @@ const config: Template = {
   },
 
   styling: { ...v1.styling, captionPolicy: "key-lines" },
+  /**
+   * The reference's bed (spec §7): a steady one, about 10 dB under the voice
+   * while somebody talks and 5-8 dB under it over the end titles, with no
+   * swells. Offsets from the bed's normalised -20 LUFS, as in v1.
+   *
+   * v1's -6 / -12 measured, on the first v2 film made through the app, 12 dB
+   * under the voice on its own and about 24 dB under it during an answer —
+   * there, but not heard. -1 / -4 puts it at about 7 and 11.
+   */
+  audioDefaults: { ...v1.audioDefaults, musicGainDb: -1, duckDb: -4 },
 };
 
 export const LIFE_ADVICE_V2: Template = Object.freeze(config);

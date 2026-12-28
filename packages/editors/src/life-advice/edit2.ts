@@ -27,7 +27,7 @@ import {
  *
  *   candid open, with its sound          the opening line over it
  *   the title, on black                  carried over the fade-up
- *   identity                             name and age over it; the early photo flickers in
+ *   identity                             name and age over it; the early photo cuts in
  *   four questions                       over picture, a card, over picture, a dip
  *                                        b-roll from one gathering, highlights, key-line captions
  *   the keepsake handed over, sound on   then the group photo, then the keepsake on black
@@ -93,6 +93,15 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
   };
   const byQuestion = new Map(input.answers.map((a) => [a.questionId, withoutAsk(a)]));
   const answer = (id: string): IngestedAnswer | undefined => byQuestion.get(id);
+
+  /**
+   * Whether this film may show a question's words: compose lists the ones
+   * whose wording resolves for this person (and any the project config
+   * picked). The bonus asks after the interviewer by name, and a film with no
+   * name has no words for it — the render cannot draw a key that was never
+   * resolved.
+   */
+  const shows = (questionId: string): boolean => input.promptQuestionIds.includes(questionId);
 
   const questionReadMs = (questionId: string): number => {
     const words = questionTextOf(template, questionId).split(/\s+/).filter((w) => w.length > 0).length;
@@ -201,7 +210,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
     | { readonly kind: "card" };
 
   type Insert =
-    | { readonly kind: "photo"; readonly slotId: string; readonly flicker: boolean }
+    | { readonly kind: "photo"; readonly slotId: string; readonly flicker: boolean; readonly glow?: boolean }
     | { readonly kind: "broll"; readonly excerpt: Excerpt };
 
   type AnswerOptions = {
@@ -257,6 +266,8 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
 
     /* The question. */
     let question = options.question;
+    // Nothing heard and no words to show: no question at all.
+    if (ask === undefined && question.kind !== "none" && !shows(questionId)) question = { kind: "none" };
     /** Where a heard ask over the picture sits in the take. */
     let askOver: { readonly sourceIn: number; readonly sourceOut: number } | undefined;
     /** Shown on screen over the picture: how long, from the answer's start. */
@@ -325,10 +336,10 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
         kind: "black",
         durationMs: onBlackMs + CARD_FADE_UP.durationMs,
         transitionIn: CUT,
-        textKey: questionTextKey(questionId),
-        textStyle: "question",
-        reveal: "cut",
-        carryMs: 3_000,
+        // Heard but with no words to show: the ask on plain black.
+        ...(shows(questionId)
+          ? { textKey: questionTextKey(questionId), textStyle: "question" as const, reveal: "cut" as const, carryMs: 3_000 }
+          : {}),
       });
       if (heard) {
         const askIn = gridDown(ask.words[0]?.startMs ?? ask.endMs);
@@ -580,7 +591,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
           motion: "in",
           intensity: 0.3,
           entry: "cut",
-          ...(ins.flicker ? { glow: true } : {}),
+          ...(ins.glow === true ? { glow: true } : {}),
         });
       } else {
         const e = ins.excerpt;
@@ -670,11 +681,14 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
     carryMs: 3_200,
   });
 
-  /* ── 3. identity: name and age over it, the early photo flickers in ── */
+  /* ── 3. identity: name and age over it, the early photo cuts in ───── */
+  // The reference flickers it in. The owner watched it in a real film and
+  // asked for it gone (2026-12-09): the flash read as a glitch, and the
+  // photograph with its glow, straight after, is what works.
   addAnswer("identity", {
     question: { kind: "none" },
     transitionIn: LONG_FADE_UP,
-    inserts: [{ kind: "photo", slotId: "photo_early", flicker: true }],
+    inserts: [{ kind: "photo", slotId: "photo_early", flicker: false, glow: true }],
     overlays: ["identityName", "identityAge"],
   });
 
@@ -824,7 +838,7 @@ export const editLifeAdvice2 = (input: ComposeInput): ComposeResult => {
         sourceOutMs: askIn + askMs,
         captions: askCaptions(ask, askIn, askMs),
       });
-    } else {
+    } else if (shows("bonus_interviewer")) {
       visual.push({
         id: "v_bonus_ask",
         kind: "black",

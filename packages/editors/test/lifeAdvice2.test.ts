@@ -2,7 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 
-import { getTemplate } from "@film/templates";
+import { getFormat } from "@film/formats";
+import { getTemplate, questionCardIds, resolveAllText, type SubjectData } from "@film/templates";
 
 import { editorFor, fittedAnswers, reviewCut, type ComposeInput } from "../src/index.js";
 import type { IngestedAnswer } from "../src/material.js";
@@ -25,7 +26,24 @@ const SENTENCES: Record<string, number> = {
   bonus_interviewer: 3,
 };
 
+/**
+ * Who the test films are of. The bonus's wording names the interviewer, so a
+ * film whose details have no interviewer's name has no words for it, and
+ * compose leaves it off the list of questions that may be shown.
+ */
+const NAMED: SubjectData = {
+  subjectName: "Test Subject",
+  displayName: "Nan",
+  age: 90,
+  relationshipLabel: "grandmother",
+  interviewerName: "Sam",
+  interviewerRelationship: "grandson",
+};
+const UNNAMED: SubjectData = { subjectName: "Test Subject", displayName: "Nan", age: 90, relationshipLabel: "grandmother" };
+
 type Options = {
+  /** The person's details; the interviewer's name decides whether the bonus can be worded. */
+  readonly subject?: SubjectData;
   readonly keepsake?: "clip" | "photo" | "none";
   readonly bonus?: boolean;
   readonly moreFamily?: boolean;
@@ -33,7 +51,7 @@ type Options = {
   readonly quietMs?: number;
 };
 
-const film = ({ keepsake = "clip", bonus = true, moreFamily = true, quietMs = 4_000 }: Options = {}): ComposeInput => {
+const film = ({ subject = NAMED, keepsake = "clip", bonus = true, moreFamily = true, quietMs = 4_000 }: Options = {}): ComposeInput => {
   const questions = Object.keys(SENTENCES).filter((q) => bonus || q !== "bonus_interviewer");
   const answers = questions.map((q) => {
     const t = talk(SENTENCES[q] ?? 3, { startMs: quietMs });
@@ -63,8 +81,19 @@ const film = ({ keepsake = "clip", bonus = true, moreFamily = true, quietMs = 4_
       "broll-keepsake": 15_000,
     },
     track: { id: "temp", beatGridMs: Array.from({ length: 200 }, (_, i) => i * 2000), cues: { titleMs: 12_000 } },
-    promptQuestionIds: [],
+    // What compose passes: the questions whose words resolve for this person.
+    promptQuestionIds: questionCardIds(template, subject),
   };
+};
+
+/** Every text key the cut asks the renderer to draw, which must all resolve. */
+const unresolvedKeys = (subject: SubjectData, input: ComposeInput): string[] => {
+  const resolved = resolveAllText(template, subject, getFormat(template.defaultFormatId));
+  if (!resolved.ok) throw new Error(resolved.failures.join("; "));
+  const { edl } = cut(input);
+  return edl.visualSegments
+    .flatMap((v) => [("textKey" in v ? v.textKey : undefined), v.overlayTextKey])
+    .filter((k): k is string => k !== undefined && !(k in resolved.text));
 };
 
 const cut = (input: ComposeInput) => editorFor(template).edit(input);
@@ -169,9 +198,9 @@ describe("life-advice@2", () => {
     }
   });
 
-  it("brings the early photo in on a flicker with its glow, under the name and age", () => {
+  it("cuts the early photo in with its glow, no flicker, under the name and age", () => {
     const photo = edl.visualSegments.find((v) => v.kind === "photo" && v.slotId === "photo_early");
-    expect(photo?.transitionIn.type).toBe("flicker");
+    expect(photo?.transitionIn.type).toBe("cut");
     expect(photo?.kind === "photo" && photo.glow).toBe(true);
     const overlays = edl.visualSegments.map((v) => v.overlayTextKey).filter((k) => k !== undefined);
     expect(overlays).toEqual(["opening", "identityName", "identityAge"]);
@@ -221,6 +250,8 @@ const FILMS: Record<string, ComposeInput> = {
   "talks-at-once": film({ quietMs: 600 }),
   asking: asked(film({ quietMs: 2_500 })),
   "lines-picked": picked(film()),
+  "no-interviewer-name": film({ subject: UNNAMED }),
+  "no-interviewer-name-asking": asked(film({ subject: UNNAMED, quietMs: 2_500 })),
 };
 
 describe("every life-advice@2 film", () => {
@@ -237,6 +268,23 @@ describe("every life-advice@2 film", () => {
     const { edl, notes } = cut(FILMS["talks-at-once"] as ComposeInput);
     expect(edl.promptSegments.filter((p) => p.mode === "text-only")).toEqual([]);
     expect(notes.some((n) => n.includes("goes on a card"))).toBe(true);
+  });
+
+  it("only asks the renderer for words that resolve for the person", () => {
+    expect(unresolvedKeys(NAMED, film())).toEqual([]);
+    expect(unresolvedKeys(UNNAMED, film({ subject: UNNAMED }))).toEqual([]);
+    expect(unresolvedKeys(UNNAMED, asked(film({ subject: UNNAMED, quietMs: 2_500 })))).toEqual([]);
+  });
+
+  it("with no interviewer's name, the bonus has its card and answer but no question on screen", () => {
+    const { edl } = cut(film({ subject: UNNAMED }));
+    const ids = edl.visualSegments.map((v) => v.id);
+    expect(ids).toContain("v_bonus_card");
+    expect(ids).not.toContain("v_bonus_ask");
+    expect(edl.speechSegments.some((s) => s.questionId === "bonus_interviewer")).toBe(true);
+    // The four questions still go on screen.
+    const keys = edl.visualSegments.map((v) => ("textKey" in v ? v.textKey : undefined));
+    expect(keys.filter((k) => k?.startsWith("question:")).length).toBeGreaterThan(0);
   });
 
   it("hears the asks: over the picture, over a card with its words hidden, over black for the bonus", () => {

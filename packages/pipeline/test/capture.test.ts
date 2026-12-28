@@ -230,6 +230,16 @@ describe("details", () => {
     expect(walkthrough?.subject.displayName).toBe("Nana");
   });
 
+  it("clearing what the name prefilled goes back to the name, never to nothing", async () => {
+    needsDb();
+    await saveDetail(deps, { projectId, fieldId: "subjectName", value: "Ada Lovelace" });
+    await saveDetail(deps, { projectId, fieldId: "displayName", value: "Nana" });
+    await saveDetail(deps, { projectId, fieldId: "displayName", value: "  " });
+    const walkthrough = await loadWalkthrough(deps, projectId);
+    expect(walkthrough?.subject.displayName).toBe("Ada Lovelace");
+    expect(walkthrough?.missing).not.toContain("displayName");
+  });
+
   it("refuses what the field's own rules refuse", async () => {
     needsDb();
     for (const [fieldId, value] of [
@@ -565,6 +575,20 @@ describe("finishing", () => {
     // Its own copy, under its own project prefix — never a shared object, or a
     // deletion request for one project would silently break the others.
     expect(bed?.storageKey.startsWith(`projects/${projectId}/`)).toBe(true);
+  });
+
+  it("keeps what capture put in the config, and one bed when a film is finished again", async () => {
+    needsDb();
+    await everything();
+    await loadBed();
+    await db.update(projects).set({ config: { interviewer: "asking" } }).where(eq(projects.id, projectId));
+    await finishCapture(deps, projectId, TRACK);
+    await db.update(projects).set({ status: "capturing" }).where(eq(projects.id, projectId));
+    await finishCapture(deps, projectId, TRACK);
+
+    const [project] = await db.select().from(projects).where(eq(projects.id, projectId));
+    expect(project?.config).toMatchObject({ interviewer: "asking", music: { trackId: TRACK } });
+    expect((await rowsOf()).filter((r) => r.slotId === MUSIC_BED_SLOT)).toHaveLength(1);
   });
 
   it("is idempotent, so a double press does not attach two beds", async () => {

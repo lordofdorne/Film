@@ -370,7 +370,12 @@ export const saveDetail = async (
   if (raw === "") {
     // Clearing an answer is allowed the way removing a take is: an optional
     // one goes quietly, a required one goes back to "missing".
-    return clearDetail(deps, input.projectId, field);
+    // Clearing "what do you call them?" goes back to what the name filled
+    // in, not to nothing: the film still needs a word to sign off with.
+    const prefilledBy = walkthrough.steps.find(
+      (s) => s.kind === "detail" && (s.field?.prefills?.includes(field.id) ?? false) && s.value !== null,
+    );
+    return clearDetail(deps, input.projectId, field, prefilledBy?.value ?? undefined);
   }
   if (raw.length > 200) return { ok: false, error: "that is too long" };
 
@@ -442,6 +447,8 @@ const clearDetail = async (
   deps: CaptureDeps,
   projectId: string,
   field: DetailField,
+  /** What another answer filled this field with; a subject field goes back to it. */
+  fallback?: string | number,
 ): Promise<SavedDetail> => {
   if (field.target === "owner") {
     await deps.db
@@ -461,7 +468,8 @@ const clearDetail = async (
   }
   if (project !== undefined) {
     const subject = { ...(project.subjectData as Record<string, unknown>) };
-    delete subject[field.id];
+    if (fallback === undefined) delete subject[field.id];
+    else subject[field.id] = fallback;
     await deps.db
       .update(projects)
       .set({ subjectData: subject, updatedAt: new Date() })
@@ -768,6 +776,16 @@ export const finishCapture = async (
   const stored = await deps.store.put(bedKey, source, { contentType: "audio/mpeg" });
 
   await deps.db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ config: projects.config })
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .for("update");
+    const held = (row?.config ?? {}) as Record<string, unknown>;
+    // One bed: a film put back into filming already has the one from before.
+    await tx
+      .delete(assets)
+      .where(and(eq(assets.projectId, projectId), eq(assets.slotId, MUSIC_BED_SLOT)));
     await tx.insert(assets).values({
       id: bedAssetId,
       projectId,
@@ -783,7 +801,10 @@ export const finishCapture = async (
       .update(projects)
       .set({
         config: {
-
+          // What capture already put here ("Will someone ask the questions?")
+          // stays. Writing only the music made every film cut as if the
+          // person had been alone.
+          ...held,
           music: {
             trackId: spec.trackId,
             title: spec.title,

@@ -9,8 +9,8 @@
   "audio": {
    "musicTrackId": "temp",
    "musicStartMs": 0,
-   "musicGainDb": -6,
-   "duckDb": -12,
+   "musicGainDb": -1,
+   "duckDb": -4,
    "beatGridMs": [
     0,
     2000,
@@ -266,10 +266,10 @@
    {
     "id": "v_identity_2",
     "kind": "photo",
-    "durationMs": 5500,
+    "durationMs": 4300,
     "transitionIn": {
-     "type": "flicker",
-     "durationMs": 1200
+     "type": "cut",
+     "durationMs": 0
     },
     "assetId": "still-early",
     "slotId": "photo_early",
@@ -281,7 +281,7 @@
     "intensity": 0.3,
     "entry": "cut",
     "glow": true,
-    "startMs": 16600
+    "startMs": 17800
    },
    {
     "id": "v_identity_3",

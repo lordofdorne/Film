@@ -42,9 +42,21 @@ export default async function StepPage({
 
   const next = nextHref(id, walkthrough.steps, step.id);
 
+  // What an earlier answer filled this one with ("What do you call them?"
+  // starts as the name). Shown as a hint, not typed into the box.
+  const filledBy = walkthrough.steps.find(
+    (s) => s.kind === "detail" && (s.field?.prefills?.includes(step.id) ?? false) && s.value !== null,
+  )?.value;
+
   // The frame around it is the layout's: this page is only the middle.
   return step.kind === "detail" ? (
-    <DetailStepClient key={step.id} projectId={id} step={step} nextHref={next} />
+    <DetailStepClient
+      key={step.id}
+      projectId={id}
+      step={step}
+      nextHref={next}
+      {...(filledBy === undefined || filledBy === null ? {} : { filledBy: String(filledBy) })}
+    />
   ) : (
     <StepClient key={step.id} projectId={id} step={step} nextHref={next} />
   );
