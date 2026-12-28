@@ -776,6 +776,16 @@ export const finishCapture = async (
   const stored = await deps.store.put(bedKey, source, { contentType: "audio/mpeg" });
 
   await deps.db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ config: projects.config })
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .for("update");
+    const held = (row?.config ?? {}) as Record<string, unknown>;
+    // One bed: a film put back into filming already has the one from before.
+    await tx
+      .delete(assets)
+      .where(and(eq(assets.projectId, projectId), eq(assets.slotId, MUSIC_BED_SLOT)));
     await tx.insert(assets).values({
       id: bedAssetId,
       projectId,
@@ -791,7 +801,10 @@ export const finishCapture = async (
       .update(projects)
       .set({
         config: {
-
+          // What capture already put here ("Will someone ask the questions?")
+          // stays. Writing only the music made every film cut as if the
+          // person had been alone.
+          ...held,
           music: {
             trackId: spec.trackId,
             title: spec.title,
