@@ -49,6 +49,13 @@ const PATHS = {
       <path d="M12 7.5V12l3 2" />
     </>
   ),
+  /** Switch camera: the camera body, with arrows turning round inside it. */
+  flip: (
+    <>
+      <path d="M4 8.5A2.5 2.5 0 016.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0120 8.5v8a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 16.5z" />
+      <path d="M9 11.5a3.2 3.2 0 015.6-1.2M15 13.5a3.2 3.2 0 01-5.6 1.2M14.8 8.6v1.9h-1.9M9.2 16.4v-1.9h1.9" />
+    </>
+  ),
   rotate: <path d="M4 12a8 8 0 0113.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 01-13.7 5.6L4 15.5M4 20v-4.5h4.5" />,
   lock: (
     <>

@@ -17,6 +17,7 @@ import {
 
 import type { StepView } from "../../../../../../src/server/capture";
 import { useCamera, useUpload, useUploads, type UploadState } from "../../../CaptureProvider";
+import { FlipCamera } from "../../../FlipCamera";
 import { useMeters } from "../../../useMeters";
 import { usePrefetchNext } from "../../usePrefetchNext";
 import { Button, Chip, Icon, Tip } from "../../../../../../src/ui/index";
@@ -54,7 +55,7 @@ const supportedType = (): string | null => {
  * Left to itself the browser picks, and Safari's 1080p is generous: an
  * answer was hundreds of megabytes, which is minutes of upload on a phone.
  * Five megabits is well above what ingest keeps (1080p at CRF 20) and about
- * 37 MB a minute. One-second chunks so a long take is never held as one piece.
+ * 37 MB a minute. WebM comes in one-second chunks; MP4 cannot (see `start`).
  */
 const VIDEO_BITS_PER_SECOND = 5_000_000;
 const AUDIO_BITS_PER_SECOND = 128_000;
@@ -237,7 +238,13 @@ export const StepClient = ({
     setFollowUp(-1);
     resetMeters();
     setPhase("recording");
-    recorder.start(CHUNK_MS);
+    /*
+      MP4 in one piece. Safari (and Chrome, recording MP4) writes a take
+      started with a timeslice as fragments, and an iPhone shows the stitched
+      file back as a black rectangle. WebM is happy in pieces.
+    */
+    if (mimeType.startsWith("video/mp4")) recorder.start();
+    else recorder.start(CHUNK_MS);
   }, [acquire, enqueue, letGo, resetMeters, step.id]);
 
   const stopRecording = useCallback((atMax = false) => {
@@ -410,6 +417,7 @@ export const StepClient = ({
                   src, and the take could not be played until the page was
                   left and opened again. */}
               <video key="live" ref={liveRef} autoPlay muted playsInline className="vf__media vf__media--live" />
+              {phase === "preview" && <FlipCamera onError={setCameraError} />}
               {step.framing && (
                 <span className="vf__outline" aria-hidden>
                   <span className="vf__eyeline" />
@@ -450,7 +458,9 @@ export const StepClient = ({
                 */
                 <video
                   key={shownUrl}
-                  src={shownUrl}
+                  /* An iPhone draws nothing for a local copy until it is
+                     asked for a frame: #t nudges it to show the first. */
+                  src={upload === undefined ? shownUrl : `${shownUrl}#t=0.001`}
                   controls
                   playsInline
                   className="vf__media"

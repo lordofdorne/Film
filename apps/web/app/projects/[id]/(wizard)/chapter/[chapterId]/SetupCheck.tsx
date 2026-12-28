@@ -6,6 +6,7 @@ import type { SetupCheck as SetupCheckData } from "@film/templates";
 
 import { Button, Icon } from "../../../../../../src/ui/index";
 import { useCamera } from "../../../CaptureProvider";
+import { FlipCamera } from "../../../FlipCamera";
 import { useMeters, type LightVerdict } from "../../../useMeters";
 
 /**
@@ -98,6 +99,8 @@ export const SetupCheck = ({ setup }: { readonly setup: SetupCheckData }) => {
         <>
           <div className="vf vf--filled">
             <video ref={videoRef} autoPlay muted playsInline className="vf__media vf__media--live" />
+            {/* Not mid-test: the recording would end with the camera it is on. */}
+            {!testing && <FlipCamera onError={setError} />}
             <span className="vf__outline" aria-hidden>
               <span className="vf__eyeline" />
             </span>

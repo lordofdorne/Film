@@ -8,7 +8,8 @@
  * screens a person films on. Everything here was once broken in a way only a
  * person filming found: the take that would not play back until the page was
  * left, the name typed into the wrong question's box, and every take over
- * 10 MB stored cut off.
+ * 10 MB stored cut off. A second, phone-shaped browser with a camera on each
+ * side checks switching between them.
  *
  * It makes one film and deletes it. What it cannot tell: how a real phone's
  * camera, microphone or Safari behaves.
@@ -42,6 +43,40 @@ const nextUpload = async (page: Page): Promise<{ sent: number; stored: number }>
   return { sent: Number(headers["content-length"] ?? 0), stored: stored?.byteSize ?? 0 };
 };
 
+/**
+ * Makes this browser look like a phone: a camera on each side, each saying
+ * which it is. `window.phone` keeps what was asked of it, and can be told to
+ * refuse a side. It runs in the page, so no functions inside object literals:
+ * tsx wraps those in a helper the page does not have.
+ */
+const twoCameras = (): void => {
+  const phone = { opened: [] as string[], refuse: "", starts: [] as (number | null)[] };
+  Object.assign(window, { phone });
+  const media = navigator.mediaDevices;
+  const open = media.getUserMedia.bind(media);
+  media.getUserMedia = async (wanted) => {
+    const video = wanted?.video;
+    const facing = typeof video === "object" ? (video.facingMode as { ideal?: string } | undefined)?.ideal ?? "user" : "user";
+    if (facing === phone.refuse) throw new DOMException("in use", "NotReadableError");
+    const stream = await open({ ...wanted, video: true });
+    phone.opened.push(facing);
+    for (const track of stream.getVideoTracks()) {
+      const settings = track.getSettings.bind(track);
+      track.getSettings = () => ({ ...settings(), facingMode: facing });
+    }
+    return stream;
+  };
+  media.enumerateDevices = () =>
+    Promise.resolve([{ kind: "videoinput" }, { kind: "videoinput" }] as MediaDeviceInfo[]);
+  const start = MediaRecorder.prototype.start;
+  MediaRecorder.prototype.start = function (timeslice?: number) {
+    phone.starts.push(timeslice ?? null);
+    if (timeslice === undefined) start.call(this);
+    else start.call(this, timeslice);
+  };
+};
+type Phone = { opened: string[]; refuse: string; starts: (number | null)[] };
+
 const main = async (): Promise<void> => {
   process.env["R2_ACCOUNT_ID"] = "";
   const long = (await stat(LONG_TAKE)).size;
@@ -72,6 +107,9 @@ const main = async (): Promise<void> => {
 
     await page.goto(step("longevity"));
     await page.getByRole("button", { name: /turn on the camera/i }).click();
+    await page.getByRole("button", { name: /^record/i }).waitFor();
+    await page.waitForTimeout(500);
+    const oneWebcam = await page.locator(".vf__flip").count();
     await page.getByRole("button", { name: /^record/i }).click();
     await page.waitForTimeout(6_000);
     const recorded = nextUpload(page);
@@ -87,6 +125,64 @@ const main = async (): Promise<void> => {
     check("a take plays back where it was recorded", played.seconds > 0.5 && !played.live && played.wide > 0, JSON.stringify(played));
     const small = await recorded;
     check("and is stored whole", small.stored > 0 && small.stored === small.sent, JSON.stringify(small));
+
+    check("one webcam gets no switch-camera button", oneWebcam === 0, String(oneWebcam));
+
+    const handset = await browser.newContext({
+      viewport: { width: 360, height: 780 },
+      permissions: ["camera", "microphone"],
+      storageState: await context.storageState(),
+    });
+    await handset.addInitScript(twoCameras);
+    const desk = page;
+    page = await handset.newPage();
+    page.setDefaultTimeout(15_000);
+    const phone = (): Promise<Phone> => (page as Page).evaluate(() => (window as unknown as { phone: Phone }).phone);
+    const live = page.locator('section[aria-label="Camera"] video:not([controls])');
+    const showing = (): Promise<string> =>
+      live.evaluate((video: HTMLVideoElement) => {
+        const track = (video.srcObject as MediaStream | null)?.getVideoTracks()[0];
+        return track?.readyState === "live" ? String(track.getSettings().facingMode) : "nothing live";
+      });
+    const toBack = page.getByRole("button", { name: "Use the back camera" });
+    const toFront = page.getByRole("button", { name: "Use the front camera" });
+
+    await page.goto(step("advice_for_young_people"));
+    await page.getByRole("button", { name: /turn on the camera/i }).click();
+    await toBack.waitFor();
+    await mkdir(join(ROOT, "out"), { recursive: true });
+    await page.screenshot({ path: join(ROOT, "out/camera-switch.png") });
+    const button = await toBack.boundingBox();
+    const badge = await page.locator(".vf__badge").boundingBox();
+    check("the button and the length badge do not overlap on a narrow phone",
+      button !== null && badge !== null && badge.x + badge.width <= button.x, JSON.stringify({ button, badge }));
+    check("a phone starts on the front camera", (await showing()) === "user", await showing());
+    await toBack.dblclick();
+    await toFront.waitFor();
+    await page.waitForTimeout(1_000);
+    check("a double tap switches once, to the back, and the picture follows",
+      (await showing()) === "environment" && (await phone()).opened.join() === "user,environment",
+      `${await showing()} after ${(await phone()).opened.join()}`);
+    await page.evaluate(() => { (window as unknown as { phone: Phone }).phone.refuse = "user"; });
+    await toFront.click();
+    await page.getByText("The other camera would not open.").waitFor();
+    check("a camera that will not open leaves the first one on", (await showing()) === "environment", await showing());
+
+    await page.getByRole("button", { name: /^record/i }).click();
+    check("no switching while it records", (await toFront.count()) === 0);
+    await page.waitForTimeout(3_000);
+    const handsetUpload = nextUpload(page);
+    await page.getByRole("button", { name: /stop recording/i }).click();
+    await handsetUpload;
+    const { starts } = await phone();
+    const mp4 = await page.evaluate(() => MediaRecorder.isTypeSupported("video/mp4"));
+    check("an MP4 take is recorded in one piece", mp4 && starts.length === 1 && starts[0] === null, JSON.stringify({ mp4, starts }));
+
+    await page.goto(step("meaning_of_group"));
+    await toFront.waitFor();
+    check("the next question keeps the back camera", (await showing()) === "environment", await showing());
+    await handset.close();
+    page = desk;
 
     await page.goto(step("greatest_lesson"));
     const uploaded = nextUpload(page);
