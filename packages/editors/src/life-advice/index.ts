@@ -37,7 +37,7 @@ export const LIFE_ADVICE_EDITOR: Editor = {
    * their sound, on a cut. The music comes in at the title. Every film's cut
    * changes.
    */
-  version: 8,
+  version: 9,
   cutawaySlots: ["video_group", "video_environment"],
   edit: editLifeAdvice,
 };

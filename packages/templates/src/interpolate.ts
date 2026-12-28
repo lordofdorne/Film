@@ -248,6 +248,9 @@ export const resolveQuestionText = (
   }
 
   const resolved = interpolate(pattern, subjectVars(subject, template));
+  if (!resolved.ok && question.textWithoutDetails !== undefined) {
+    return { ok: true, text: question.textWithoutDetails, usedFallback: true };
+  }
   return resolved.ok
     ? { ok: true, text: resolved.text, usedFallback: false }
     : {

@@ -247,6 +247,8 @@ it against the spec's numbers.*
 | 5b | *(merged #50)* **`select` with Claude Haiku 5.5:** chooses the highlight and key caption lines from the transcript, once per take right after transcription, stored with the words; the editor places the quotes and the Block 5 rules fill in wherever a pick is missing or does not fit | §9 | small |
 | 6 | *(merged #51)* **life-advice@2 capture:** the asks in §10, follow-ups, the instant post-take review, a setup check that teaches the look, clip countdown, honest length. life-advice@2 is no longer a draft: the chooser offers it | §10 | medium |
 | 7 | Speed: Turbopack attempt, staging deploy, real-phone measurement. *(Turbopack built: PR on block7/speed. `pnpm web` runs on it; first visits compile in about half the time, 4.3 s against 8.8 s over the wizard walk; warm taps unchanged at ~15 ms feedback. Staging and the phone measurement wait on a hosting decision.)* | — | small → medium |
+| 8 | *(merged #55)* **The first real films:** uploads over 10 MB no longer cut off, takes play back straight after recording, the early photo cuts in without a flash; `pnpm film:test` and `pnpm camera:test` reuse saved clips so nobody has to film to test (see [testing-a-film.md](../testing-a-film.md)) | §10 | medium |
+| 9 | **Words worth reading:** captions and highlights are whole clauses, never a piece of one; the bonus question is worded without a name and held long enough to read; a sentence that points back ("When you learn that…") is only kept with the one it points at; a take whisper writes with no punctuation is asked for again with a written-out example | §5, §8 | small |
 
 Each block ends with a render measured by the harness, set beside v6 and
 beside the reference.

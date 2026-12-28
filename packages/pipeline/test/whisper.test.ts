@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { attachTimings, parseTimedWords } from "../src/media/whisper.js";
+import { attachTimings, parseTimedWords, isSameSpeech, lacksPunctuation } from "../src/media/whisper.js";
 
 const w = (text: string, startMs: number, endMs: number) => ({ text, startMs, endMs });
 
@@ -55,5 +55,23 @@ describe("parseTimedWords", () => {
   it("survives a file whisper did not finish", () => {
     expect(parseTimedWords("")).toEqual([]);
     expect(parseTimedWords("{}")).toEqual([]);
+  });
+});
+
+describe("a take whisper wrote without punctuation", () => {
+  const flat = "well we kept the shop open every day and people came in and we knew all their names it was a good life";
+  const written = "Well, we kept the shop open every day, and people came in, and we knew all their names. It was a good life.";
+
+  it("is noticed, and a written-out one is left alone", () => {
+    expect(lacksPunctuation(flat)).toBe(true);
+    expect(lacksPunctuation(written)).toBe(false);
+    expect(lacksPunctuation("too short to say")).toBe(false);
+  });
+
+  it("takes the prompted words only when they are the same speech", () => {
+    expect(isSameSpeech(flat, written)).toBe(true);
+    expect(isSameSpeech(flat, "Hello. I was born in 1940, in a small town. That's what I believe.")).toBe(false);
+    expect(isSameSpeech(flat, "Well, we kept the shop open.")).toBe(false);
+    expect(isSameSpeech(flat, flat)).toBe(false);
   });
 });

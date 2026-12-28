@@ -5,7 +5,7 @@
   "templateId": "life-advice",
   "templateVersion": 2,
   "fps": 30,
-  "totalDurationMs": 210000,
+  "totalDurationMs": 211200,
   "audio": {
    "musicTrackId": "temp",
    "musicStartMs": 0,
@@ -214,7 +214,7 @@
     398000
    ],
    "musicInMs": 9000,
-   "musicOutMs": 208200
+   "musicOutMs": 209400
   },
   "visualSegments": [
    {
@@ -302,14 +302,14 @@
    {
     "id": "v_longevity_1",
     "kind": "interview",
-    "durationMs": 4100,
+    "durationMs": 4600,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-longevity",
     "sourceInMs": 600,
-    "sourceOutMs": 4700,
+    "sourceOutMs": 5200,
     "scale": 1,
     "startMs": 23000
    },
@@ -325,68 +325,53 @@
     "slotId": "video_family",
     "sourceInMs": 3300,
     "sourceOutMs": 7300,
-    "startMs": 27100
+    "startMs": 27600
    },
    {
     "id": "v_longevity_3",
     "kind": "interview",
-    "durationMs": 2700,
+    "durationMs": 2200,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-longevity",
-    "sourceInMs": 11800,
+    "sourceInMs": 12300,
     "sourceOutMs": 14500,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 31100
+    "startMs": 31600
    },
    {
     "id": "v_longevity_4",
     "kind": "interview",
-    "durationMs": 5600,
+    "durationMs": 3400,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-longevity",
     "sourceInMs": 16700,
-    "sourceOutMs": 22300,
-    "scale": 1,
+    "sourceOutMs": 20100,
+    "scale": 1.15,
     "startMs": 33800
    },
    {
     "id": "v_longevity_5",
     "kind": "interview",
-    "durationMs": 1900,
+    "durationMs": 6900,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-longevity",
-    "sourceInMs": 22300,
-    "sourceOutMs": 24200,
-    "scale": 1.15,
-    "startMs": 39400
+    "sourceInMs": 20100,
+    "sourceOutMs": 27000,
+    "scale": 1,
+    "startMs": 37200
    },
    {
     "id": "v_longevity_6",
-    "kind": "interview",
-    "durationMs": 2800,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-longevity",
-    "sourceInMs": 24200,
-    "sourceOutMs": 27000,
-    "scale": 1.08,
-    "offsetX": -0.25,
-    "startMs": 41300
-   },
-   {
-    "id": "v_longevity_7",
     "kind": "interview",
     "durationMs": 3000,
     "transitionIn": {
@@ -396,7 +381,8 @@
     "assetId": "asset-longevity",
     "sourceInMs": 41700,
     "sourceOutMs": 44700,
-    "scale": 1,
+    "scale": 1.15,
+    "offsetX": 0.6,
     "startMs": 44100
    },
    {
@@ -473,7 +459,7 @@
    {
     "id": "v_greatest_lesson_5",
     "kind": "broll",
-    "durationMs": 3200,
+    "durationMs": 4000,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -481,55 +467,26 @@
     "assetId": "broll-family",
     "slotId": "video_family",
     "sourceInMs": 16500,
-    "sourceOutMs": 19700,
+    "sourceOutMs": 20500,
     "startMs": 57500
    },
    {
     "id": "v_greatest_lesson_6",
     "kind": "interview",
-    "durationMs": 1500,
+    "durationMs": 4800,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-greatest_lesson",
-    "sourceInMs": 21400,
-    "sourceOutMs": 22900,
+    "sourceInMs": 22200,
+    "sourceOutMs": 27000,
     "scale": 1.08,
     "offsetX": -0.25,
-    "startMs": 60700
+    "startMs": 61500
    },
    {
     "id": "v_greatest_lesson_7",
-    "kind": "interview",
-    "durationMs": 1500,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-greatest_lesson",
-    "sourceInMs": 22900,
-    "sourceOutMs": 24400,
-    "scale": 1.15,
-    "offsetX": 0.6,
-    "startMs": 62200
-   },
-   {
-    "id": "v_greatest_lesson_8",
-    "kind": "interview",
-    "durationMs": 2600,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-greatest_lesson",
-    "sourceInMs": 24400,
-    "sourceOutMs": 27000,
-    "scale": 1,
-    "startMs": 63700
-   },
-   {
-    "id": "v_greatest_lesson_9",
     "kind": "interview",
     "durationMs": 3000,
     "transitionIn": {
@@ -539,8 +496,8 @@
     "assetId": "asset-greatest_lesson",
     "sourceInMs": 41700,
     "sourceOutMs": 44700,
-    "scale": 1.08,
-    "offsetX": 0.25,
+    "scale": 1.15,
+    "offsetX": 0.6,
     "startMs": 66300
    },
    {
@@ -732,62 +689,19 @@
    {
     "id": "v_meaning_of_group_7",
     "kind": "interview",
-    "durationMs": 2600,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-meaning_of_group",
-    "sourceInMs": 24400,
-    "sourceOutMs": 27000,
-    "scale": 1,
-    "startMs": 118900
-   },
-   {
-    "id": "v_meaning_of_group_8",
-    "kind": "interview",
-    "durationMs": 2100,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-meaning_of_group",
-    "sourceInMs": 29200,
-    "sourceOutMs": 31300,
-    "scale": 1.08,
-    "offsetX": 0.25,
-    "startMs": 121500
-   },
-   {
-    "id": "v_meaning_of_group_9",
-    "kind": "interview",
     "durationMs": 1500,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 31300,
-    "sourceOutMs": 32800,
-    "scale": 1.15,
-    "startMs": 123600
-   },
-   {
-    "id": "v_meaning_of_group_10",
-    "kind": "interview",
-    "durationMs": 4700,
-    "transitionIn": {
-     "type": "cut",
-     "durationMs": 0
-    },
-    "assetId": "asset-meaning_of_group",
-    "sourceInMs": 32800,
-    "sourceOutMs": 37500,
+    "sourceInMs": 24400,
+    "sourceOutMs": 25900,
     "scale": 1,
-    "startMs": 125100
+    "startMs": 118900
    },
    {
-    "id": "v_meaning_of_group_11",
+    "id": "v_meaning_of_group_8",
     "kind": "broll",
     "durationMs": 4000,
     "transitionIn": {
@@ -798,25 +712,53 @@
     "slotId": "video_family",
     "sourceInMs": 49500,
     "sourceOutMs": 53500,
-    "startMs": 129800
+    "startMs": 120400
    },
    {
-    "id": "v_meaning_of_group_12",
+    "id": "v_meaning_of_group_9",
     "kind": "interview",
-    "durationMs": 2500,
+    "durationMs": 2800,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 43700,
-    "sourceOutMs": 46200,
+    "sourceInMs": 32100,
+    "sourceOutMs": 34900,
     "scale": 1.08,
-    "offsetX": -0.25,
-    "startMs": 133800
+    "offsetX": 0.25,
+    "startMs": 124400
    },
    {
-    "id": "v_meaning_of_group_13",
+    "id": "v_meaning_of_group_10",
+    "kind": "interview",
+    "durationMs": 1800,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 34900,
+    "sourceOutMs": 36700,
+    "scale": 1.15,
+    "startMs": 127200
+   },
+   {
+    "id": "v_meaning_of_group_11",
+    "kind": "interview",
+    "durationMs": 1500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 36700,
+    "sourceOutMs": 38200,
+    "scale": 1,
+    "startMs": 129000
+   },
+   {
+    "id": "v_meaning_of_group_12",
     "kind": "broll",
     "durationMs": 4000,
     "transitionIn": {
@@ -827,24 +769,25 @@
     "slotId": "video_family",
     "sourceInMs": 56100,
     "sourceOutMs": 60100,
-    "startMs": 136300
+    "startMs": 130500
    },
    {
-    "id": "v_meaning_of_group_14",
+    "id": "v_meaning_of_group_13",
     "kind": "interview",
-    "durationMs": 6600,
+    "durationMs": 1800,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 56200,
-    "sourceOutMs": 62800,
-    "scale": 1,
-    "startMs": 140300
+    "sourceInMs": 44400,
+    "sourceOutMs": 46200,
+    "scale": 1.08,
+    "offsetX": -0.25,
+    "startMs": 134500
    },
    {
-    "id": "v_meaning_of_group_15",
+    "id": "v_meaning_of_group_14",
     "kind": "broll",
     "durationMs": 4000,
     "transitionIn": {
@@ -855,36 +798,65 @@
     "slotId": "video_family",
     "sourceInMs": 62700,
     "sourceOutMs": 66700,
-    "startMs": 146900
+    "startMs": 136300
+   },
+   {
+    "id": "v_meaning_of_group_15",
+    "kind": "interview",
+    "durationMs": 4500,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 56200,
+    "sourceOutMs": 60700,
+    "scale": 1,
+    "startMs": 140300
    },
    {
     "id": "v_meaning_of_group_16",
     "kind": "interview",
-    "durationMs": 5100,
+    "durationMs": 4100,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 69000,
-    "sourceOutMs": 74100,
+    "sourceInMs": 60700,
+    "sourceOutMs": 64800,
     "scale": 1.08,
     "offsetX": 0.25,
-    "startMs": 150900
+    "startMs": 144800
    },
    {
     "id": "v_meaning_of_group_17",
     "kind": "interview",
-    "durationMs": 3200,
+    "durationMs": 3900,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
     },
     "assetId": "asset-meaning_of_group",
-    "sourceInMs": 74100,
-    "sourceOutMs": 77300,
+    "sourceInMs": 67000,
+    "sourceOutMs": 70900,
     "scale": 1,
-    "startMs": 156000
+    "startMs": 148900
+   },
+   {
+    "id": "v_meaning_of_group_18",
+    "kind": "interview",
+    "durationMs": 6400,
+    "transitionIn": {
+     "type": "cut",
+     "durationMs": 0
+    },
+    "assetId": "asset-meaning_of_group",
+    "sourceInMs": 70900,
+    "sourceOutMs": 77300,
+    "scale": 1.08,
+    "offsetX": -0.25,
+    "startMs": 152800
    },
    {
     "id": "v_keepsake",
@@ -968,7 +940,7 @@
    {
     "id": "v_bonus_card",
     "kind": "black",
-    "durationMs": 1800,
+    "durationMs": 2500,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -980,7 +952,7 @@
    {
     "id": "v_bonus_ask",
     "kind": "black",
-    "durationMs": 4300,
+    "durationMs": 4800,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -988,7 +960,7 @@
     "textKey": "question:bonus_interviewer",
     "textStyle": "question",
     "reveal": "cut",
-    "startMs": 193700
+    "startMs": 194400
    },
    {
     "id": "v_bonus_interviewer_1",
@@ -1002,7 +974,7 @@
     "sourceInMs": 3900,
     "sourceOutMs": 7200,
     "scale": 1,
-    "startMs": 196500
+    "startMs": 197700
    },
    {
     "id": "v_black_pause",
@@ -1012,7 +984,7 @@
      "type": "cut",
      "durationMs": 0
     },
-    "startMs": 199800
+    "startMs": 201000
    },
    {
     "id": "v_dedication",
@@ -1026,7 +998,7 @@
     "textStyle": "title",
     "reveal": "cut",
     "fadeOutMs": 2100,
-    "startMs": 203800
+    "startMs": 205000
    },
    {
     "id": "v_black_end",
@@ -1036,7 +1008,7 @@
      "type": "cut",
      "durationMs": 0
     },
-    "startMs": 208200
+    "startMs": 209400
    }
   ],
   "promptSegments": [
@@ -1501,15 +1473,6 @@
       "startMs": 3582,
       "endMs": 3860
      }
-    ],
-    "highlights": [
-     {
-      "treatment": "sideBar",
-      "startWord": 10,
-      "endWord": 12,
-      "startMs": 2900,
-      "durationMs": 1000
-     }
     ]
    },
    {
@@ -1660,17 +1623,13 @@
     "highlights": [
      {
       "treatment": "build",
-      "startWord": 14,
-      "endWord": 17,
-      "startMs": 5500,
-      "durationMs": 1900
+      "startWord": 0,
+      "endWord": 5,
+      "startMs": 0,
+      "durationMs": 3300
      }
     ],
     "keyLines": [
-     {
-      "startWord": 0,
-      "endWord": 5
-     },
      {
       "startWord": 18,
       "endWord": 26
@@ -1730,6 +1689,15 @@
       "text": "do.",
       "startMs": 2382,
       "endMs": 2660
+     }
+    ],
+    "highlights": [
+     {
+      "treatment": "sideBar",
+      "startWord": 0,
+      "endWord": 2,
+      "startMs": 0,
+      "durationMs": 1500
      }
     ]
    },
@@ -2015,15 +1983,6 @@
       "endMs": 9960
      }
     ],
-    "highlights": [
-     {
-      "treatment": "sideBarLetters",
-      "startWord": 16,
-      "endWord": 17,
-      "startMs": 6100,
-      "durationMs": 1300
-     }
-    ],
     "keyLines": [
      {
       "startWord": 0,
@@ -2088,6 +2047,15 @@
       "text": "do.",
       "startMs": 2382,
       "endMs": 2660
+     }
+    ],
+    "highlights": [
+     {
+      "treatment": "sideBarLetters",
+      "startWord": 0,
+      "endWord": 2,
+      "startMs": 0,
+      "durationMs": 1500
      }
     ]
    },
@@ -2533,6 +2501,10 @@
      {
       "startWord": 0,
       "endWord": 8
+     },
+     {
+      "startWord": 14,
+      "endWord": 17
      }
     ]
    },
@@ -2982,16 +2954,20 @@
     "highlights": [
      {
       "treatment": "capsBand",
-      "startWord": 7,
-      "endWord": 8,
-      "startMs": 2000,
-      "durationMs": 1300
+      "startWord": 14,
+      "endWord": 17,
+      "startMs": 5600,
+      "durationMs": 1800
      }
     ],
     "keyLines": [
      {
-      "startWord": 9,
-      "endWord": 17
+      "startWord": 0,
+      "endWord": 8
+     },
+     {
+      "startWord": 18,
+      "endWord": 26
      }
     ]
    },
@@ -3428,6 +3404,10 @@
      {
       "startWord": 9,
       "endWord": 17
+     },
+     {
+      "startWord": 23,
+      "endWord": 26
      }
     ]
    },
@@ -3435,7 +3415,7 @@
     "id": "s_bonus_interviewer",
     "questionId": "bonus_interviewer",
     "assetId": "asset-bonus_interviewer",
-    "startMs": 196600,
+    "startMs": 197800,
     "durationMs": 3000,
     "sourceInMs": 4000,
     "sourceOutMs": 7000,

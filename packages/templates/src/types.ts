@@ -49,6 +49,11 @@ export type Question = {
   readonly id: string;
   readonly order: number;
   readonly text: QuestionText;
+  /**
+   * The same question worded with no tokens, for a film missing a detail
+   * `text` needs. Without one, the question is left off the screen.
+   */
+  readonly textWithoutDetails?: string;
   readonly narrativeRole: string;
   readonly required: boolean;
   /** The question itself is the ask, so this is coaching for the person

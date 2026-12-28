@@ -127,6 +127,18 @@ const scoreOf = (unit: Unit, index: number, count: number, emphasis: string | un
 };
 
 /**
+ * Whether a unit points back at the one before it: "When you learn
+ * that…", "That's why.", "So remember that." Heard without that sentence it
+ * refers to nothing, so the two are kept or left out together.
+ */
+const leansBack = (unit: Unit): boolean => {
+  const text = normalise(unit.text).trim();
+  if (/^(and |but |so |because )?(that|that's|thats|this|these|those|which|because)\b/.test(text)) return true;
+  if (/^(and |but |so )?(once|when|if|after) (you|we|i) \w+ (that|this|it)\b/.test(text)) return true;
+  return text.split(/\s+/).length <= 8 && /\b(that|this)$/.test(text);
+};
+
+/**
  * The kept units as stretches of the take, with long pauses taken out — but
  * never leaving a piece too short to be a shot.
  */
@@ -219,13 +231,19 @@ export const shapeAnswer = (
   const kept = units.filter((u) => keep.some((r) =>
     r.startMs < u.endMs && r.endMs > u.startMs,
   ));
-  const protectedUnits = new Set(kept);
-  for (const { unit } of ranked) {
-    if (protectedUnits.has(unit)) continue;
-    const next = kept.findIndex((other) => other.firstWord > unit.firstWord);
-    const at = next === -1 ? kept.length : next;
-    kept.splice(at, 0, unit);
-    if (kept.length > 1 && lengthOf(spansOf(kept, words)) > budgetMs) kept.splice(at, 1);
+  for (const { index } of ranked) {
+    // With whatever it points back at, however far back that goes.
+    const wanted: Unit[] = [];
+    for (let i = index; i >= 0; i -= 1) {
+      const unit = units[i];
+      if (unit === undefined || kept.includes(unit)) break;
+      wanted.push(unit);
+      if (!leansBack(unit)) break;
+    }
+    if (wanted.length === 0) continue;
+    const tried = [...kept, ...wanted].sort((x, y) => x.firstWord - y.firstWord);
+    if (kept.length > 0 && lengthOf(spansOf(tried, words)) > budgetMs) continue;
+    kept.splice(0, kept.length, ...tried);
   }
   const spans = spansOf(kept, words);
   return { ...whole, spans, untouched: false, keptMs: lengthOf(spans), keptUnits: kept.length };

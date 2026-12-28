@@ -5,7 +5,7 @@
   "templateId": "life-advice",
   "templateVersion": 2,
   "fps": 30,
-  "totalDurationMs": 210000,
+  "totalDurationMs": 211200,
   "audio": {
    "musicTrackId": "temp",
    "musicStartMs": 0,
@@ -214,7 +214,7 @@
     398000
    ],
    "musicInMs": 9000,
-   "musicOutMs": 208200
+   "musicOutMs": 209400
   },
   "visualSegments": [
    {
@@ -896,7 +896,7 @@
    {
     "id": "v_bonus_card",
     "kind": "black",
-    "durationMs": 1800,
+    "durationMs": 2500,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -908,7 +908,7 @@
    {
     "id": "v_bonus_ask",
     "kind": "black",
-    "durationMs": 4300,
+    "durationMs": 4800,
     "transitionIn": {
      "type": "cut",
      "durationMs": 0
@@ -916,7 +916,7 @@
     "textKey": "question:bonus_interviewer",
     "textStyle": "question",
     "reveal": "cut",
-    "startMs": 193700
+    "startMs": 194400
    },
    {
     "id": "v_bonus_interviewer_1",
@@ -930,7 +930,7 @@
     "sourceInMs": 3900,
     "sourceOutMs": 7200,
     "scale": 1,
-    "startMs": 196500
+    "startMs": 197700
    },
    {
     "id": "v_black_pause",
@@ -940,7 +940,7 @@
      "type": "cut",
      "durationMs": 0
     },
-    "startMs": 199800
+    "startMs": 201000
    },
    {
     "id": "v_dedication",
@@ -954,7 +954,7 @@
     "textStyle": "title",
     "reveal": "cut",
     "fadeOutMs": 2100,
-    "startMs": 203800
+    "startMs": 205000
    },
    {
     "id": "v_black_end",
@@ -964,7 +964,7 @@
      "type": "cut",
      "durationMs": 0
     },
-    "startMs": 208200
+    "startMs": 209400
    }
   ],
   "promptSegments": [
@@ -1650,10 +1650,10 @@
     "highlights": [
      {
       "treatment": "sideBar",
-      "startWord": 4,
-      "endWord": 6,
-      "startMs": 1100,
-      "durationMs": 1600
+      "startWord": 0,
+      "endWord": 2,
+      "startMs": 0,
+      "durationMs": 1500
      }
     ]
    },
@@ -3365,7 +3365,7 @@
     "id": "s_bonus_interviewer",
     "questionId": "bonus_interviewer",
     "assetId": "asset-bonus_interviewer",
-    "startMs": 196600,
+    "startMs": 197800,
     "durationMs": 3000,
     "sourceInMs": 4000,
     "sourceOutMs": 7000,

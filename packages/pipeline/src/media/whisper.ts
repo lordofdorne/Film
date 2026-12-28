@@ -93,23 +93,33 @@ export const transcribeAudio = async (
   const txt = `${base}.txt`;
   await rm(txt, { force: true });
 
-  const args = [
-    "--model", model,
-    "--file", wavPath,
-    "--language", LANGUAGE(),
-    "--no-timestamps",
-    "--output-txt",
-    "--output-file", base,
-    ...(options.threads === undefined ? [] : ["--threads", String(options.threads)]),
-  ];
+  const textPass = async (prompt?: string): Promise<string> => {
+    await rm(txt, { force: true });
+    await whisper(
+      [
+        "--model", model,
+        "--file", wavPath,
+        "--language", LANGUAGE(),
+        "--no-timestamps",
+        "--output-txt",
+        "--output-file", base,
+        ...(prompt === undefined ? [] : ["--prompt", prompt]),
+        ...(options.threads === undefined ? [] : ["--threads", String(options.threads)]),
+      ],
+      options,
+    );
+    const raw = await readFile(txt, "utf8").catch(() => "");
+    await rm(txt, { force: true });
+    // Whisper pads with newlines and leading spaces between segments; the
+    // film's caption layout counts words, so collapse it to one paragraph.
+    return raw.replace(/\s+/g, " ").trim();
+  };
 
-  await whisper(args, options);
-
-  const raw = await readFile(txt, "utf8").catch(() => "");
-  await rm(txt, { force: true });
-  // Whisper pads with newlines and leading spaces between segments; the
-  // film's caption layout counts words, so collapse it to one paragraph.
-  const text = raw.replace(/\s+/g, " ").trim();
+  let text = await textPass();
+  if (LANGUAGE() === "en" && lacksPunctuation(text)) {
+    const punctuated = await textPass(PUNCTUATED_PROMPT);
+    if (isSameSpeech(text, punctuated)) text = punctuated;
+  }
 
   const timedBase = `${wavPath}.words`;
   const json = `${timedBase}.json`;
@@ -182,6 +192,43 @@ export const parseTimedWords = (raw: string): TimedWord[] => {
     for (const piece of text.split(/\s+/)) words.push({ text: piece, startMs: from, endMs: Math.max(to, from + 1) });
   }
   return words;
+};
+
+/**
+ * An example of written-out speech. Whisper copies the style of its prompt,
+ * so a take it wrote as one unbroken line comes back in sentences.
+ */
+const PUNCTUATED_PROMPT =
+  "Hello. I was born in 1940, in a small town. Well, I think that family matters most, " +
+  "and that you should be kind. That's what I believe.";
+
+const wordsIn = (text: string): string[] => text.split(/\s+/).filter((w) => w.length > 0);
+const sentenceEndsIn = (text: string): number => wordsIn(text).filter((w) => /[.?!]["'”’)]*$/.test(w)).length;
+
+/** Fewer than one sentence end in 30 words: whisper left the punctuation out. */
+export const lacksPunctuation = (text: string): boolean => {
+  const words = wordsIn(text).length;
+  return words >= 15 && sentenceEndsIn(text) < words / 30;
+};
+
+/**
+ * Whether the prompted pass is the same speech, better punctuated. A prompt
+ * can nudge the words as well as the full stops, so it is only taken when
+ * nearly every word agrees, both ways.
+ */
+export const isSameSpeech = (plain: string, prompted: string): boolean => {
+  if (sentenceEndsIn(prompted) <= sentenceEndsIn(plain)) return false;
+  const a = wordsIn(plain).map(comparable);
+  const b = wordsIn(prompted).map(comparable);
+  let row = new Array<number>(b.length + 1).fill(0);
+  for (const word of a) {
+    const next = [0];
+    b.forEach((other, j) => {
+      next.push(word === other ? (row[j] ?? 0) + 1 : Math.max(row[j + 1] ?? 0, next[j] ?? 0));
+    });
+    row = next;
+  }
+  return (row[b.length] ?? 0) >= Math.max(a.length, b.length) * 0.85;
 };
 
 /** Lower case, letters and digits and apostrophes only: "Now." and "now" match. */

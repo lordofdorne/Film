@@ -92,6 +92,35 @@ describe("shapeAnswer", () => {
     expect(kept).toContain("Give it everything, and be kind while you do.");
   });
 
+  it("never keeps a sentence that points back at one it left out", () => {
+    const said = [
+      "Be gentle with everybody.",
+      "The long lesson of my whole working life is that nearly everybody you meet is carrying something heavy around.",
+      "When you learn that, you slow down.",
+      "Plant a tree.",
+      "Remember that.",
+    ];
+    const words: TimedWord[] = [];
+    let at = 0;
+    for (const sentence of said) {
+      for (const text of sentence.split(" ")) {
+        words.push({ text, startMs: at, endMs: at + 250 });
+        at += 300;
+      }
+      at += 600;
+    }
+    const kept = (budget: number) => {
+      const { spans } = shapeAnswer(words, budget);
+      return unitsOf(words).filter((u) => spans.some((r) => r.startMs <= u.startMs && r.endMs >= u.endMs)).map((u) => u.text);
+    };
+    for (let budget = 1_000; budget < 16_000; budget += 500) {
+      const k = kept(budget);
+      if (k.includes(said[2] ?? "")) expect(k).toContain(said[1]);
+      if (k.includes(said[4] ?? "")) expect(k).toContain(said[3]);
+    }
+    expect(kept(6_500)).toEqual([said[0], said[3], said[4]]);
+  });
+
   it("keeps the first thought whole even when it alone is over the share", () => {
     const { words } = talk(1);
     const shaped = shapeAnswer(words, 1_000);
